@@ -755,8 +755,10 @@ tags:
   - tag: BLOCKS:minecraft:climbable
     condition: isLadder
     entryprovider: getProvidedBlocks()
-  - tag: BLOCKS:minecraft:blocks_motion
-    condition: blocksMotion()
+  - tag: BLOCKS:minecraft:blocks_motion_no_leaves
+    condition:
+      - blocksMotion()
+      - "!blockBase %= Leaves" # leaves are covered by the minecraft:leaves tag
     entryprovider: getProvidedBlocks()
 
   - tag: GAME_EVENTS:minecraft:@registryname_can_listen

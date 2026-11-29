@@ -110,7 +110,7 @@ localizationkeys:
 tags:
   - tag: BLOCKS:minecraft:replaceable
     condition: isReplaceable
-  - tag: BLOCKS:minecraft:blocks_motion
+  - tag: BLOCKS:minecraft:blocks_motion_no_leaves
     condition: blocksMotion()
   - tag: BLOCKS:minecraft:saplings
     condition: "plantType %= sapling"
