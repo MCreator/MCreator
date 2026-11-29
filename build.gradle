@@ -149,15 +149,17 @@ dependencies {
     implementation 'com.github.victools:jsonschema-generator:5.0.0'
 
     implementation "com.github.weisj:jsvg:2.2.0"
-    implementation platform("com.formdev:flatlaf-bom:3.7.2")
+
+    def flatlafVersion = "3.7.2"
+    implementation platform("com.formdev:flatlaf-bom:$flatlafVersion")
     implementation "com.formdev:flatlaf::no-natives"
     implementation("com.formdev:flatlaf-extras") {
         dep -> exclude group: 'com.formdev', module: 'flatlaf'
     }
-    win64 "com.formdev:flatlaf::windows-x86_64@dll"
-    macX64 "com.formdev:flatlaf::macos-x86_64@dylib"
-    macAarch64 "com.formdev:flatlaf::macos-arm64@dylib"
-    linux64 "com.formdev:flatlaf::linux-x86_64@so"
+    win64 "com.formdev:flatlaf:$flatlafVersion:windows-x86_64@dll"
+    macX64 "com.formdev:flatlaf:$flatlafVersion:macos-x86_64@dylib"
+    macAarch64 "com.formdev:flatlaf:$flatlafVersion:macos-arm64@dylib"
+    linux64 "com.formdev:flatlaf:$flatlafVersion:linux-x86_64@so"
 
     // test dependencies
     testImplementation platform("org.junit:junit-bom:6.1.3")
