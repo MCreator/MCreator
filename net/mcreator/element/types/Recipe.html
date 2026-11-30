@@ -100,6 +100,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#generateModElementPicture()" tabindex="0">generateModElementPicture()</a></li>
 <li><a href="#getOptimisedRecipe()" tabindex="0">getOptimisedRecipe()</a></li>
 <li><a href="#getPatternKeys()" tabindex="0">getPatternKeys()</a></li>
+<li><a href="#isValidRecipe()" tabindex="0">isValidRecipe()</a></li>
 <li><a href="#hasAdvancement()" tabindex="0">hasAdvancement()</a></li>
 <li><a href="#isBrewingWithPotionInput()" tabindex="0">isBrewingWithPotionInput()</a></li>
 <li><a href="#isBrewingWithItemInput()" tabindex="0">isBrewingWithItemInput()</a></li>
@@ -281,9 +282,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isBrewingWithPotionInput()" class="member-name-link">isBrewingWithPotionInput</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setModElement(net.mcreator.workspace.elements.ModElement)" class="member-name-link">setModElement</a><wbr>(<a href="../../workspace/elements/ModElement.html" title="class in net.mcreator.workspace.elements">ModElement</a>&nbsp;element)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isValidRecipe()" class="member-name-link">isValidRecipe</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setModElement(net.mcreator.workspace.elements.ModElement)" class="member-name-link">setModElement</a><wbr>(<a href="../../workspace/elements/ModElement.html" title="class in net.mcreator.workspace.elements">ModElement</a>&nbsp;element)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -595,6 +599,18 @@ loadScripts(document, 'script');</script>
 <h3>getPatternKeys</h3>
 <div class="horizontal-scroll">
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="../parts/MItemBlock.html" title="class in net.mcreator.element.parts">MItemBlock</a>, <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">getPatternKeys</span>()</div>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="isValidRecipe()">
+<h3>isValidRecipe</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isValidRecipe</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>true if all the items the recipe uses are defined, are not air, and still exist</dd>
+</dl>
 </div>
 </section>
 </li>
