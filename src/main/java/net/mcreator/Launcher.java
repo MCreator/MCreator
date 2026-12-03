@@ -50,6 +50,9 @@ public class Launcher {
 		// Disable XML parser depth limit as Blockly XML can go quite nested
 		System.setProperty("jdk.xml.maxElementDepth", "0");
 
+		// Prevent XML parsers from loading external DTDs and external entities
+		System.setProperty("javax.xml.accessExternalDTD", "");
+
 		final Logger LOG = LogManager.getLogger("Launcher"); // init logger after log directory is set
 
 		try {
