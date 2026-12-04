@@ -140,7 +140,8 @@ public class ${name}Item extends <#if data.toolType == "Shears" || data.toolType
 
 	<#if data.toolType=="Shears">
 		@Override public float getDestroySpeed(ItemStack stack, BlockState blockstate) {
-			return ${data.efficiency}f;
+			float speed = super.getDestroySpeed(stack, blockstate);
+			return speed > 1 ? Math.max(1, speed * ${data.efficiency / 5}f) : speed;
 		}
 	<#elseif data.toolType=="MultiTool">
 		@Override public boolean isCorrectToolForDrops(ItemStack itemstack, BlockState blockstate) {
