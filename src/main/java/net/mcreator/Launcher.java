@@ -24,6 +24,7 @@ import net.mcreator.io.UserFolderManager;
 import net.mcreator.io.WindowsPackage;
 import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreatorApplication;
+import net.mcreator.util.ClasspathUtils;
 import net.mcreator.util.MCreatorVersionNumber;
 import net.mcreator.util.TerribleModuleHacks;
 import net.mcreator.util.UTF8Forcer;
@@ -33,6 +34,7 @@ import org.apache.logging.log4j.Logger;
 import javax.swing.*;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
 
 public class Launcher {
@@ -69,6 +71,16 @@ public class Launcher {
 		LOG.info("Java version: {}, VM: {}, vendor: {}", Runtime.version(), System.getProperty("java.vm.name"),
 				System.getProperty("java.vendor"));
 		LOG.info("Current JAVA_HOME for running instance: {}", System.getProperty("java.home"));
+
+		// check if libraries of different MCreator versions are mixed in the installation
+		List<String> conflictingLibraries = ClasspathUtils.findConflictingLibraries();
+		if (!conflictingLibraries.isEmpty()) {
+			LOG.error("Found multiple versions of the same libraries: {}", conflictingLibraries);
+			JOptionPane.showMessageDialog(null, "<html><b>MCreator installation is damaged!</b><br><br>"
+							+ "Files of different MCreator versions are mixed in the installation folder.<br>"
+							+ "Uninstall MCreator, delete its installation folder if it still exists, and install it again.",
+					"MCreator installation error", JOptionPane.ERROR_MESSAGE);
+		}
 
 		// after we have libraries loaded, we load preferences
 		PreferencesManager.init();
