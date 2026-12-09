@@ -47,12 +47,17 @@ public class ZipIO {
 	}
 
 	public static void unzip(String strZipFile, String dst) {
-		Path extractFolder = new File(dst).toPath();
+		Path extractFolder = new File(dst).toPath().toAbsolutePath().normalize();
 		try (ZipFile zipFile = openZipFile(new File(strZipFile))) {
 			Enumeration<? extends ZipEntry> entries = zipFile.entries();
 			while (entries.hasMoreElements()) {
 				ZipEntry entry = entries.nextElement();
-				Path toPath = extractFolder.resolve(entry.getName());
+				Path toPath = extractFolder.resolve(entry.getName()).normalize();
+				// Skip entries that would be extracted outside the destination folder
+				if (!toPath.startsWith(extractFolder)) {
+					LOG.warn("Skipping ZIP entry outside of the destination folder: {}", entry.getName());
+					continue;
+				}
 				if (entry.isDirectory()) {
 					toPath.toFile().mkdirs();
 				} else {
