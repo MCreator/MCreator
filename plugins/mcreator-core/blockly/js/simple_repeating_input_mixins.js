@@ -355,7 +355,7 @@ Blockly.Extensions.registerMutator('biome_location_component_mutator', simpleRep
         function (thisBlock, inputName, index) {
             thisBlock.appendDummyInput(inputName + index).setAlign(Blockly.inputs.Align.RIGHT)
                 .appendField(translate('blockly.block.' + thisBlock.type + '.input'))
-                .appendField(new FieldDataListSelector('biomes'), 'biome' + index);
+                .appendField(new FieldDataListSelector('biome'), 'biome' + index);
         }, false, ['biome']),
     undefined, ['biome_location_component_mutator_input']);
 
