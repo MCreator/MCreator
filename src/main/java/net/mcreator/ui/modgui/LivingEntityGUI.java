@@ -499,7 +499,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/swim_speed"),
 				L10N.label("elementgui.living_entity.swim_speed")));
-		subpane1.add(PanelUtils.gridElements(1, 2, 2, 0, swimSpeed, new JEmptyBox()));
+		subpane1.add(swimSpeed);
 
 		subpane1.add(new JEmptyBox());
 		subpane1.add(breatheUnderwater);
