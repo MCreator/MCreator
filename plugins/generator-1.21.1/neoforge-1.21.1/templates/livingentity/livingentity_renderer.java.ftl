@@ -108,7 +108,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		<#list data.modelLayers as layer>
 		<#if layer.renderType == "glow">
 			<#assign layerRenderType = "eyes">
-		<#elseif layer.renderType == "translucent" || layer.renderType == "translucent_fullbright">
+		<#elseif layer.renderType == "translucent">
 			<#assign layerRenderType = "entityTranslucent">
 		<#elseif layer.renderType == "translucent_cull">
 			<#assign layerRenderType = "entityTranslucentCull">
@@ -147,17 +147,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				<#else>
 					int layerColor = -1;
 				</#if>
-				int layerLight = <#if layer.isFullBright()>0xF000F0<#else>light</#if>;
 
 				VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.${layerRenderType}(LAYER_TEXTURE));
 				<#if layer.model != "Default">
 					this.getParentModel().copyPropertiesTo(LAYER_MODEL);
 					LAYER_MODEL.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
 					LAYER_MODEL.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, layerLight,
+					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, light,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>, layerColor);
 				<#else>
-					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, layerLight,
+					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, light,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>, layerColor);
 				</#if>
 
@@ -193,6 +192,64 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	@Override public ResourceLocation getTextureLocation(${name}Entity entity) {
 		return entityTexture;
 	}
+
+	<#if data.modelRenderType?? && data.modelRenderType != "normal">
+	<#assign modelRenderTypeMethod = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}[data.modelRenderType]>
+	@Override protected RenderType getRenderType(${name}Entity entity, boolean bodyVisible, boolean translucent, boolean glowing) {
+		if (bodyVisible)
+			return RenderType.${modelRenderTypeMethod}(this.getTextureLocation(entity));
+		return super.getRenderType(entity, bodyVisible, translucent, glowing);
+	}
+
+	<#if data.modelRenderType?starts_with("translucent") && data.modelOpacity?? && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
+	@Override public void render(${name}Entity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
+		<#if hasProcedure(data.modelOpacity)>
+		Level world = entity.level();
+		double x = entity.getX();
+		double y = entity.getY();
+		double z = entity.getZ();
+		float opacity = Math.max(0.0f, Math.min(1.0f, (float) <@procedureOBJToNumberCode data.modelOpacity/>));
+		<#else>
+		float opacity = ${data.modelOpacity.getFixedValue()}f;
+		</#if>
+		RenderType modelRenderType = RenderType.${modelRenderTypeMethod}(this.getTextureLocation(entity));
+		super.render(entity, entityYaw, partialTicks, poseStack, renderType -> renderType == modelRenderType ?
+				new OpacityVertexConsumer(bufferSource.getBuffer(renderType), opacity) : bufferSource.getBuffer(renderType), light);
+	}
+
+	private record OpacityVertexConsumer(VertexConsumer parent, float opacity) implements VertexConsumer {
+		@Override public VertexConsumer addVertex(float x, float y, float z) {
+			parent.addVertex(x, y, z);
+			return this;
+		}
+
+		@Override public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+			parent.setColor(red, green, blue, Math.round(alpha * opacity));
+			return this;
+		}
+
+		@Override public VertexConsumer setUv(float u, float v) {
+			parent.setUv(u, v);
+			return this;
+		}
+
+		@Override public VertexConsumer setUv1(int u, int v) {
+			parent.setUv1(u, v);
+			return this;
+		}
+
+		@Override public VertexConsumer setUv2(int u, int v) {
+			parent.setUv2(u, v);
+			return this;
+		}
+
+		@Override public VertexConsumer setNormal(float x, float y, float z) {
+			parent.setNormal(x, y, z);
+			return this;
+		}
+	}
+	</#if>
+	</#if>
 
 	<#if data.transparentModelCondition?? && (hasProcedure(data.transparentModelCondition) || data.transparentModelCondition.getFixedValue())>
 	@Override protected boolean isBodyVisible(${name}Entity entity) {

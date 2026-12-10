@@ -2016,6 +2016,9 @@ public class TestWorkspaceDataProvider {
 		livingEntity.solidBoundingBox = new LogicProcedure(emptyLists ? "condition3" : null, _true);
 		livingEntity.visualScale = new NumberProcedure(emptyLists ? null : "number1", 8.123);
 		livingEntity.boundingBoxScale = new NumberProcedure(emptyLists ? null : "number2", 4.223);
+		livingEntity.modelRenderType = getRandomString(random,
+				AnnotationUtils.getLimitedOptionsList(LivingEntity.class, "modelRenderType"));
+		livingEntity.modelOpacity = new NumberProcedure(emptyLists ? null : "number1", 0.6);
 		livingEntity.mobModelName = emptyLists ?
 				getRandomItem(random, LivingEntityGUI.builtinmobmodels).getReadableName() :
 				"ModelCustomJavaModel";
@@ -2185,7 +2188,7 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_2.png";
 			modelLayer.disableHurtOverlay = true;
-			modelLayer.renderType = _true ? "translucent_fullbright" : "translucent_cull";
+			modelLayer.renderType = _true ? "translucent_glow" : "translucent_cull";
 			modelLayer.opacity = new NumberProcedure(_true ? null : "number2", 0.75);
 			modelLayer.condition = null;
 			livingEntity.modelLayers.add(modelLayer);

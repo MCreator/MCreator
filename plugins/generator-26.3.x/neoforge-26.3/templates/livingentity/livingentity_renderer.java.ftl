@@ -129,7 +129,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		<#list data.modelLayers as layer>
 		<#if layer.renderType == "glow">
 			<#assign layerRenderType = "eyes">
-		<#elseif layer.renderType == "translucent" || layer.renderType == "translucent_fullbright">
+		<#elseif layer.renderType == "translucent">
 			<#assign layerRenderType = "entityTranslucent">
 		<#elseif layer.renderType == "translucent_cull">
 			<#assign layerRenderType = "entityTranslucentCull">
@@ -177,14 +177,13 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				<#else>
 					int layerColor = -1;
 				</#if>
-				int layerLight = <#if layer.isFullBright()>0xF000F0<#else>light</#if>;
 
 				<#if layer.model != "Default">
 					LAYER_MODEL.setupAnim(state);
-					submitNodeCollector.submitModel(LAYER_MODEL, state, poseStack, RENDER_TYPE, layerLight,
+					submitNodeCollector.submitModel(LAYER_MODEL, state, poseStack, RENDER_TYPE, light,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, layerColor, null, state.outlineColor);
 				<#else>
-					submitNodeCollector.submitModel(this.getParentModel(), state, poseStack, RENDER_TYPE, layerLight,
+					submitNodeCollector.submitModel(this.getParentModel(), state, poseStack, RENDER_TYPE, light,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, layerColor, null, state.outlineColor);
 				</#if>
 
@@ -211,6 +210,32 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	@Override public Identifier getTextureLocation(${renderState} state) {
 		return entityTexture;
 	}
+
+	<#if data.modelRenderType?? && data.modelRenderType != "normal">
+	<#assign modelRenderTypeMethod = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}[data.modelRenderType]>
+	@Override protected RenderType getRenderType(${renderState} state, boolean bodyVisible, boolean translucent, boolean glowing) {
+		if (bodyVisible)
+			return RenderTypes.${modelRenderTypeMethod}(this.getTextureLocation(state));
+		return super.getRenderType(state, bodyVisible, translucent, glowing);
+	}
+
+	<#if data.modelRenderType?starts_with("translucent") && data.modelOpacity?? && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
+	@Override protected int getModelTint(${renderState} state) {
+		<#if hasProcedure(data.modelOpacity)>
+		<#assign needsEntityInState = true>
+		Entity entity = state.getRenderData(ENTITY_KEY);
+		Level world = entity.level();
+		double x = entity.getX();
+		double y = entity.getY();
+		double z = entity.getZ();
+		float opacity = Math.max(0.0f, Math.min(1.0f, (float) <@procedureOBJToNumberCode data.modelOpacity/>));
+		<#else>
+		float opacity = ${data.modelOpacity.getFixedValue()}f;
+		</#if>
+		return (Math.round(opacity * 255.0f) << 24) | (super.getModelTint(state) & 0x00FFFFFF);
+	}
+	</#if>
+	</#if>
 
 	<#if data.mobModelName == "Villager" || data.breedable || (data.visualScale?? && (data.visualScale.getFixedValue() != 1 || hasProcedure(data.visualScale)))>
 	@Override protected void scale(${renderState} state, PoseStack poseStack) {

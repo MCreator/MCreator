@@ -34,6 +34,11 @@ public class EntityLayerRenderTypeConverter implements IConverter {
 	public GeneratableElement convert(Workspace workspace, GeneratableElement input, JsonElement jsonElementInput) {
 		LivingEntity entity = (LivingEntity) input;
 
+		if (entity.modelRenderType == null)
+			entity.modelRenderType = "normal";
+		if (entity.modelOpacity == null)
+			entity.modelOpacity = new NumberProcedure(null, 1);
+
 		JsonObject definition = jsonElementInput.getAsJsonObject().getAsJsonObject("definition");
 		JsonArray layers = definition.has("modelLayers") ? definition.getAsJsonArray("modelLayers") : new JsonArray();
 

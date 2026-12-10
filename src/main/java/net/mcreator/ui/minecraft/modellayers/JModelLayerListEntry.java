@@ -67,11 +67,9 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 			//@formatter:off
 			Map.entry("normal", "elementgui.living_entity.layer_render_type.normal"),
 			Map.entry("glow", "elementgui.living_entity.layer_render_type.glow"),
-			Map.entry("fullbright", "elementgui.living_entity.layer_render_type.fullbright"),
 			Map.entry("translucent", "elementgui.living_entity.layer_render_type.translucent"),
 			Map.entry("translucent_cull", "elementgui.living_entity.layer_render_type.translucent_cull"),
-			Map.entry("translucent_glow", "elementgui.living_entity.layer_render_type.translucent_glow"),
-			Map.entry("translucent_fullbright", "elementgui.living_entity.layer_render_type.translucent_fullbright")
+			Map.entry("translucent_glow", "elementgui.living_entity.layer_render_type.translucent_glow")
 			//@formatter:on
 	);
 	private final NumberProcedureSelector opacity;

@@ -87,6 +87,9 @@ import java.util.stream.Collectors;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
+	@LimitedOptions({ "normal", "glow", "translucent", "translucent_cull", "translucent_glow" })
+	public String modelRenderType;
+	public NumberProcedure modelOpacity;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;
@@ -326,8 +329,8 @@ import java.util.stream.Collectors;
 		public String model;
 		@TextureReference(TextureType.ENTITY) public String texture;
 		public boolean disableHurtOverlay;
-		@LimitedOptions({ "normal", "glow", "fullbright", "translucent", "translucent_cull", "translucent_glow",
-				"translucent_fullbright" }) public String renderType;
+		@LimitedOptions({ "normal", "glow", "translucent", "translucent_cull", "translucent_glow" })
+		public String renderType;
 		public NumberProcedure opacity;
 		public Procedure condition;
 		@Nullable public String syncedDataCondition;
@@ -341,10 +344,6 @@ import java.util.stream.Collectors;
 
 		public boolean isTranslucent() {
 			return renderType.startsWith("translucent");
-		}
-
-		public boolean isFullBright() {
-			return renderType.endsWith("fullbright");
 		}
 
 		@Override public void setWorkspace(@Nullable Workspace workspace) {
