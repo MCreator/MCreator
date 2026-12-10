@@ -107,6 +107,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 	private final JSpinner attackStrength = ComponentFromAnnotation.spinner(LivingEntity.class, "attackStrength");
 	private final JSpinner movementSpeed = ComponentFromAnnotation.spinner(LivingEntity.class, "movementSpeed");
+	private final JSpinner swimSpeed = ComponentFromAnnotation.spinner(LivingEntity.class, "swimSpeed");
 	private final JSpinner stepHeight = ComponentFromAnnotation.spinner(LivingEntity.class, "stepHeight");
 	private final JSpinner armorBaseValue = ComponentFromAnnotation.spinner(LivingEntity.class, "armorBaseValue");
 	private final JSpinner health = ComponentFromAnnotation.spinner(LivingEntity.class, "health");
@@ -442,7 +443,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		JPanel animationsPane = new JPanel(new BorderLayout(0, 0));
 		JPanel vibrationPane = new JPanel(new BorderLayout(0, 0));
 
-		JPanel subpane1 = new JPanel(new GridLayout(12, 2, 0, 2));
+		JPanel subpane1 = new JPanel(new GridLayout(13, 2, 0, 2));
 		subpane1.setOpaque(false);
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/behaviour"),
@@ -493,7 +494,12 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				breatheUnderwater.setFixedValue(waterMob.isSelected());
 				pushedByFluids.setFixedValue(!waterMob.isSelected());
 			}
+			refreshWaterMobProperties();
 		});
+
+		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/swim_speed"),
+				L10N.label("elementgui.living_entity.swim_speed")));
+		subpane1.add(PanelUtils.gridElements(1, 2, 2, 0, swimSpeed, new JEmptyBox()));
 
 		subpane1.add(new JEmptyBox());
 		subpane1.add(breatheUnderwater);
@@ -506,6 +512,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/flying_entity"),
 				L10N.label("elementgui.living_entity.flying_mob")));
 		subpane1.add(flyingMob);
+
+		flyingMob.addChangeListener(_ -> refreshWaterMobProperties());
+		refreshWaterMobProperties();
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/equipment"),
 				L10N.label("elementgui.living_entity.equipment")));
@@ -601,6 +610,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		armorBaseValue.setPreferredSize(new Dimension(0, 32));
 		movementSpeed.setPreferredSize(new Dimension(0, 32));
+		swimSpeed.setPreferredSize(new Dimension(0, 32));
 		stepHeight.setPreferredSize(new Dimension(0, 32));
 		trackingRange.setPreferredSize(new Dimension(0, 32));
 		attackStrength.setPreferredSize(new Dimension(0, 32));
@@ -968,6 +978,11 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spawningProbability.setEnabled(canSpawn);
 	}
 
+	private void refreshWaterMobProperties() {
+		boolean swimming = waterMob.isSelected() && !flyingMob.isSelected();
+		swimSpeed.setEnabled(swimming);
+	}
+
 	private void refreshEggProperties() {
 		boolean isSelected = hasSpawnEgg.isSelected();
 
@@ -1106,6 +1121,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		attackKnockback.setValue(livingEntity.attackKnockback);
 		knockbackResistance.setValue(livingEntity.knockbackResistance);
 		movementSpeed.setValue(livingEntity.movementSpeed);
+		swimSpeed.setValue(livingEntity.swimSpeed);
 		stepHeight.setValue(livingEntity.stepHeight);
 		mobDrop.setBlock(livingEntity.mobDrop);
 		equipmentMainHand.setBlock(livingEntity.equipmentMainHand);
@@ -1169,6 +1185,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		breatheUnderwater.setSelectedProcedure(livingEntity.breatheUnderwater);
 		pushedByFluids.setSelectedProcedure(livingEntity.pushedByFluids);
 		flyingMob.setSelected(livingEntity.flyingMob);
+		refreshWaterMobProperties();
 		guiBoundTo.setEntry(livingEntity.guiBoundTo);
 		inventorySize.setValue(livingEntity.inventorySize);
 		inventoryStackSize.setValue(livingEntity.inventoryStackSize);
@@ -1230,6 +1247,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.attackKnockback = (double) attackKnockback.getValue();
 		livingEntity.knockbackResistance = (double) knockbackResistance.getValue();
 		livingEntity.movementSpeed = (double) movementSpeed.getValue();
+		livingEntity.swimSpeed = (double) swimSpeed.getValue();
 		livingEntity.stepHeight = (double) stepHeight.getValue();
 		livingEntity.health = (int) health.getValue();
 		livingEntity.trackingRange = (int) trackingRange.getValue();

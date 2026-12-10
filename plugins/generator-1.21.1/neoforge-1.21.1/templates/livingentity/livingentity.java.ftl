@@ -1030,7 +1030,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		</#if>
 
 		<#if data.waterMob>
-		builder = builder.add(NeoForgeMod.SWIM_SPEED, ${data.movementSpeed});
+		builder = builder.add(NeoForgeMod.SWIM_SPEED, ${data.swimSpeed});
 		</#if>
 
 		<#if data.aiBase == "Zombie">
