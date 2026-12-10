@@ -125,15 +125,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
+				int layerLight = <#if layer.fullBright>net.minecraft.client.renderer.LightTexture.pack(Math.max(net.minecraft.client.renderer.LightTexture.block(light), <@lightLevel layer.blockLightLevel "entity"/>), Math.max(net.minecraft.client.renderer.LightTexture.sky(light), <@lightLevel layer.skyLightLevel "entity"/>))<#else>light</#if>;
 				VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.<#if layer.glow>eyes<#else>entityCutoutNoCull</#if>(LAYER_TEXTURE));
 				<#if layer.model != "Default">
 					this.getParentModel().copyPropertiesTo(LAYER_MODEL);
 					LAYER_MODEL.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
 					LAYER_MODEL.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, light,
+					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, layerLight,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
 				<#else>
-					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, light,
+					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, layerLight,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
 				</#if>
 
@@ -172,11 +173,11 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 
 	<#if data.fullBright>
 	@Override protected int getBlockLightLevel(${name}Entity entity, BlockPos pos) {
-		return 15;
+		return Math.max(super.getBlockLightLevel(entity, pos), <@lightLevel data.blockLightLevel "entity"/>);
 	}
 
 	@Override protected int getSkyLightLevel(${name}Entity entity, BlockPos pos) {
-		return 15;
+		return Math.max(super.getSkyLightLevel(entity, pos), <@lightLevel data.skyLightLevel "entity"/>);
 	}
 	</#if>
 
@@ -259,3 +260,6 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 
 }
 </@javacompress>
+
+<#macro lightLevel level=15 entity="entity"><#if level?is_number>${level}<#elseif hasProcedure(level)>net.minecraft.util.Mth.clamp((int) <@procedureToRetvalCode name=level.getName() dependencies=level.getDependencies(generator.getWorkspace())
+	customVals={"x": entity + ".getX()", "y": entity + ".getY()", "z": entity + ".getZ()", "world": entity + ".level()", "entity": entity}/>, 0, 15)<#else>${level.getFixedValue()?int}</#if></#macro>

@@ -2017,6 +2017,8 @@ public class TestWorkspaceDataProvider {
 		livingEntity.visualScale = new NumberProcedure(emptyLists ? null : "number1", 8.123);
 		livingEntity.boundingBoxScale = new NumberProcedure(emptyLists ? null : "number2", 4.223);
 		livingEntity.fullBright = _true;
+		livingEntity.blockLightLevel = new NumberProcedure(emptyLists ? null : "number1", 15);
+		livingEntity.skyLightLevel = new NumberProcedure(emptyLists ? "number2" : null, _true ? 7 : 0);
 		livingEntity.mobModelName = emptyLists ?
 				getRandomItem(random, LivingEntityGUI.builtinmobmodels).getReadableName() :
 				"ModelCustomJavaModel";
@@ -2165,6 +2167,9 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_2.png";
 			modelLayer.disableHurtOverlay = false;
+			modelLayer.fullBright = !_true;
+			modelLayer.blockLightLevel = new NumberProcedure(_true ? null : "number1", 15);
+			modelLayer.skyLightLevel = new NumberProcedure(null, 9);
 			modelLayer.glow = true;
 			modelLayer.condition = null;
 			modelLayer.syncedDataCondition = random.nextBoolean() ? null : "Logic";
@@ -2174,6 +2179,9 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_0.png";
 			modelLayer.disableHurtOverlay = false;
+			modelLayer.fullBright = true;
+			modelLayer.blockLightLevel = new NumberProcedure(emptyLists ? null : "number1", 12);
+			modelLayer.skyLightLevel = new NumberProcedure(null, 15);
 			modelLayer.glow = false;
 			modelLayer.condition = new Procedure("condition1");
 			modelLayer.syncedDataCondition = random.nextBoolean() ? null : "Logic";
@@ -2183,6 +2191,9 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_2.png";
 			modelLayer.disableHurtOverlay = true;
+			modelLayer.fullBright = true;
+			modelLayer.blockLightLevel = new NumberProcedure(emptyLists ? null : "number1", 12);
+			modelLayer.skyLightLevel = new NumberProcedure(null, 15);
 			modelLayer.glow = true;
 			modelLayer.condition = null;
 			livingEntity.modelLayers.add(modelLayer);
