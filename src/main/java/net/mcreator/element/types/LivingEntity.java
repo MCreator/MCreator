@@ -88,8 +88,6 @@ import java.util.stream.Collectors;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
-	public Procedure spellcastingPoseCondition;
-	@Nullable public String spellcastingPoseSyncedData;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;

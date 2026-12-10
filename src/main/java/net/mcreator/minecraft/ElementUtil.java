@@ -380,6 +380,10 @@ public class ElementUtil {
 	}
 
 	public static List<DataListEntry> loadAnimations(Workspace workspace) {
+		return getAllEntriesFor(workspace, "animations").stream().filter(e -> !"pose".equals(e.getType())).toList();
+	}
+
+	public static List<DataListEntry> loadEntityAnimations(Workspace workspace) {
 		return getAllEntriesFor(workspace, "animations");
 	}
 

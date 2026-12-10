@@ -34,6 +34,8 @@
 
 package ${package}.entity;
 
+<#assign keyframeAnimations = data.animations?filter(a -> a.animation.getUnmappedValue() != "EVOKER_ILLUSIONER_SPELLCASTING")>
+
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 
@@ -76,7 +78,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	</#list>
 
 	<#assign hasPlayableAnimations = false>
-	<#list data.animations as animation>
+	<#list keyframeAnimations as animation>
 		<#if !animation.walking>
 		public final AnimationState animationState${animation?index} = new AnimationState();
 		<#assign hasPlayableAnimations = true>
@@ -656,7 +658,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 
 		<#if hasPlayableAnimations>
 		if (this.level().isClientSide()) {
-			<#list data.animations as animation>
+			<#list keyframeAnimations as animation>
 				<#if !animation.walking>
 					<#if animation.syncedDataCondition??>
 					this.animationState${animation?index}.animateWhen(this.entityData.get(DATA_${animation.syncedDataCondition}), this.tickCount);

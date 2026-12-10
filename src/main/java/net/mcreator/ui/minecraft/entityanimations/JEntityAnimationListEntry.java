@@ -44,12 +44,15 @@ import javax.swing.event.PopupMenuEvent;
 import java.awt.*;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.AnimationEntry> {
 
 	private final MCreator mcreator;
 	private final Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider;
+	private final Predicate<DataListEntry> animationAvailable;
+	private boolean loadingAnimation;
 
 	private final DataListComboBox animation;
 	private final JComboBox<String> conditionSource = new JComboBox<>();
@@ -62,10 +65,12 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 
 	public JEntityAnimationListEntry(MCreator mcreator, IHelpContext gui, JPanel parent,
 			List<JEntityAnimationListEntry> entryList,
-			Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider) {
+			Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider,
+			Predicate<DataListEntry> animationAvailable) {
 		super(parent, entryList);
 		this.mcreator = mcreator;
 		this.entityDataListProvider = entityDataListProvider;
+		this.animationAvailable = animationAvailable;
 
 		line.setLayout(new BorderLayout(2, 2));
 		line.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
@@ -85,8 +90,21 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 				_ -> condition.setEnabled(isEnabled() && conditionSource.getSelectedIndex() <= 0));
 		conditionSource.setPrototypeDisplayValue("XXXXXXXXXXXXXXXXXXXXX");
 
-		animation = new DataListComboBox(mcreator);
+		animation = new DataListComboBox(mcreator) {
+			@Override public void setSelectedItem(Object item) {
+				if (loadingAnimation || !(item instanceof DataListEntry entry) || animationAvailable.test(entry))
+					super.setSelectedItem(item);
+			}
+		};
 		animation.setPrototypeDisplayValue(new DataListEntry.Dummy("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"));
+		ListCellRenderer<? super DataListEntry> animationRenderer = animation.getRenderer();
+		animation.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+			Component component = animationRenderer.getListCellRendererComponent(list, value, index, isSelected,
+					cellHasFocus);
+			component.setEnabled(value == null || animationAvailable.test(value));
+			return component;
+		});
+		animation.addActionListener(_ -> refreshAnimationOptions(isEnabled()));
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
@@ -119,8 +137,8 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 		line.add(topLine, BorderLayout.NORTH);
 		line.add(bottomLine, BorderLayout.SOUTH);
 
-		amplitude.setEnabled(walking.isSelected());
-		walking.addActionListener(_ -> amplitude.setEnabled(walking.isSelected()));
+		walking.addActionListener(_ -> refreshAnimationOptions(isEnabled()));
+		refreshAnimationOptions(true);
 
 		speed.setPreferredSize(new Dimension(55, 36));
 		amplitude.setPreferredSize(new Dimension(55, 36));
@@ -132,7 +150,16 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 		condition.refreshListKeepSelected(null);
 		reloadConditionSources();
 
-		ComboBoxUtil.updateComboBoxContents(animation, ElementUtil.loadAnimations(mcreator.getWorkspace()));
+		loadingAnimation = true;
+		ComboBoxUtil.updateComboBoxContents(animation, ElementUtil.loadEntityAnimations(mcreator.getWorkspace()));
+		loadingAnimation = false;
+	}
+
+	private void refreshAnimationOptions(boolean enabled) {
+		boolean pose = "pose".equals(animation.getSelectedItem().getType());
+		speed.setEnabled(enabled && !pose);
+		walking.setEnabled(enabled && !pose);
+		amplitude.setEnabled(enabled && !pose && walking.isSelected());
 	}
 
 	private void reloadConditionSources() {
@@ -156,9 +183,7 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 		animation.setEnabled(enabled);
 		conditionSource.setEnabled(enabled);
 		condition.setEnabled(enabled && conditionSource.getSelectedIndex() <= 0);
-		speed.setEnabled(enabled);
-		walking.setEnabled(enabled);
-		amplitude.setEnabled(enabled && walking.isSelected());
+		refreshAnimationOptions(enabled);
 	}
 
 	@Override public LivingEntity.AnimationEntry getEntry() {
@@ -174,7 +199,9 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 	}
 
 	@Override public void setEntry(LivingEntity.AnimationEntry e) {
+		loadingAnimation = true;
 		animation.setSelectedItem(e.animation);
+		loadingAnimation = false;
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)
 			conditionSource.setSelectedItem(e.syncedDataCondition);
@@ -184,7 +211,7 @@ public class JEntityAnimationListEntry extends JSimpleListEntry<LivingEntity.Ani
 		speed.setValue(e.speed);
 		amplitude.setValue(e.amplitude);
 		walking.setSelected(e.walking);
-		amplitude.setEnabled(walking.isSelected());
+		refreshAnimationOptions(isEnabled());
 	}
 
 }

@@ -20,6 +20,7 @@
 package net.mcreator.ui.minecraft.entityanimations;
 
 import net.mcreator.element.types.LivingEntity;
+import net.mcreator.minecraft.DataListEntry;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.component.entries.JSimpleEntriesList;
 import net.mcreator.ui.component.util.ComponentUtils;
@@ -29,16 +30,20 @@ import net.mcreator.ui.minecraft.states.PropertyDataWithValue;
 
 import javax.swing.*;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class JEntityAnimationList extends JSimpleEntriesList<JEntityAnimationListEntry, LivingEntity.AnimationEntry> {
 
 	private final Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider;
+	private final Predicate<DataListEntry> animationAvailable;
 
 	public JEntityAnimationList(MCreator mcreator, IHelpContext gui,
-			Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider) {
+			Supplier<List<PropertyDataWithValue<?>>> entityDataListProvider,
+			Predicate<DataListEntry> animationAvailable) {
 		super(mcreator, gui);
 		this.entityDataListProvider = entityDataListProvider;
+		this.animationAvailable = animationAvailable;
 
 		add.setText(L10N.t("elementgui.living_entity.add_playable_animation"));
 
@@ -48,7 +53,8 @@ public class JEntityAnimationList extends JSimpleEntriesList<JEntityAnimationLis
 	@Override
 	protected JEntityAnimationListEntry newEntry(JPanel parent, List<JEntityAnimationListEntry> entryList,
 			boolean userAction) {
-		return new JEntityAnimationListEntry(mcreator, gui, parent, entryList, entityDataListProvider);
+		return new JEntityAnimationListEntry(mcreator, gui, parent, entryList, entityDataListProvider,
+				animationAvailable);
 	}
 
 	public void entityDataListChanged() {

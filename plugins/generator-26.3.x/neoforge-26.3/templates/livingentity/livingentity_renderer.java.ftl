@@ -34,6 +34,8 @@
 
 package ${package}.client.renderer;
 
+<#assign keyframeAnimations = data.animations?filter(a -> a.animation.getUnmappedValue() != "EVOKER_ILLUSIONER_SPELLCASTING")>
+
 <#assign humanoid = false>
 <#assign model = "HumanoidModel<HumanoidRenderState>">
 <#assign renderState = "HumanoidRenderState">
@@ -142,7 +144,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	private final Identifier entityTexture = Identifier.parse("${modid}:textures/entities/${data.mobModelTexture}");
 
 	public ${name}Renderer(EntityRendererProvider.Context context) {
-		super(context, new <#if data.animations?has_content>AnimatedModel<#else>${model}</#if>(${rootPart}), ${data.modelShadowSize}f);
+		super(context, new <#if keyframeAnimations?has_content>AnimatedModel<#else>${model}</#if>(${rootPart}), ${data.modelShadowSize}f);
 
 		<#if humanoid>
 		this.addLayer(new HumanoidArmorLayer(this, ArmorModelSet.bake(ModelLayers.${armorLayer}, context.getModelSet(), ${armorModel}::new), context.getEquipmentRenderer()));
@@ -243,19 +245,22 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	<#elseif illager>
 	private static net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose getIllagerArmPose(${name}Entity entity) {
 		<#if data.mobModelName == "Evoker" || data.mobModelName == "Illusioner">
-			<#if data.spellcastingPoseSyncedData??>
-			if (entity.getEntityData().get(${name}Entity.DATA_${data.spellcastingPoseSyncedData}))
-				return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.SPELLCASTING;
-			<#elseif hasProcedure(data.spellcastingPoseCondition)>
-			if (<@procedureCode data.spellcastingPoseCondition, {
+			<#list data.animations?filter(a -> a.animation.getUnmappedValue() == "EVOKER_ILLUSIONER_SPELLCASTING") as animation>
+			<#if animation.syncedDataCondition??>
+			if (entity.getEntityData().get(${name}Entity.DATA_${animation.syncedDataCondition}))
+			<#elseif hasProcedure(animation.condition)>
+			if (<@procedureCode animation.condition, {
 				"x": "entity.getX()",
 				"y": "entity.getY()",
 				"z": "entity.getZ()",
 				"entity": "entity",
 				"world": "entity.level()"
 			}, false/>)
-				return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.SPELLCASTING;
+			<#else>
+			if (true)
 			</#if>
+				return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.SPELLCASTING;
+			</#list>
 		</#if>
 		<#if (data.mobModelName == "Vindicator" || data.mobModelName == "Evoker") && data.mobBehaviourType == "Raider">
 		if (entity.isCelebrating())
@@ -337,16 +342,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	}
 	</#if>
 
-	<#if data.animations?has_content>
+	<#if keyframeAnimations?has_content>
 	private static final class AnimatedModel extends ${model} {
 
-		<#list data.animations as animation>
+		<#list keyframeAnimations as animation>
 		private final KeyframeAnimation keyframeAnimation${animation?index};
 		</#list>
 
 		public AnimatedModel(ModelPart root) {
 			super(root);
-			<#list data.animations as animation>
+			<#list keyframeAnimations as animation>
 			this.keyframeAnimation${animation?index} = safeBake(${animation.animation});
 			</#list>
 		}
@@ -409,7 +414,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	<#if !animAfterModel> <#-- HumanoidModel resets its pose in its setupAnim which is called before this one for this special case -->
 	this.root().getAllParts().forEach(ModelPart::resetPose);
 	</#if>
-	<#list data.animations as animation>
+	<#list keyframeAnimations as animation>
 		<#if !animation.walking>
 			<@ensureEntityReference/>
 			this.keyframeAnimation${animation?index}.apply(entity.animationState${animation?index}, state.ageInTicks, ${animation.speed}f);
