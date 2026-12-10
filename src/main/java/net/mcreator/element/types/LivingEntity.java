@@ -128,6 +128,7 @@ import java.util.stream.Collectors;
 	@Numeric(init = 10, min = 0, max = 1024, step = 1) public int health;
 	@Numeric(init = 0, min = 0, max = 100000, step = 1) public int xpAmount;
 	public boolean waterMob;
+	public boolean waterMobCanWalkOnLand;
 	public LogicProcedure breatheUnderwater;
 	public LogicProcedure pushedByFluids;
 	public boolean flyingMob;

@@ -153,6 +153,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private final JCheckBox immuneToDragonBreath = L10N.checkbox("elementgui.living_entity.immune_dragon_breath");
 
 	private final JCheckBox waterMob = L10N.checkbox("elementgui.living_entity.is_water_mob");
+	private final JCheckBox waterMobCanWalkOnLand = L10N.checkbox("elementgui.living_entity.water_mob_can_walk_on_land");
 	private final JCheckBox flyingMob = L10N.checkbox("elementgui.living_entity.is_flying_mob");
 
 	private final JCheckBox hasSpawnEgg = new JCheckBox();
@@ -486,13 +487,16 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/water_entity"),
 				L10N.label("elementgui.living_entity.water_mob")));
-		subpane1.add(waterMob);
+		subpane1.add(PanelUtils.join(FlowLayout.LEFT, 0, 0, waterMob, new JEmptyBox(10, 2),
+				HelpUtils.wrapWithHelpButton(this.withEntry("entity/water_entity_walk_on_land"),
+						waterMobCanWalkOnLand)));
 
 		waterMob.addChangeListener(_ -> {
 			if (!isEditingMode()) {
 				breatheUnderwater.setFixedValue(waterMob.isSelected());
 				pushedByFluids.setFixedValue(!waterMob.isSelected());
 			}
+			refreshWaterMobProperties();
 		});
 
 		subpane1.add(new JEmptyBox());
@@ -506,6 +510,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/flying_entity"),
 				L10N.label("elementgui.living_entity.flying_mob")));
 		subpane1.add(flyingMob);
+
+		flyingMob.addChangeListener(_ -> refreshWaterMobProperties());
+		refreshWaterMobProperties();
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/equipment"),
 				L10N.label("elementgui.living_entity.equipment")));
@@ -968,6 +975,11 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spawningProbability.setEnabled(canSpawn);
 	}
 
+	private void refreshWaterMobProperties() {
+		boolean swimming = waterMob.isSelected() && !flyingMob.isSelected();
+		waterMobCanWalkOnLand.setEnabled(swimming);
+	}
+
 	private void refreshEggProperties() {
 		boolean isSelected = hasSpawnEgg.isSelected();
 
@@ -1166,9 +1178,11 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		modelShadowSize.setValue(livingEntity.modelShadowSize);
 		armorBaseValue.setValue(livingEntity.armorBaseValue);
 		waterMob.setSelected(livingEntity.waterMob);
+		waterMobCanWalkOnLand.setSelected(livingEntity.waterMobCanWalkOnLand);
 		breatheUnderwater.setSelectedProcedure(livingEntity.breatheUnderwater);
 		pushedByFluids.setSelectedProcedure(livingEntity.pushedByFluids);
 		flyingMob.setSelected(livingEntity.flyingMob);
+		refreshWaterMobProperties();
 		guiBoundTo.setEntry(livingEntity.guiBoundTo);
 		inventorySize.setValue(livingEntity.inventorySize);
 		inventoryStackSize.setValue(livingEntity.inventoryStackSize);
@@ -1294,6 +1308,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.armorBaseValue = (double) armorBaseValue.getValue();
 		livingEntity.mobModelName = Objects.requireNonNull(mobModel.getSelectedItem()).getReadableName();
 		livingEntity.waterMob = waterMob.isSelected();
+		livingEntity.waterMobCanWalkOnLand = waterMobCanWalkOnLand.isSelected();
 		livingEntity.breatheUnderwater = breatheUnderwater.getSelectedProcedure();
 		livingEntity.pushedByFluids = pushedByFluids.getSelectedProcedure();
 		livingEntity.flyingMob = flyingMob.isSelected();

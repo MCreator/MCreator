@@ -133,6 +133,13 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		this.setPathfindingMalus(PathType.WATER, 0);
 		this.moveControl = new MoveControl(this) {
 			@Override public void tick() {
+				<#if data.waterMobCanWalkOnLand>
+				if (!${name}Entity.this.isInWater()) {
+					${name}Entity.this.setYya(0);
+					super.tick();
+					return;
+				}
+				</#if>
 				if (${name}Entity.this.isInWater())
 					${name}Entity.this.setDeltaMovement(${name}Entity.this.getDeltaMovement().add(0, 0.005, 0));
 
@@ -190,7 +197,11 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	}
 	<#elseif data.waterMob>
 	@Override protected PathNavigation createNavigation(Level world) {
+		<#if data.waterMobCanWalkOnLand>
+		return new AmphibiousPathNavigation(this, world);
+		<#else>
 		return new WaterBoundPathNavigation(this, world);
+		</#if>
 	}
 	</#if>
 
