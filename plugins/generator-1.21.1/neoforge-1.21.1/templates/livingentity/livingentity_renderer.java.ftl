@@ -106,6 +106,17 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		</#if>
 
 		<#list data.modelLayers as layer>
+		<#if layer.renderType == "glow">
+			<#assign layerRenderType = "eyes">
+		<#elseif layer.renderType == "translucent" || layer.renderType == "translucent_fullbright">
+			<#assign layerRenderType = "entityTranslucent">
+		<#elseif layer.renderType == "translucent_cull">
+			<#assign layerRenderType = "entityTranslucentCull">
+		<#elseif layer.renderType == "translucent_glow">
+			<#assign layerRenderType = "entityTranslucentEmissive">
+		<#else>
+			<#assign layerRenderType = "entityCutoutNoCull">
+		</#if>
 		this.addLayer(new RenderLayer<${name}Entity, ${model}>(this) {
 			final ResourceLocation LAYER_TEXTURE = ResourceLocation.parse("${modid}:textures/entities/${layer.texture}");
 			<#if layer.model != "Default">
@@ -125,16 +136,29 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
-				VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.<#if layer.glow>eyes<#else>entityCutoutNoCull</#if>(LAYER_TEXTURE));
+				<#if layer.isTranslucent()>
+					<#if hasProcedure(layer.opacity)>
+					float alpha = (float) <@procedureToRetvalCode name=layer.opacity.getName() dependencies=layer.opacity.getDependencies(generator.getWorkspace())
+						customVals={"x": "entity.getX()", "y": "entity.getY()", "z": "entity.getZ()", "world": "entity.level()", "entity": "entity"}/>;
+					<#else>
+					float alpha = ${layer.opacity.getFixedValue()}f;
+					</#if>
+					int layerColor = (Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f) << 24) | 0x00FFFFFF;
+				<#else>
+					int layerColor = -1;
+				</#if>
+				int layerLight = <#if layer.isFullBright()>0xF000F0<#else>light</#if>;
+
+				VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.${layerRenderType}(LAYER_TEXTURE));
 				<#if layer.model != "Default">
 					this.getParentModel().copyPropertiesTo(LAYER_MODEL);
 					LAYER_MODEL.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
 					LAYER_MODEL.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, light,
-						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
+					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, layerLight,
+						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>, layerColor);
 				<#else>
-					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, light,
-						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
+					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, layerLight,
+						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>, layerColor);
 				</#if>
 
 				<#if layer.syncedDataCondition?? || hasProcedure(layer.condition)>}</#if>

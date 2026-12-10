@@ -326,7 +326,9 @@ import java.util.stream.Collectors;
 		public String model;
 		@TextureReference(TextureType.ENTITY) public String texture;
 		public boolean disableHurtOverlay;
-		public boolean glow;
+		@LimitedOptions({ "normal", "glow", "fullbright", "translucent", "translucent_cull", "translucent_glow",
+				"translucent_fullbright" }) public String renderType;
+		public NumberProcedure opacity;
 		public Procedure condition;
 		@Nullable public String syncedDataCondition;
 
@@ -335,6 +337,14 @@ import java.util.stream.Collectors;
 		// This method is primarily here for the usages system to detect the model usage
 		public Model getLayerModel() {
 			return model.equals("Default") ? null : Model.getModelByParams(workspace, model, Model.Type.JAVA);
+		}
+
+		public boolean isTranslucent() {
+			return renderType.startsWith("translucent");
+		}
+
+		public boolean isFullBright() {
+			return renderType.endsWith("fullbright");
 		}
 
 		@Override public void setWorkspace(@Nullable Workspace workspace) {

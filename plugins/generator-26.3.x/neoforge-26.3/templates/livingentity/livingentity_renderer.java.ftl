@@ -127,20 +127,33 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		</#if>
 
 		<#list data.modelLayers as layer>
+		<#if layer.renderType == "glow">
+			<#assign layerRenderType = "eyes">
+		<#elseif layer.renderType == "translucent" || layer.renderType == "translucent_fullbright">
+			<#assign layerRenderType = "entityTranslucent">
+		<#elseif layer.renderType == "translucent_cull">
+			<#assign layerRenderType = "entityTranslucentCull">
+		<#elseif layer.renderType == "translucent_glow">
+			<#assign layerRenderType = "entityTranslucentEmissive">
+		<#else>
+			<#assign layerRenderType = "entityCutout">
+		</#if>
 		this.addLayer(new RenderLayer<>(this) {
 			final Identifier LAYER_TEXTURE = Identifier.parse("${modid}:textures/entities/${layer.texture}");
-			final RenderType RENDER_TYPE = RenderTypes.<#if layer.glow>eyes<#else>entityCutout</#if>(LAYER_TEXTURE);
+			final RenderType RENDER_TYPE = RenderTypes.${layerRenderType}(LAYER_TEXTURE);
 			<#if layer.model != "Default">
 				final EntityModel LAYER_MODEL = new ${layer.model}(Minecraft.getInstance().getEntityModels().bakeLayer(${layer.model}.LAYER_LOCATION));
 			</#if>
 
 			<@javacompress>
 			@Override public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, ${renderState} state, float headYaw, float headPitch) {
+				<#assign layerEntityDefined = false>
 				<#if layer.syncedDataCondition??>
 				<#assign needsEntityInState = true>
 				if (state.getRenderData(ENTITY_KEY).getEntityData().get(${name}Entity.DATA_${layer.syncedDataCondition})) {
 				<#elseif hasProcedure(layer.condition)>
 				<#assign needsEntityInState = true>
+				<#assign layerEntityDefined = true>
 				Entity entity = state.getRenderData(ENTITY_KEY);
 				Level world = entity.level();
 				double x = entity.getX();
@@ -149,13 +162,30 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
+				<#if layer.isTranslucent()>
+					<#if hasProcedure(layer.opacity)>
+					<#if !layerEntityDefined>
+					<#assign needsEntityInState = true>
+					Entity entity = state.getRenderData(ENTITY_KEY);
+					</#if>
+					float alpha = (float) <@procedureToRetvalCode name=layer.opacity.getName() dependencies=layer.opacity.getDependencies(generator.getWorkspace())
+						customVals={"x": "entity.getX()", "y": "entity.getY()", "z": "entity.getZ()", "world": "entity.level()", "entity": "entity"}/>;
+					<#else>
+					float alpha = ${layer.opacity.getFixedValue()}f;
+					</#if>
+					int layerColor = (Math.round(Math.max(0.0f, Math.min(1.0f, alpha)) * 255.0f) << 24) | 0x00FFFFFF;
+				<#else>
+					int layerColor = -1;
+				</#if>
+				int layerLight = <#if layer.isFullBright()>0xF000F0<#else>light</#if>;
+
 				<#if layer.model != "Default">
 					LAYER_MODEL.setupAnim(state);
-					submitNodeCollector.submitModel(LAYER_MODEL, state, poseStack, RENDER_TYPE, light,
-						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, state.outlineColor);
+					submitNodeCollector.submitModel(LAYER_MODEL, state, poseStack, RENDER_TYPE, layerLight,
+						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, layerColor, null, state.outlineColor);
 				<#else>
-					submitNodeCollector.submitModel(this.getParentModel(), state, poseStack, RENDER_TYPE, light,
-						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, state.outlineColor);
+					submitNodeCollector.submitModel(this.getParentModel(), state, poseStack, RENDER_TYPE, layerLight,
+						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(state, 0)</#if>, layerColor, null, state.outlineColor);
 				</#if>
 
 				<#if layer.syncedDataCondition?? || hasProcedure(layer.condition)>}</#if>
