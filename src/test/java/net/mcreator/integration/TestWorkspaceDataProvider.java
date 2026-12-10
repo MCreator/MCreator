@@ -2016,6 +2016,7 @@ public class TestWorkspaceDataProvider {
 		livingEntity.solidBoundingBox = new LogicProcedure(emptyLists ? "condition3" : null, _true);
 		livingEntity.visualScale = new NumberProcedure(emptyLists ? null : "number1", 8.123);
 		livingEntity.boundingBoxScale = new NumberProcedure(emptyLists ? null : "number2", 4.223);
+		livingEntity.spellcastingPoseCondition = new Procedure("condition1");
 		livingEntity.mobModelName = emptyLists ?
 				getRandomItem(random, LivingEntityGUI.builtinmobmodels).getReadableName() :
 				"ModelCustomJavaModel";
@@ -2159,6 +2160,7 @@ public class TestWorkspaceDataProvider {
 					new PropertyDataWithValue<>(new PropertyData.IntegerType("Integer"), random.nextInt()));
 			livingEntity.entityDataEntries.add(new PropertyDataWithValue<>(new PropertyData.StringType("String"),
 					getRandomItem(random, new String[] { "value1", "value2", "\"value3\"" })));
+			livingEntity.spellcastingPoseSyncedData = random.nextBoolean() ? null : "Logic";
 			LivingEntity.ModelLayerEntry modelLayer = new LivingEntity.ModelLayerEntry();
 			modelLayer.setWorkspace(modElement.getWorkspace());
 			modelLayer.model = "Default";

@@ -79,14 +79,17 @@ import java.util.stream.Collectors;
 	public String mobLabel;
 
 	@Nonnull
-	@LimitedOptions(value = { "Biped", "Chicken", "Cod", "Cow", "Creeper", "Ghast", "Ocelot", "Pig", "Piglin", "Salmon",
-			"Silverfish", "Slime", "Spider", "Villager", "Witch" }, allowCustom = true) public String mobModelName;
+	@LimitedOptions(value = { "Biped", "Chicken", "Cod", "Cow", "Creeper", "Evoker", "Ghast", "Illusioner", "Ocelot",
+			"Pig", "Piglin", "Pillager", "Salmon", "Silverfish", "Skeleton", "Slime", "Spider", "Villager",
+			"Vindicator", "Witch", "Zombie" }, allowCustom = true) public String mobModelName;
 	@TextureReference(TextureType.ENTITY) public String mobModelTexture;
 	public LogicProcedure transparentModelCondition;
 	public LogicProcedure isShakingCondition;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
+	public Procedure spellcastingPoseCondition;
+	@Nullable public String spellcastingPoseSyncedData;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;
@@ -247,8 +250,7 @@ import java.util.stream.Collectors;
 
 	@Override @Nullable public Model getEntityModel() {
 		Model.Type modelType = Model.Type.BUILTIN;
-		if (Arrays.stream(LivingEntityGUI.builtinmobmodels).map(Model::getReadableName).noneMatch(mobModelName::equals)
-				&& !mobModelName.equals("Zombie")) // legacy check as zombie was supported in the past
+		if (Arrays.stream(LivingEntityGUI.builtinmobmodels).map(Model::getReadableName).noneMatch(mobModelName::equals))
 			modelType = Model.Type.JAVA;
 		return Model.getModelByParams(getModElement().getWorkspace(), mobModelName, modelType);
 	}

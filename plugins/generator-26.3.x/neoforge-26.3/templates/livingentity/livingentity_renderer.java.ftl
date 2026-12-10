@@ -37,6 +37,10 @@ package ${package}.client.renderer;
 <#assign humanoid = false>
 <#assign model = "HumanoidModel<HumanoidRenderState>">
 <#assign renderState = "HumanoidRenderState">
+<#assign armorLayer = "PLAYER_ARMOR">
+<#assign armorModel = "HumanoidModel">
+<#assign illager = data.mobModelName == "Pillager" || data.mobModelName == "Vindicator"
+	|| data.mobModelName == "Evoker" || data.mobModelName == "Illusioner">
 
 <#if data.mobModelName == "Chicken">
 	<#assign rootPart = "context.bakeLayer(ModelLayers.CHICKEN)">
@@ -94,6 +98,24 @@ package ${package}.client.renderer;
 	<#assign rootPart = "context.bakeLayer(ModelLayers.WITCH)">
 	<#assign model = "WitchModel">
 	<#assign renderState = "WitchRenderState">
+<#elseif data.mobModelName == "Skeleton">
+	<#assign rootPart = "context.bakeLayer(ModelLayers.SKELETON)">
+	<#assign model = "net.minecraft.client.model.monster.skeleton.SkeletonModel<net.minecraft.client.renderer.entity.state.SkeletonRenderState>">
+	<#assign renderState = "net.minecraft.client.renderer.entity.state.SkeletonRenderState">
+	<#assign armorLayer = "SKELETON_ARMOR">
+	<#assign armorModel = "net.minecraft.client.model.monster.skeleton.SkeletonModel">
+	<#assign humanoid = true>
+<#elseif data.mobModelName == "Zombie">
+	<#assign rootPart = "context.bakeLayer(ModelLayers.ZOMBIE)">
+	<#assign model = "net.minecraft.client.model.monster.zombie.ZombieModel<net.minecraft.client.renderer.entity.state.ZombieRenderState>">
+	<#assign renderState = "net.minecraft.client.renderer.entity.state.ZombieRenderState">
+	<#assign armorLayer = "ZOMBIE_ARMOR">
+	<#assign armorModel = "net.minecraft.client.model.monster.zombie.ZombieModel">
+	<#assign humanoid = true>
+<#elseif illager>
+	<#assign rootPart = "context.bakeLayer(ModelLayers." + data.mobModelName?upper_case + ")">
+	<#assign model = "net.minecraft.client.model.monster.illager.IllagerModel<net.minecraft.client.renderer.entity.state.IllagerRenderState>">
+	<#assign renderState = "net.minecraft.client.renderer.entity.state.IllagerRenderState">
 <#elseif !data.isBuiltInModel()>
 	<#assign rootPart = "context.bakeLayer(${data.mobModelName}.LAYER_LOCATION)">
 	<#assign model = data.mobModelName>
@@ -104,6 +126,8 @@ package ${package}.client.renderer;
 	<#assign renderState = "HumanoidRenderState">
 	<#assign humanoid = true>
 </#if>
+
+<#assign animAfterModel = humanoid || illager>
 
 <#assign stateForAnimations = renderState>
 <#if data.mobModelName == "Slime" || data.mobModelName == "Silverfish"> <#-- special handling for silverfish and slime -->
@@ -121,9 +145,26 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		super(context, new <#if data.animations?has_content>AnimatedModel<#else>${model}</#if>(${rootPart}), ${data.modelShadowSize}f);
 
 		<#if humanoid>
-		this.addLayer(new HumanoidArmorLayer(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new), context.getEquipmentRenderer()));
+		this.addLayer(new HumanoidArmorLayer(this, ArmorModelSet.bake(ModelLayers.${armorLayer}, context.getModelSet(), ${armorModel}::new), context.getEquipmentRenderer()));
 		<#elseif data.mobModelName == "Villager" || data.mobModelName == "Witch">
 		this.addLayer(new CrossedArmsItemLayer<>(this));
+		</#if>
+
+		<#if illager>
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
+		<#if data.mobModelName == "Illusioner">
+		this.model.getHat().visible = true;
+		</#if>
+		<#if data.mobModelName != "Pillager">
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<${renderState}, ${model}>(this) {
+			@Override public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int light, ${renderState} state, float yRot, float xRot) {
+				if (state.armPose != net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSED)
+					super.submit(poseStack, submitNodeCollector, light, state, yRot, xRot);
+			}
+		});
+		<#else>
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(this));
+		</#if>
 		</#if>
 
 		<#list data.modelLayers as layer>
@@ -171,6 +212,21 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 
 	@Override public void extractRenderState(${name}Entity entity, ${renderState} state, float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
+		<#if data.mobModelName == "Skeleton">
+		state.isAggressive = entity.isAggressive();
+		state.isHoldingBow = entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW);
+		<#elseif data.mobModelName == "Zombie">
+		state.isAggressive = entity.isAggressive();
+		<#elseif illager>
+		net.minecraft.client.renderer.entity.state.ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTicks);
+		state.isRiding = entity.isPassenger();
+		state.mainArm = entity.getMainArm();
+		state.armPose = getIllagerArmPose(entity);
+		state.maxCrossbowChargeDuration = state.armPose == net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE ?
+				net.minecraft.world.item.CrossbowItem.getChargeDuration(entity.getUseItem(), entity) : 0;
+		state.ticksUsingItem = entity.getTicksUsingItem(partialTicks);
+		state.isAggressive = entity.isAggressive();
+		</#if>
 		<#if data.mobModelName == "Villager" || data.mobModelName == "Witch">
 		if (state instanceof HoldingEntityRenderState holdingState) {
 			this.itemModelResolver.updateForLiving(holdingState.heldItem, entity.getMainHandItem(), ItemDisplayContext.GROUND, entity);
@@ -178,6 +234,54 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		</#if>
 	}
 
+	<#if data.mobModelName == "Skeleton">
+	@Override protected HumanoidModel.ArmPose getArmPose(${name}Entity mob, net.minecraft.world.entity.HumanoidArm arm) {
+		return mob.getMainArm() == arm && mob.isAggressive() && mob.getMainHandItem().is(net.minecraft.world.item.Items.BOW) ?
+				HumanoidModel.ArmPose.BOW_AND_ARROW : super.getArmPose(mob, arm);
+	}
+
+	<#elseif illager>
+	private static net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose getIllagerArmPose(${name}Entity entity) {
+		<#if data.mobModelName == "Evoker" || data.mobModelName == "Illusioner">
+			<#if data.spellcastingPoseSyncedData??>
+			if (entity.getEntityData().get(${name}Entity.DATA_${data.spellcastingPoseSyncedData}))
+				return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.SPELLCASTING;
+			<#elseif hasProcedure(data.spellcastingPoseCondition)>
+			if (<@procedureCode data.spellcastingPoseCondition, {
+				"x": "entity.getX()",
+				"y": "entity.getY()",
+				"z": "entity.getZ()",
+				"entity": "entity",
+				"world": "entity.level()"
+			}, false/>)
+				return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.SPELLCASTING;
+			</#if>
+		</#if>
+		<#if (data.mobModelName == "Vindicator" || data.mobModelName == "Evoker") && data.mobBehaviourType == "Raider">
+		if (entity.isCelebrating())
+			return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CELEBRATING;
+		</#if>
+		<#if data.mobModelName == "Evoker">
+		return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSED;
+		<#else>
+		net.minecraft.world.item.ItemStack mainHand = entity.getMainHandItem();
+		if (entity.isUsingItem() && entity.getUseItem().getItem() instanceof net.minecraft.world.item.CrossbowItem)
+			return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE;
+		<#if data.mobModelName == "Vindicator" || data.mobModelName == "Illusioner">
+		if (!entity.isAggressive())
+			return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSED;
+		</#if>
+		if (mainHand.getItem() instanceof net.minecraft.world.item.CrossbowItem)
+			return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
+		if (entity.isAggressive())
+			return mainHand.getItem() instanceof net.minecraft.world.item.BowItem ?
+					net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.BOW_AND_ARROW :
+					net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.ATTACKING;
+		return net.minecraft.world.entity.monster.illager.AbstractIllager.IllagerArmPose.NEUTRAL;
+		</#if>
+	}
+
+	</#if>
 	@Override public Identifier getTextureLocation(${renderState} state) {
 		return entityTexture;
 	}
@@ -266,7 +370,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		}
 		<#else>
 		@Override public void setupAnim(${stateForAnimations} state) {
-			<#if humanoid>
+			<#if animAfterModel>
 				super.setupAnim(state);
 				<@setupAnim/>
 			<#else>
@@ -302,7 +406,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 </#macro>
 
 <#macro setupAnim>
-	<#if !humanoid> <#-- HumanoidModel resets its pose in its setupAnim which is called before this one for this special case -->
+	<#if !animAfterModel> <#-- HumanoidModel resets its pose in its setupAnim which is called before this one for this special case -->
 	this.root().getAllParts().forEach(ModelPart::resetPose);
 	</#if>
 	<#list data.animations as animation>

@@ -90,6 +90,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private ProcedureSelector spawningCondition;
 	private LogicProcedureSelector transparentModelCondition;
 	private LogicProcedureSelector isShakingCondition;
+	private EntityDataConditionSelector spellcastingPoseCondition;
 	private LogicProcedureSelector solidBoundingBox;
 	private LogicProcedureSelector breatheUnderwater;
 	private LogicProcedureSelector pushedByFluids;
@@ -191,15 +192,21 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private static final Model cow = new Model.BuiltInModel("Cow");
 	private static final Model creeper = new Model.BuiltInModel("Creeper");
 	private static final Model ghast = new Model.BuiltInModel("Ghast");
+	private static final Model evoker = new Model.BuiltInModel("Evoker");
+	private static final Model illusioner = new Model.BuiltInModel("Illusioner");
 	private static final Model ocelot = new Model.BuiltInModel("Ocelot");
 	private static final Model pig = new Model.BuiltInModel("Pig");
 	private static final Model piglin = new Model.BuiltInModel("Piglin");
+	private static final Model pillager = new Model.BuiltInModel("Pillager");
 	private static final Model salmon = new Model.BuiltInModel("Salmon");
 	private static final Model silverfish = new Model.BuiltInModel("Silverfish");
+	private static final Model skeleton = new Model.BuiltInModel("Skeleton");
 	private static final Model slime = new Model.BuiltInModel("Slime");
 	private static final Model spider = new Model.BuiltInModel("Spider");
 	private static final Model villager = new Model.BuiltInModel("Villager");
+	private static final Model vindicator = new Model.BuiltInModel("Vindicator");
 	private static final Model witch = new Model.BuiltInModel("Witch");
+	private static final Model zombie = new Model.BuiltInModel("Zombie");
 	public static final Model[] builtinmobmodels = AnnotationUtils.getLimitedOptionsList(LivingEntity.class,
 			"mobModelName", Model.BuiltInModel::new).toArray(new Model[0]);
 	private final SearchableComboBox<Model> mobModel = new SearchableComboBox<>(builtinmobmodels);
@@ -351,6 +358,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				L10N.t("elementgui.living_entity.condition_is_shaking"), ProcedureSelector.Side.CLIENT,
 				L10N.checkbox("elementgui.common.enable"), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		spellcastingPoseCondition = new EntityDataConditionSelector(this.withEntry("entity/spellcasting_pose"), mcreator,
+				L10N.t("elementgui.living_entity.spellcasting_pose_event"), () -> entityDataList.getEntries());
 		solidBoundingBox = new LogicProcedureSelector(this.withEntry("entity/condition_solid_bounding_box"), mcreator,
 				L10N.t("elementgui.living_entity.condition_solid_bounding_box"), AbstractProcedureSelector.Side.BOTH,
 				L10N.checkbox("elementgui.common.enable"), 0,
@@ -394,6 +403,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		entityDataList.addPropertyChangeListener("entityDataEntryRemoved", _ -> {
 			animations.entityDataListChanged();
 			modelLayers.entityDataListChanged();
+			spellcastingPoseCondition.entityDataListChanged();
 		});
 		guiBoundTo = new SingleModElementSelector(mcreator, ModElementType.GUI);
 		guiBoundTo.setDefaultText(L10N.t("elementgui.common.no_gui"));
@@ -546,7 +556,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		entityDataListComp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		entityDataListPanel.add(entityDataListComp);
 
-		JPanel spo2 = new JPanel(new GridLayout(12, 2, 2, 2));
+		JPanel spo2 = new JPanel(new GridLayout(13, 2, 2, 2));
 
 		spo2.setOpaque(false);
 
@@ -582,6 +592,13 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		spo2.add(new JEmptyBox());
 		spo2.add(isShakingCondition);
+
+		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/spellcasting_pose"),
+				L10N.label("elementgui.living_entity.spellcasting_pose")));
+		spo2.add(spellcastingPoseCondition);
+
+		mobModel.addActionListener(_ -> refreshIllagerPoseConditions());
+		refreshIllagerPoseConditions();
 
 		ComponentUtils.deriveFont(aiBase, 16);
 		ComponentUtils.deriveFont(mobModel, 16);
@@ -641,7 +658,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 			} else if (pig.equals(mobModel.getSelectedItem())) {
 				modelWidth.setValue(0.9);
 				modelHeight.setValue(0.9);
-			} else if (piglin.equals(mobModel.getSelectedItem())) {
+			} else if (piglin.equals(mobModel.getSelectedItem()) || pillager.equals(mobModel.getSelectedItem())
+					|| vindicator.equals(mobModel.getSelectedItem()) || zombie.equals(mobModel.getSelectedItem())
+					|| evoker.equals(mobModel.getSelectedItem()) || illusioner.equals(mobModel.getSelectedItem())) {
 				modelWidth.setValue(0.6);
 				modelHeight.setValue(1.95);
 			} else if (salmon.equals(mobModel.getSelectedItem())) {
@@ -659,6 +678,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 			} else if (silverfish.equals(mobModel.getSelectedItem())) {
 				modelWidth.setValue(0.4);
 				modelHeight.setValue(0.3);
+			} else if (skeleton.equals(mobModel.getSelectedItem())) {
+				modelWidth.setValue(0.6);
+				modelHeight.setValue(1.99);
 			} else if (witch.equals(mobModel.getSelectedItem())) {
 				modelWidth.setValue(0.6);
 				modelHeight.setValue(1.95);
@@ -968,6 +990,11 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spawningProbability.setEnabled(canSpawn);
 	}
 
+	private void refreshIllagerPoseConditions() {
+		spellcastingPoseCondition.setEnabled(
+				evoker.equals(mobModel.getSelectedItem()) || illusioner.equals(mobModel.getSelectedItem()));
+	}
+
 	private void refreshEggProperties() {
 		boolean isSelected = hasSpawnEgg.isSelected();
 
@@ -998,6 +1025,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spawningCondition.refreshListKeepSelected(context);
 		transparentModelCondition.refreshListKeepSelected(context);
 		isShakingCondition.refreshListKeepSelected(context);
+		spellcastingPoseCondition.refreshListKeepSelected(context);
 		solidBoundingBox.refreshListKeepSelected(context);
 		breatheUnderwater.refreshListKeepSelected(context);
 		pushedByFluids.refreshListKeepSelected(context);
@@ -1180,6 +1208,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				livingEntity.animations); // load after data entries, because animations can use data entries
 		modelLayers.setEntries(
 				livingEntity.modelLayers); // load after data entries, because layers can use data entries
+		spellcastingPoseCondition.setCondition(livingEntity.spellcastingPoseCondition,
+				livingEntity.spellcastingPoseSyncedData);
 
 		creativeTabs.setListElements(livingEntity.creativeTabs);
 		sensitiveToVibration.setSelected(livingEntity.sensitiveToVibration);
@@ -1191,6 +1221,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		Model model = livingEntity.getEntityModel();
 		if (model != null)
 			mobModel.setSelectedItem(model);
+		refreshIllagerPoseConditions();
 
 		blocklyPanel.setInitialXML(livingEntity.aixml);
 
@@ -1210,6 +1241,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.solidBoundingBox = solidBoundingBox.getSelectedProcedure();
 		livingEntity.visualScale = visualScale.getSelectedProcedure();
 		livingEntity.boundingBoxScale = boundingBoxScale.getSelectedProcedure();
+		livingEntity.spellcastingPoseCondition = spellcastingPoseCondition.getSelectedProcedure();
+		livingEntity.spellcastingPoseSyncedData = spellcastingPoseCondition.getSelectedSyncedData();
 		livingEntity.hasSpawnEgg = hasSpawnEgg.isSelected();
 		livingEntity.spawnEggBaseColor = spawnEggBaseColor.getColor();
 		livingEntity.spawnEggDotColor = spawnEggDotColor.getColor();

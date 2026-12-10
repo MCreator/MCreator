@@ -36,6 +36,9 @@ package ${package}.client.renderer;
 
 <#assign humanoid = false>
 <#assign model = "HumanoidModel">
+<#assign armorLayer = "PLAYER">
+<#assign illager = data.mobModelName == "Pillager" || data.mobModelName == "Vindicator"
+	|| data.mobModelName == "Evoker" || data.mobModelName == "Illusioner">
 
 <#if data.mobModelName == "Chicken">
 	<#assign rootPart = "context.bakeLayer(ModelLayers.CHICKEN)">
@@ -79,6 +82,19 @@ package ${package}.client.renderer;
 <#elseif data.mobModelName == "Witch">
 	<#assign rootPart = "context.bakeLayer(ModelLayers.WITCH)">
 	<#assign model = "WitchModel">
+<#elseif data.mobModelName == "Skeleton">
+	<#assign rootPart = "context.bakeLayer(ModelLayers.SKELETON)">
+	<#assign model = name + "Renderer.GenericSkeletonModel">
+	<#assign armorLayer = "SKELETON">
+	<#assign humanoid = true>
+<#elseif data.mobModelName == "Zombie">
+	<#assign rootPart = "context.bakeLayer(ModelLayers.ZOMBIE)">
+	<#assign model = name + "Renderer.GenericZombieModel">
+	<#assign armorLayer = "ZOMBIE">
+	<#assign humanoid = true>
+<#elseif illager>
+	<#assign rootPart = "context.bakeLayer(ModelLayers." + data.mobModelName?upper_case + ")">
+	<#assign model = name + "Renderer.GenericIllagerModel">
 <#elseif !data.isBuiltInModel()>
 	<#assign rootPart = "context.bakeLayer(${data.mobModelName}.LAYER_LOCATION)">
 	<#assign model = data.mobModelName>
@@ -87,6 +103,8 @@ package ${package}.client.renderer;
 	<#assign model = "HumanoidModel">
 	<#assign humanoid = true>
 </#if>
+
+<#assign animAfterModel = humanoid || illager>
 
 <#assign model = model + "<" + name + "Entity>">
 
@@ -99,10 +117,23 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		super(context, new <#if data.animations?has_content>AnimatedModel<#else>${model}</#if>(${rootPart}), ${data.modelShadowSize}f);
 
 		<#if humanoid>
-		this.addLayer(new HumanoidArmorLayer(this, new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
-				new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
+		this.addLayer(new HumanoidArmorLayer(this, new HumanoidModel(context.bakeLayer(ModelLayers.${armorLayer}_INNER_ARMOR)),
+				new HumanoidModel(context.bakeLayer(ModelLayers.${armorLayer}_OUTER_ARMOR)), context.getModelManager()));
 		<#elseif data.mobModelName == "Villager" || data.mobModelName == "Witch">
 		this.addLayer(new CrossedArmsItemLayer<>(this, context.getItemInHandRenderer()));
+		<#elseif illager>
+		this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
+		<#if data.mobModelName != "Pillager">
+		this.addLayer(new ItemInHandLayer<${name}Entity, ${model}>(this, context.getItemInHandRenderer()) {
+			@Override public void render(PoseStack poseStack, MultiBufferSource bufferSource, int light, ${name}Entity entity,
+					float limbSwing, float limbSwingAmount, float partialTicks, float ageInTicks, float netHeadYaw, float headPitch) {
+				if (!this.getParentModel().areArmsCrossed())
+					super.render(poseStack, bufferSource, light, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
+			}
+		});
+		<#else>
+		this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
+		</#if>
 		</#if>
 
 		<#list data.modelLayers as layer>
@@ -144,7 +175,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		</#list>
 	}
 
-	<#if data.mobModelName == "Villager" || data.breedable || (data.visualScale?? && (data.visualScale.getFixedValue() != 1 || hasProcedure(data.visualScale)))>
+	<#if data.mobModelName == "Villager" || illager || data.breedable || (data.visualScale?? && (data.visualScale.getFixedValue() != 1 || hasProcedure(data.visualScale)))>
 	@Override protected void scale(${name}Entity entity, PoseStack poseStack, float f) {
 		<#if hasProcedure(data.visualScale)>
 			Level world = entity.level();
@@ -156,7 +187,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		<#elseif data.visualScale?? && data.visualScale.getFixedValue() != 1>
 			poseStack.scale(${data.visualScale.getFixedValue()}f, ${data.visualScale.getFixedValue()}f, ${data.visualScale.getFixedValue()}f);
 		</#if>
-		<#if data.mobModelName == "Villager">
+		<#if data.mobModelName == "Villager" || illager>
 			poseStack.scale(0.9375f, 0.9375f, 0.9375f);
 		</#if>
 		<#if data.breedable>
@@ -205,7 +236,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 			}
 
 			@Override public void setupAnim(${name}Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-				<#if !humanoid> <#-- HumanoidModel resets its pose in its setupAnim which is called before this one for this special case -->
+				<#if !animAfterModel> <#-- HumanoidModel resets its pose in its setupAnim which is called before this one for this special case -->
 				this.root().getAllParts().forEach(ModelPart::resetPose);
 				</#if>
 				<#list data.animations as animation>
@@ -235,13 +266,242 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		}
 
 		@Override public void setupAnim(${name}Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-			<#if humanoid>
+			<#if animAfterModel>
 			super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 			animator.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 			<#else>
 			animator.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 			super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 			</#if>
+		}
+
+	}
+	</#if>
+
+	<#if data.mobModelName == "Skeleton">
+	public static class GenericSkeletonModel<T extends net.minecraft.world.entity.Mob> extends HumanoidModel<T> {
+
+		public GenericSkeletonModel(ModelPart root) {
+			super(root);
+		}
+
+		@Override public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {
+			this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+			this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+			if (entity.isAggressive() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
+				if (entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT)
+					this.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+				else
+					this.leftArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+			}
+			super.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+		}
+
+		@Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+			super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+			if (entity.isAggressive() && !entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
+				float swing = net.minecraft.util.Mth.sin(this.attackTime * (float) Math.PI);
+				float swingEased = net.minecraft.util.Mth.sin((1.0F - (1.0F - this.attackTime) * (1.0F - this.attackTime)) * (float) Math.PI);
+				this.rightArm.zRot = 0.0F;
+				this.leftArm.zRot = 0.0F;
+				this.rightArm.yRot = -(0.1F - swing * 0.6F);
+				this.leftArm.yRot = 0.1F - swing * 0.6F;
+				this.rightArm.xRot = (float) (-Math.PI / 2);
+				this.leftArm.xRot = (float) (-Math.PI / 2);
+				this.rightArm.xRot -= swing * 1.2F - swingEased * 0.4F;
+				this.leftArm.xRot -= swing * 1.2F - swingEased * 0.4F;
+				net.minecraft.client.model.AnimationUtils.bobArms(this.rightArm, this.leftArm, ageInTicks);
+			}
+		}
+
+		@Override public void translateToHand(net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+			float offset = arm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0F : -1.0F;
+			ModelPart part = this.getArm(arm);
+			part.x += offset;
+			part.translateAndRotate(poseStack);
+			part.x -= offset;
+		}
+
+	}
+	<#elseif data.mobModelName == "Zombie">
+	public static class GenericZombieModel<T extends net.minecraft.world.entity.Mob> extends HumanoidModel<T> {
+
+		public GenericZombieModel(ModelPart root) {
+			super(root);
+		}
+
+		@Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+			super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+			net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, entity.isAggressive(), this.attackTime, ageInTicks);
+		}
+
+	}
+	<#elseif illager>
+	public static class GenericIllagerModel<T extends net.minecraft.world.entity.Mob> extends net.minecraft.client.model.HierarchicalModel<T>
+			implements net.minecraft.client.model.ArmedModel, net.minecraft.client.model.HeadedModel {
+
+		private final ModelPart root;
+		private final ModelPart head;
+		private final ModelPart hat;
+		private final ModelPart arms;
+		private final ModelPart leftLeg;
+		private final ModelPart rightLeg;
+		private final ModelPart rightArm;
+		private final ModelPart leftArm;
+
+		public GenericIllagerModel(ModelPart root) {
+			this.root = root;
+			this.head = root.getChild("head");
+			this.hat = this.head.getChild("hat");
+			this.hat.visible = <#if data.mobModelName == "Illusioner">true<#else>false</#if>;
+			this.arms = root.getChild("arms");
+			this.leftLeg = root.getChild("left_leg");
+			this.rightLeg = root.getChild("right_leg");
+			this.leftArm = root.getChild("left_arm");
+			this.rightArm = root.getChild("right_arm");
+		}
+
+		@Override public ModelPart root() {
+			return this.root;
+		}
+
+		private net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose getArmPose(T entity) {
+			<#if data.mobModelName == "Evoker" || data.mobModelName == "Illusioner">
+				<#if data.spellcastingPoseSyncedData??>
+				if (entity.getEntityData().get(${name}Entity.DATA_${data.spellcastingPoseSyncedData}))
+					return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.SPELLCASTING;
+				<#elseif hasProcedure(data.spellcastingPoseCondition)>
+				if (<@procedureCode data.spellcastingPoseCondition, {
+					"x": "entity.getX()",
+					"y": "entity.getY()",
+					"z": "entity.getZ()",
+					"entity": "entity",
+					"world": "entity.level()"
+				}, false/>)
+					return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.SPELLCASTING;
+				</#if>
+			</#if>
+			<#if (data.mobModelName == "Vindicator" || data.mobModelName == "Evoker") && data.mobBehaviourType == "Raider">
+			if (entity instanceof net.minecraft.world.entity.raid.Raider raider && raider.isCelebrating())
+				return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CELEBRATING;
+			</#if>
+			<#if data.mobModelName == "Evoker">
+			return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSED;
+			<#else>
+			net.minecraft.world.item.ItemStack mainHand = entity.getMainHandItem();
+			if (entity.isUsingItem() && entity.getUseItem().getItem() instanceof net.minecraft.world.item.CrossbowItem)
+				return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE;
+			<#if data.mobModelName == "Vindicator" || data.mobModelName == "Illusioner">
+			if (!entity.isAggressive())
+				return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSED;
+			</#if>
+			if (mainHand.getItem() instanceof net.minecraft.world.item.CrossbowItem)
+				return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSBOW_HOLD;
+			if (entity.isAggressive())
+				return mainHand.getItem() instanceof net.minecraft.world.item.BowItem ?
+						net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.BOW_AND_ARROW :
+						net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.ATTACKING;
+			return net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.NEUTRAL;
+			</#if>
+		}
+
+		@Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+			this.root().getAllParts().forEach(ModelPart::resetPose);
+			this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
+			this.head.xRot = headPitch * ((float) Math.PI / 180F);
+			if (this.riding) {
+				this.rightArm.xRot = (-(float) Math.PI / 5F);
+				this.rightArm.yRot = 0.0F;
+				this.rightArm.zRot = 0.0F;
+				this.leftArm.xRot = (-(float) Math.PI / 5F);
+				this.leftArm.yRot = 0.0F;
+				this.leftArm.zRot = 0.0F;
+				this.rightLeg.xRot = -1.4137167F;
+				this.rightLeg.yRot = ((float) Math.PI / 10F);
+				this.rightLeg.zRot = 0.07853982F;
+				this.leftLeg.xRot = -1.4137167F;
+				this.leftLeg.yRot = (-(float) Math.PI / 10F);
+				this.leftLeg.zRot = -0.07853982F;
+			} else {
+				this.rightArm.xRot = net.minecraft.util.Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 2.0F * limbSwingAmount * 0.5F;
+				this.rightArm.yRot = 0.0F;
+				this.rightArm.zRot = 0.0F;
+				this.leftArm.xRot = net.minecraft.util.Mth.cos(limbSwing * 0.6662F) * 2.0F * limbSwingAmount * 0.5F;
+				this.leftArm.yRot = 0.0F;
+				this.leftArm.zRot = 0.0F;
+				this.rightLeg.xRot = net.minecraft.util.Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount * 0.5F;
+				this.rightLeg.yRot = 0.0F;
+				this.rightLeg.zRot = 0.0F;
+				this.leftLeg.xRot = net.minecraft.util.Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount * 0.5F;
+				this.leftLeg.yRot = 0.0F;
+				this.leftLeg.zRot = 0.0F;
+			}
+
+			net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose pose = this.getArmPose(entity);
+			if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.ATTACKING) {
+				if (entity.getMainHandItem().isEmpty()) {
+					net.minecraft.client.model.AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, true, this.attackTime, ageInTicks);
+				} else {
+					net.minecraft.client.model.AnimationUtils.swingWeaponDown(this.rightArm, this.leftArm, entity, this.attackTime, ageInTicks);
+				}
+			} else if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.BOW_AND_ARROW) {
+				this.rightArm.yRot = -0.1F + this.head.yRot;
+				this.rightArm.xRot = (-(float) Math.PI / 2F) + this.head.xRot;
+				this.leftArm.xRot = -0.9424779F + this.head.xRot;
+				this.leftArm.yRot = this.head.yRot - 0.4F;
+				this.leftArm.zRot = ((float) Math.PI / 2F);
+			} else if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSBOW_HOLD) {
+				net.minecraft.client.model.AnimationUtils.animateCrossbowHold(this.rightArm, this.leftArm, this.head, true);
+			} else if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE) {
+				net.minecraft.client.model.AnimationUtils.animateCrossbowCharge(this.rightArm, this.leftArm, entity, true);
+			} else if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.SPELLCASTING) {
+				this.rightArm.z = 0.0F;
+				this.rightArm.x = -5.0F;
+				this.leftArm.z = 0.0F;
+				this.leftArm.x = 5.0F;
+				this.rightArm.xRot = net.minecraft.util.Mth.cos(ageInTicks * 0.6662F) * 0.25F;
+				this.leftArm.xRot = net.minecraft.util.Mth.cos(ageInTicks * 0.6662F) * 0.25F;
+				this.rightArm.zRot = 2.3561945F;
+				this.leftArm.zRot = -2.3561945F;
+				this.rightArm.yRot = 0.0F;
+				this.leftArm.yRot = 0.0F;
+			} else if (pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CELEBRATING) {
+				this.rightArm.z = 0.0F;
+				this.rightArm.x = -5.0F;
+				this.rightArm.xRot = net.minecraft.util.Mth.cos(ageInTicks * 0.6662F) * 0.05F;
+				this.rightArm.zRot = 2.670354F;
+				this.rightArm.yRot = 0.0F;
+				this.leftArm.z = 0.0F;
+				this.leftArm.x = 5.0F;
+				this.leftArm.xRot = net.minecraft.util.Mth.cos(ageInTicks * 0.6662F) * 0.05F;
+				this.leftArm.zRot = -2.3561945F;
+				this.leftArm.yRot = 0.0F;
+			}
+
+			boolean crossedArms = pose == net.minecraft.world.entity.monster.AbstractIllager.IllagerArmPose.CROSSED;
+			this.arms.visible = crossedArms;
+			this.leftArm.visible = !crossedArms;
+			this.rightArm.visible = !crossedArms;
+		}
+
+		private ModelPart getArm(net.minecraft.world.entity.HumanoidArm arm) {
+			return arm == net.minecraft.world.entity.HumanoidArm.LEFT ? this.leftArm : this.rightArm;
+		}
+
+		public boolean areArmsCrossed() {
+			return this.arms.visible;
+		}
+
+		public ModelPart getHat() {
+			return this.hat;
+		}
+
+		@Override public ModelPart getHead() {
+			return this.head;
+		}
+
+		@Override public void translateToHand(net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+			this.getArm(arm).translateAndRotate(poseStack);
 		}
 
 	}
