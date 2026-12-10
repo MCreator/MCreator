@@ -182,6 +182,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
+	<#if data.fullBright>
+	@Override protected int getBlockLightLevel(${name}Entity entity, net.minecraft.core.BlockPos pos) {
+		return 15;
+	}
+
+	@Override protected int getSkyLightLevel(${name}Entity entity, net.minecraft.core.BlockPos pos) {
+		return 15;
+	}
+	</#if>
+
 	<#if data.mobModelName == "Villager" || data.breedable || (data.visualScale?? && (data.visualScale.getFixedValue() != 1 || hasProcedure(data.visualScale)))>
 	@Override protected void scale(${renderState} state, PoseStack poseStack) {
 		<#if hasProcedure(data.visualScale)>

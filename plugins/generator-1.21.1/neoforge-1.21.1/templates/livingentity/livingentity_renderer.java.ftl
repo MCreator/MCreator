@@ -170,6 +170,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
+	<#if data.fullBright>
+	@Override protected int getBlockLightLevel(${name}Entity entity, BlockPos pos) {
+		return 15;
+	}
+
+	@Override protected int getSkyLightLevel(${name}Entity entity, BlockPos pos) {
+		return 15;
+	}
+	</#if>
+
 	<#if data.transparentModelCondition?? && (hasProcedure(data.transparentModelCondition) || data.transparentModelCondition.getFixedValue())>
 	@Override protected boolean isBodyVisible(${name}Entity entity) {
 		<#if hasProcedure(data.transparentModelCondition)>
