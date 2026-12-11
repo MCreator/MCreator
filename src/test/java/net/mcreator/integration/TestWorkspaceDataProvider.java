@@ -2057,11 +2057,10 @@ public class TestWorkspaceDataProvider {
 		livingEntity.health = getRandomInt(random, LivingEntity.class, "health");
 		livingEntity.trackingRange = getRandomInt(random, LivingEntity.class, "trackingRange");
 		livingEntity.followRange = getRandomInt(random, LivingEntity.class, "followRange");
-		livingEntity.waterMob = !_true;
-		livingEntity.waterMobCanWalkOnLand = !_true;
+		livingEntity.movementType = getRandomString(random,
+				AnnotationUtils.getLimitedOptionsList(LivingEntity.class, "movementType"));
 		livingEntity.breatheUnderwater = new LogicProcedure(emptyLists ? null : "condition3", _true);
 		livingEntity.pushedByFluids = new LogicProcedure(emptyLists ? null : "condition4", _true);
-		livingEntity.flyingMob = !_true;
 		livingEntity.inventorySize = getRandomInt(random, LivingEntity.class, "inventorySize");
 		livingEntity.inventoryStackSize = getRandomInt(random, LivingEntity.class, "inventoryStackSize");
 		livingEntity.disableCollisions = !_true;

@@ -41,6 +41,7 @@ import net.mcreator.ui.component.JColor;
 import net.mcreator.ui.component.JEmptyBox;
 import net.mcreator.ui.component.JMinMaxSpinner;
 import net.mcreator.ui.component.SearchableComboBox;
+import net.mcreator.ui.component.TranslatedComboBox;
 import net.mcreator.ui.component.util.ComboBoxUtil;
 import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.component.util.PanelUtils;
@@ -152,9 +153,14 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private final JCheckBox immuneToWither = L10N.checkbox("elementgui.living_entity.immune_wither");
 	private final JCheckBox immuneToDragonBreath = L10N.checkbox("elementgui.living_entity.immune_dragon_breath");
 
-	private final JCheckBox waterMob = L10N.checkbox("elementgui.living_entity.is_water_mob");
-	private final JCheckBox waterMobCanWalkOnLand = L10N.checkbox("elementgui.living_entity.water_mob_can_walk_on_land");
-	private final JCheckBox flyingMob = L10N.checkbox("elementgui.living_entity.is_flying_mob");
+	private final TranslatedComboBox movementType = new TranslatedComboBox(
+			//@formatter:off
+			Map.entry("ground", "elementgui.living_entity.movement_type.ground"),
+			Map.entry("water", "elementgui.living_entity.movement_type.water"),
+			Map.entry("amphibious", "elementgui.living_entity.movement_type.amphibious"),
+			Map.entry("flying", "elementgui.living_entity.movement_type.flying")
+			//@formatter:on
+	);
 
 	private final JCheckBox hasSpawnEgg = new JCheckBox();
 	private final JColor spawnEggBaseColor = new JColor(mcreator, false, false).withColorTextColumns(5);
@@ -443,7 +449,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		JPanel animationsPane = new JPanel(new BorderLayout(0, 0));
 		JPanel vibrationPane = new JPanel(new BorderLayout(0, 0));
 
-		JPanel subpane1 = new JPanel(new GridLayout(12, 2, 0, 2));
+		JPanel subpane1 = new JPanel(new GridLayout(11, 2, 0, 2));
 		subpane1.setOpaque(false);
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/behaviour"),
@@ -485,18 +491,15 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				L10N.label("elementgui.living_entity.ridable")));
 		subpane1.add(PanelUtils.join(FlowLayout.LEFT, 0, 8, ridable, canControlForward, canControlStrafe));
 
-		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/water_entity"),
-				L10N.label("elementgui.living_entity.water_mob")));
-		subpane1.add(PanelUtils.join(FlowLayout.LEFT, 0, 0, waterMob, new JEmptyBox(10, 2),
-				HelpUtils.wrapWithHelpButton(this.withEntry("entity/water_entity_walk_on_land"),
-						waterMobCanWalkOnLand)));
+		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/movement_type"),
+				L10N.label("elementgui.living_entity.movement_type")));
+		subpane1.add(movementType);
 
-		waterMob.addChangeListener(_ -> {
+		movementType.addActionListener(_ -> {
 			if (!isEditingMode()) {
-				breatheUnderwater.setFixedValue(waterMob.isSelected());
-				pushedByFluids.setFixedValue(!waterMob.isSelected());
+				breatheUnderwater.setFixedValue(isWaterEntity());
+				pushedByFluids.setFixedValue(!isWaterEntity());
 			}
-			refreshWaterMobProperties();
 		});
 
 		subpane1.add(new JEmptyBox());
@@ -506,13 +509,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		subpane1.add(pushedByFluids);
 
 		pushedByFluids.setFixedValue(true);
-
-		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/flying_entity"),
-				L10N.label("elementgui.living_entity.flying_mob")));
-		subpane1.add(flyingMob);
-
-		flyingMob.addChangeListener(_ -> refreshWaterMobProperties());
-		refreshWaterMobProperties();
 
 		subpane1.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/equipment"),
 				L10N.label("elementgui.living_entity.equipment")));
@@ -975,11 +971,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spawningProbability.setEnabled(canSpawn);
 	}
 
-	private void refreshWaterMobProperties() {
-		boolean swimming = waterMob.isSelected() && !flyingMob.isSelected();
-		waterMobCanWalkOnLand.setEnabled(swimming);
-	}
-
 	private void refreshEggProperties() {
 		boolean isSelected = hasSpawnEgg.isSelected();
 
@@ -1036,6 +1027,10 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 						.map(ModElement::getName).collect(Collectors.toList())), "Default item");
 
 		disableMobModelCheckBoxListener = false;
+	}
+
+	private boolean isWaterEntity() {
+		return "water".equals(movementType.getSelectedItem()) || "amphibious".equals(movementType.getSelectedItem());
 	}
 
 	private void enableOrDisableFields() {
@@ -1177,12 +1172,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		mountedYOffset.setValue(livingEntity.mountedYOffset);
 		modelShadowSize.setValue(livingEntity.modelShadowSize);
 		armorBaseValue.setValue(livingEntity.armorBaseValue);
-		waterMob.setSelected(livingEntity.waterMob);
-		waterMobCanWalkOnLand.setSelected(livingEntity.waterMobCanWalkOnLand);
+		movementType.setSelectedItem(livingEntity.movementType);
 		breatheUnderwater.setSelectedProcedure(livingEntity.breatheUnderwater);
 		pushedByFluids.setSelectedProcedure(livingEntity.pushedByFluids);
-		flyingMob.setSelected(livingEntity.flyingMob);
-		refreshWaterMobProperties();
 		guiBoundTo.setEntry(livingEntity.guiBoundTo);
 		inventorySize.setValue(livingEntity.inventorySize);
 		inventoryStackSize.setValue(livingEntity.inventoryStackSize);
@@ -1307,11 +1299,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.modelShadowSize = (double) modelShadowSize.getValue();
 		livingEntity.armorBaseValue = (double) armorBaseValue.getValue();
 		livingEntity.mobModelName = Objects.requireNonNull(mobModel.getSelectedItem()).getReadableName();
-		livingEntity.waterMob = waterMob.isSelected();
-		livingEntity.waterMobCanWalkOnLand = waterMobCanWalkOnLand.isSelected();
+		livingEntity.movementType = (String) movementType.getSelectedItem();
 		livingEntity.breatheUnderwater = breatheUnderwater.getSelectedProcedure();
 		livingEntity.pushedByFluids = pushedByFluids.getSelectedProcedure();
-		livingEntity.flyingMob = flyingMob.isSelected();
 		livingEntity.creativeTabs = creativeTabs.getListElements();
 		livingEntity.inventorySize = (int) inventorySize.getValue();
 		livingEntity.inventoryStackSize = (int) inventoryStackSize.getValue();
