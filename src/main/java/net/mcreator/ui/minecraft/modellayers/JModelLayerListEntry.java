@@ -60,7 +60,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	private final Model default_model = new Model.BuiltInModel("Default");
 	private final JComboBox<Model> model = new JComboBox<>(new Model[] { default_model });
 	private final JCheckBox disableHurtOverlay = L10N.checkbox("elementgui.living_entity.layer_disable_hurt_overlay");
-	private final JCheckBox fullBright = L10N.checkbox("elementgui.living_entity.full_bright");
 	private final NumberProcedureSelector blockLightLevel;
 	private final NumberProcedureSelector skyLightLevel;
 	private final JCheckBox glow = L10N.checkbox("elementgui.living_entity.layer_should_glow");
@@ -89,14 +88,12 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		blockLightLevel = new NumberProcedureSelector(gui.withEntry("entity/block_light_level"), mcreator,
 				L10N.t("elementgui.living_entity.block_light_level"), AbstractProcedureSelector.Side.CLIENT,
-				new JSpinner(new SpinnerNumberModel(15, 0, 15, 1)), 0,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
 		skyLightLevel = new NumberProcedureSelector(gui.withEntry("entity/sky_light_level"), mcreator,
 				L10N.t("elementgui.living_entity.sky_light_level"), AbstractProcedureSelector.Side.CLIENT,
-				new JSpinner(new SpinnerNumberModel(15, 0, 15, 1)), 0,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
-
-		fullBright.addActionListener(_ -> updateLightLevelVisibility());
 
 		conditionSource.addPopupMenuListener(new ComboBoxFullWidthPopup() {
 			@Override public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
@@ -125,7 +122,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		topLine.add(
 				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/model_layer_hurt_animation"), disableHurtOverlay));
-		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_full_bright"), fullBright));
 		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/glow_texture"), glow));
 
 		bottomLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
@@ -136,7 +132,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		bottomLine.add(blockLightLevel);
 		bottomLine.add(skyLightLevel);
-		updateLightLevelVisibility();
 
 		line.add(topLine, BorderLayout.NORTH);
 		line.add(bottomLine, BorderLayout.SOUTH);
@@ -169,11 +164,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				.map(e -> e.property().getName()).toList();
 	}
 
-	private void updateLightLevelVisibility() {
-		blockLightLevel.setVisible(fullBright.isSelected());
-		skyLightLevel.setVisible(fullBright.isSelected());
-	}
-
 	void entityDataListChanged() {
 		reloadConditionSources();
 		if (conditionSource.getSelectedIndex() == -1) // selected entity data entry was removed
@@ -183,7 +173,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	@Override protected void setEntryEnabled(boolean enabled) {
 		model.setEnabled(enabled);
 		texture.setEnabled(enabled);
-		fullBright.setEnabled(enabled);
 		blockLightLevel.setEnabled(enabled);
 		skyLightLevel.setEnabled(enabled);
 		glow.setEnabled(enabled);
@@ -197,7 +186,6 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		entry.model = ((Model) Objects.requireNonNull(model.getSelectedItem())).getReadableName();
 		entry.texture = texture.getTextureName();
 		entry.disableHurtOverlay = disableHurtOverlay.isSelected();
-		entry.fullBright = fullBright.isSelected();
 		entry.blockLightLevel = blockLightLevel.getSelectedProcedure();
 		entry.skyLightLevel = skyLightLevel.getSelectedProcedure();
 		entry.glow = glow.isSelected();
@@ -214,12 +202,10 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		}
 		texture.setTextureFromTextureName(e.texture);
 		disableHurtOverlay.setSelected(e.disableHurtOverlay);
-		fullBright.setSelected(e.fullBright);
 		if (e.blockLightLevel != null)
 			blockLightLevel.setSelectedProcedure(e.blockLightLevel);
 		if (e.skyLightLevel != null)
 			skyLightLevel.setSelectedProcedure(e.skyLightLevel);
-		updateLightLevelVisibility();
 		glow.setSelected(e.glow);
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)

@@ -87,7 +87,6 @@ import java.util.stream.Collectors;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
-	public boolean fullBright;
 	public NumberProcedure blockLightLevel;
 	public NumberProcedure skyLightLevel;
 
@@ -329,7 +328,6 @@ import java.util.stream.Collectors;
 		public String model;
 		@TextureReference(TextureType.ENTITY) public String texture;
 		public boolean disableHurtOverlay;
-		public boolean fullBright;
 		public NumberProcedure blockLightLevel;
 		public NumberProcedure skyLightLevel;
 		public boolean glow;

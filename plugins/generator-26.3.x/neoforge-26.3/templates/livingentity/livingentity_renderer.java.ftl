@@ -149,12 +149,12 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
-				<#if layer.fullBright>
-				<#if hasProcedure(layer.blockLightLevel) || hasProcedure(layer.skyLightLevel)>
+				<#if hasLightLevel(layer.blockLightLevel) || hasLightLevel(layer.skyLightLevel)>
+				<#if (layer.blockLightLevel?? && hasProcedure(layer.blockLightLevel)) || (layer.skyLightLevel?? && hasProcedure(layer.skyLightLevel))>
 				<#assign needsEntityInState = true>
 				Entity lightEntity = state.getRenderData(ENTITY_KEY);
 				</#if>
-				int layerLight = net.minecraft.util.LightCoordsUtil.pack(Math.max(net.minecraft.util.LightCoordsUtil.block(light), <@lightLevel layer.blockLightLevel "lightEntity"/>), Math.max(net.minecraft.util.LightCoordsUtil.sky(light), <@lightLevel layer.skyLightLevel "lightEntity"/>));
+				int layerLight = LightCoordsUtil.pack(Math.max(LightCoordsUtil.block(light), <@lightLevel layer.blockLightLevel "lightEntity"/>), Math.max(LightCoordsUtil.sky(light), <@lightLevel layer.skyLightLevel "lightEntity"/>));
 				<#else>
 				int layerLight = light;
 				</#if>
@@ -192,12 +192,14 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
-	<#if data.fullBright>
-	@Override protected int getBlockLightLevel(${name}Entity entity, net.minecraft.core.BlockPos pos) {
+	<#if hasLightLevel(data.blockLightLevel)>
+	@Override protected int getBlockLightLevel(${name}Entity entity, BlockPos pos) {
 		return Math.max(super.getBlockLightLevel(entity, pos), <@lightLevel data.blockLightLevel "entity"/>);
 	}
+	</#if>
 
-	@Override protected int getSkyLightLevel(${name}Entity entity, net.minecraft.core.BlockPos pos) {
+	<#if hasLightLevel(data.skyLightLevel)>
+	@Override protected int getSkyLightLevel(${name}Entity entity, BlockPos pos) {
 		return Math.max(super.getSkyLightLevel(entity, pos), <@lightLevel data.skyLightLevel "entity"/>);
 	}
 	</#if>
@@ -348,5 +350,9 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	</#list>
 </#macro>
 
-<#macro lightLevel level=15 entity="entity"><#if level?is_number>${level}<#elseif hasProcedure(level)>net.minecraft.util.Mth.clamp((int) <@procedureToRetvalCode name=level.getName() dependencies=level.getDependencies(generator.getWorkspace())
+<#macro lightLevel level=0 entity="entity"><#if level?is_number>${level}<#elseif hasProcedure(level)>Mth.clamp((int) <@procedureToRetvalCode name=level.getName() dependencies=level.getDependencies(generator.getWorkspace())
 	customVals={"x": entity + ".getX()", "y": entity + ".getY()", "z": entity + ".getZ()", "world": entity + ".level()", "entity": entity}/>, 0, 15)<#else>${level.getFixedValue()?int}</#if></#macro>
+
+<#function hasLightLevel level=0>
+	<#return !level?is_number && (hasProcedure(level) || level.getFixedValue() != 0)>
+</#function>
