@@ -1134,7 +1134,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		visualScale.setSelectedProcedure(livingEntity.visualScale);
 		modelRenderType.setSelectedItem(livingEntity.modelRenderType);
 		modelOpacity.setSelectedProcedure(livingEntity.modelOpacity);
-		refreshModelRenderOptions();
 		boundingBoxScale.setSelectedProcedure(livingEntity.boundingBoxScale);
 		mobSpawningType.setSelectedItem(livingEntity.mobSpawningType.getUnmappedValue());
 		rangedItemType.setSelectedItem(livingEntity.rangedItemType);
@@ -1247,6 +1246,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		blocklyPanel.setInitialXML(livingEntity.aixml);
 
 		enableOrDisableFields();
+		refreshModelRenderOptions();
 
 		disableMobModelCheckBoxListener = false;
 		editorReady = true;
