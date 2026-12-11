@@ -1,4 +1,3 @@
-Sets how fast the water entity swims. A value of 1 matches the normal swimming speed of most mobs,
-so it usually needs to be higher than the movement speed.
-
-This option is only available for water entities that are not flying entities.
+This sets how fast the water entity swims, as a multiplier of the normal swimming speed.
+A value of 1 is the normal swimming speed of most entities, 2 makes it swim twice as fast and 0.5 half as fast.
+This option is only available for non-flying water entities.
