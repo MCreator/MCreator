@@ -127,12 +127,19 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		this.setItemSlot(EquipmentSlot.FEET, ${mappedMCItemToItemStackCode(data.equipmentBoots, 1)});
 		</#if>
 
-		<#if data.flyingMob>
+		<#if data.movementType == "flying">
 		this.moveControl = new FlyingMoveControl(this, 10, true);
-		<#elseif data.waterMob>
+		<#elseif data.isWaterEntity()>
 		this.setPathfindingMalus(PathType.WATER, 0);
 		this.moveControl = new MoveControl(this) {
 			@Override public void tick() {
+				<#if data.movementType == "amphibious">
+				if (!${name}Entity.this.isInWater()) {
+					${name}Entity.this.setYya(0);
+					super.tick();
+					return;
+				}
+				</#if>
 				if (${name}Entity.this.isInWater())
 					${name}Entity.this.setDeltaMovement(${name}Entity.this.getDeltaMovement().add(0, 0.005, 0));
 
@@ -184,13 +191,17 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	}
 	</#if>
 
-	<#if data.flyingMob>
+	<#if data.movementType == "flying">
 	@Override protected PathNavigation createNavigation(Level world) {
 		return new FlyingPathNavigation(this, world);
 	}
-	<#elseif data.waterMob>
+	<#elseif data.isWaterEntity()>
 	@Override protected PathNavigation createNavigation(Level world) {
+		<#if data.movementType == "amphibious">
+		return new AmphibiousPathNavigation(this, world);
+		<#else>
 		return new WaterBoundPathNavigation(this, world);
+		</#if>
 	}
 	</#if>
 
@@ -300,7 +311,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	}
 	</#if>
 
-	<#if hasProcedure(data.whenMobFalls) || data.flyingMob>
+	<#if hasProcedure(data.whenMobFalls) || data.movementType == "flying">
 	@Override public boolean causeFallDamage(double l, float d, DamageSource source) {
 		<#if hasProcedure(data.whenMobFalls)>
 			<@procedureCode data.whenMobFalls, {
@@ -313,7 +324,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 			}/>
 		</#if>
 
-		<#if data.flyingMob>
+		<#if data.movementType == "flying">
 			return false;
 		<#else>
 			return super.causeFallDamage(l, d, source);
@@ -749,7 +760,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		}
 	</#if>
 
-	<#if data.waterMob>
+	<#if data.isWaterEntity()>
 	@Override public boolean checkSpawnObstruction(LevelReader world) {
 		return world.isUnobstructed(this);
 	}
@@ -890,7 +901,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	}
 	</#if>
 
-	<#if data.flyingMob>
+	<#if data.movementType == "flying">
 	@Override protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
 	}
 
@@ -1026,11 +1037,11 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		builder = builder.add(Attributes.ATTACK_KNOCKBACK, ${data.attackKnockback});
 		</#if>
 
-		<#if data.flyingMob>
+		<#if data.movementType == "flying">
 		builder = builder.add(Attributes.FLYING_SPEED, ${data.movementSpeed});
 		</#if>
 
-		<#if data.waterMob>
+		<#if data.isWaterEntity()>
 		builder = builder.add(NeoForgeMod.SWIM_SPEED, ${data.movementSpeed});
 		</#if>
 

@@ -22,6 +22,7 @@ package net.mcreator.element.converter.v2023_4;
 import com.google.gson.JsonElement;
 import net.mcreator.element.GeneratableElement;
 import net.mcreator.element.converter.IConverter;
+import net.mcreator.element.converter.v2026_3.EntityMovementTypeConverter;
 import net.mcreator.element.parts.procedure.LogicProcedure;
 import net.mcreator.element.types.LivingEntity;
 import net.mcreator.workspace.Workspace;
@@ -32,7 +33,8 @@ public class WaterEntitiesConverter implements IConverter {
 	public GeneratableElement convert(Workspace workspace, GeneratableElement input, JsonElement jsonElementInput) {
 		LivingEntity entity = (LivingEntity) input;
 
-		if (entity.waterMob)
+		if (EntityMovementTypeConverter.isChecked(jsonElementInput.getAsJsonObject().getAsJsonObject("definition"),
+				"waterMob"))
 			entity.breatheUnderwater = new LogicProcedure(null, true);
 		else
 			entity.pushedByFluids = new LogicProcedure(null, true);
