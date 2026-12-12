@@ -105,9 +105,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 			Map.entry("translucent_glow", "elementgui.living_entity.layer_render_type.translucent_glow")
 			//@formatter:on
 	);
-	private final JEmptyBox modelOpacityLabel = new JEmptyBox();
-	private JPanel visualOptions;
-	private JComponent mobModelRow;
 	private NumberProcedureSelector boundingBoxScale;
 
 	private final SoundSelector livingSound = new SoundSelector(mcreator);
@@ -564,7 +561,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		entityDataListComp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		entityDataListPanel.add(entityDataListComp);
 
-		JPanel spo2 = new JPanel(new GridLayout(12, 2, 2, 2));
+		JPanel spo2 = new JPanel(new GridLayout(13, 2, 2, 2));
 
 		spo2.setOpaque(false);
 
@@ -574,14 +571,16 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/model"),
 				L10N.label("elementgui.living_entity.entity_model")));
-		mobModelRow = PanelUtils.centerAndEastElement(mobModel, PanelUtils.join(FlowLayout.LEFT, 5, 0,
+		spo2.add(PanelUtils.centerAndEastElement(mobModel, PanelUtils.join(FlowLayout.LEFT, 5, 0,
 				HelpUtils.wrapWithHelpButton(this.withEntry("entity/model_render_type"),
-						L10N.label("elementgui.living_entity.model_render_type")), modelRenderType), 5, 0);
-		spo2.add(mobModelRow);
+						L10N.label("elementgui.living_entity.model_render_type")), modelRenderType), 5, 0));
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/texture"),
 				L10N.label("elementgui.living_entity.texture")));
 		spo2.add(mobModelTexture);
+
+		spo2.add(new JEmptyBox());
+		spo2.add(modelOpacity);
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/bounding_box"),
 				L10N.label("elementgui.living_entity.bounding_box")));
@@ -707,7 +706,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		ComponentUtils.deriveFont(mobLabel, 16);
 
 		pane2.setOpaque(false);
-		visualOptions = spo2;
 		modelRenderType.addActionListener(_ -> refreshModelRenderOptions());
 		refreshModelRenderOptions();
 
@@ -1054,25 +1052,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 	private void refreshModelRenderOptions() {
 		String type = (String) modelRenderType.getSelectedItem();
-		setVisualRowShown(mobModelRow, modelOpacityLabel, modelOpacity, type != null && type.startsWith("translucent"));
-	}
-
-	private void setVisualRowShown(JComponent after, JComponent label, JComponent component, boolean shown) {
-		if (shown == (component.getParent() == visualOptions))
-			return;
-		if (shown) {
-			int index = Arrays.asList(visualOptions.getComponents()).indexOf(after) + 1;
-			visualOptions.add(component, index);
-			visualOptions.add(label, index);
-		} else {
-			visualOptions.remove(label);
-			visualOptions.remove(component);
-		}
-		GridLayout layout = (GridLayout) visualOptions.getLayout();
-		visualOptions.setLayout(
-				new GridLayout(visualOptions.getComponentCount() / 2, 2, layout.getHgap(), layout.getVgap()));
-		visualOptions.revalidate();
-		visualOptions.repaint();
+		modelOpacity.setEnabled(type != null && type.startsWith("translucent"));
 	}
 
 	private void enableOrDisableFields() {

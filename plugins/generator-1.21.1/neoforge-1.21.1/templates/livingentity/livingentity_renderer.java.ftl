@@ -105,18 +105,9 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		this.addLayer(new CrossedArmsItemLayer<>(this, context.getItemInHandRenderer()));
 		</#if>
 
+		<#assign renderTypeMethods = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}>
 		<#list data.modelLayers as layer>
-		<#if layer.renderType == "glow">
-			<#assign layerRenderType = "eyes">
-		<#elseif layer.renderType == "translucent">
-			<#assign layerRenderType = "entityTranslucent">
-		<#elseif layer.renderType == "translucent_cull">
-			<#assign layerRenderType = "entityTranslucentCull">
-		<#elseif layer.renderType == "translucent_glow">
-			<#assign layerRenderType = "entityTranslucentEmissive">
-		<#else>
-			<#assign layerRenderType = "entityCutoutNoCull">
-		</#if>
+		<#assign layerRenderType = renderTypeMethods[layer.renderType]!"entityCutoutNoCull">
 		this.addLayer(new RenderLayer<${name}Entity, ${model}>(this) {
 			final ResourceLocation LAYER_TEXTURE = ResourceLocation.parse("${modid}:textures/entities/${layer.texture}");
 			<#if layer.model != "Default">
@@ -193,15 +184,15 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
-	<#if data.modelRenderType?? && data.modelRenderType != "normal">
-	<#assign modelRenderTypeMethod = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}[data.modelRenderType]>
+	<#if data.modelRenderType != "normal">
+	<#assign modelRenderTypeMethod = renderTypeMethods[data.modelRenderType]>
 	@Override protected RenderType getRenderType(${name}Entity entity, boolean bodyVisible, boolean translucent, boolean glowing) {
 		if (bodyVisible)
 			return RenderType.${modelRenderTypeMethod}(this.getTextureLocation(entity));
 		return super.getRenderType(entity, bodyVisible, translucent, glowing);
 	}
 
-	<#if data.modelRenderType?starts_with("translucent") && data.modelOpacity?? && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
+	<#if data.modelRenderType?starts_with("translucent") && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
 	@Override public void render(${name}Entity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {
 		<#if hasProcedure(data.modelOpacity)>
 		Level world = entity.level();
@@ -213,8 +204,14 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		float opacity = ${data.modelOpacity.getFixedValue()}f;
 		</#if>
 		RenderType modelRenderType = RenderType.${modelRenderTypeMethod}(this.getTextureLocation(entity));
-		super.render(entity, entityYaw, partialTicks, poseStack, renderType -> renderType == modelRenderType ?
-				new OpacityVertexConsumer(bufferSource.getBuffer(renderType), opacity) : bufferSource.getBuffer(renderType), light);
+		boolean[] bodyPending = {this.isBodyVisible(entity)};
+		super.render(entity, entityYaw, partialTicks, poseStack, renderType -> {
+			if (bodyPending[0] && renderType == modelRenderType) {
+				bodyPending[0] = false;
+				return new OpacityVertexConsumer(bufferSource.getBuffer(renderType), opacity);
+			}
+			return bufferSource.getBuffer(renderType);
+		}, light);
 	}
 
 	private record OpacityVertexConsumer(VertexConsumer parent, float opacity) implements VertexConsumer {

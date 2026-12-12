@@ -34,26 +34,21 @@ public class EntityLayerRenderTypeConverter implements IConverter {
 	public GeneratableElement convert(Workspace workspace, GeneratableElement input, JsonElement jsonElementInput) {
 		LivingEntity entity = (LivingEntity) input;
 
-		if (entity.modelRenderType == null)
-			entity.modelRenderType = "normal";
-		if (entity.modelOpacity == null)
-			entity.modelOpacity = new NumberProcedure(null, 1);
+		entity.modelRenderType = "normal";
+		entity.modelOpacity = new NumberProcedure(null, 1);
 
 		JsonObject definition = jsonElementInput.getAsJsonObject().getAsJsonObject("definition");
 		JsonArray layers = definition.has("modelLayers") ? definition.getAsJsonArray("modelLayers") : new JsonArray();
 
 		for (int i = 0; i < entity.modelLayers.size(); i++) {
 			LivingEntity.ModelLayerEntry layer = entity.modelLayers.get(i);
-			if (layer.renderType == null) {
-				boolean glow = false;
-				if (i < layers.size()) {
-					JsonElement glowElement = layers.get(i).getAsJsonObject().get("glow");
-					glow = glowElement != null && glowElement.getAsBoolean();
-				}
-				layer.renderType = glow ? "glow" : "normal";
+			boolean glow = false;
+			if (i < layers.size()) {
+				JsonElement glowElement = layers.get(i).getAsJsonObject().get("glow");
+				glow = glowElement != null && glowElement.getAsBoolean();
 			}
-			if (layer.opacity == null)
-				layer.opacity = new NumberProcedure(null, 1);
+			layer.renderType = glow ? "glow" : "normal";
+			layer.opacity = new NumberProcedure(null, 1);
 		}
 
 		return entity;

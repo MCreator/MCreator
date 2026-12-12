@@ -126,18 +126,9 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		this.addLayer(new CrossedArmsItemLayer<>(this));
 		</#if>
 
+		<#assign renderTypeMethods = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}>
 		<#list data.modelLayers as layer>
-		<#if layer.renderType == "glow">
-			<#assign layerRenderType = "eyes">
-		<#elseif layer.renderType == "translucent">
-			<#assign layerRenderType = "entityTranslucent">
-		<#elseif layer.renderType == "translucent_cull">
-			<#assign layerRenderType = "entityTranslucentCull">
-		<#elseif layer.renderType == "translucent_glow">
-			<#assign layerRenderType = "entityTranslucentEmissive">
-		<#else>
-			<#assign layerRenderType = "entityCutout">
-		</#if>
+		<#assign layerRenderType = renderTypeMethods[layer.renderType]!"entityCutout">
 		this.addLayer(new RenderLayer<>(this) {
 			final Identifier LAYER_TEXTURE = Identifier.parse("${modid}:textures/entities/${layer.texture}");
 			final RenderType RENDER_TYPE = RenderTypes.${layerRenderType}(LAYER_TEXTURE);
@@ -211,15 +202,15 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
-	<#if data.modelRenderType?? && data.modelRenderType != "normal">
-	<#assign modelRenderTypeMethod = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}[data.modelRenderType]>
+	<#if data.modelRenderType != "normal">
+	<#assign modelRenderTypeMethod = renderTypeMethods[data.modelRenderType]>
 	@Override protected RenderType getRenderType(${renderState} state, boolean bodyVisible, boolean translucent, boolean glowing) {
 		if (bodyVisible)
 			return RenderTypes.${modelRenderTypeMethod}(this.getTextureLocation(state));
 		return super.getRenderType(state, bodyVisible, translucent, glowing);
 	}
 
-	<#if data.modelRenderType?starts_with("translucent") && data.modelOpacity?? && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
+	<#if data.modelRenderType?starts_with("translucent") && (hasProcedure(data.modelOpacity) || data.modelOpacity.getFixedValue() != 1)>
 	@Override protected int getModelTint(${renderState} state) {
 		<#if hasProcedure(data.modelOpacity)>
 		<#assign needsEntityInState = true>
