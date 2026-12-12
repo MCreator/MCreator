@@ -110,9 +110,11 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+		JPanel lightLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
 		topLine.setOpaque(false);
 		bottomLine.setOpaque(false);
+		lightLine.setOpaque(false);
 
 		topLine.add(L10N.label("elementgui.living_entity.layer_model"));
 		topLine.add(model);
@@ -130,11 +132,12 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		bottomLine.add(condition);
 
-		bottomLine.add(blockLightLevel);
-		bottomLine.add(skyLightLevel);
+		lightLine.add(blockLightLevel);
+		lightLine.add(skyLightLevel);
 
 		line.add(topLine, BorderLayout.NORTH);
-		line.add(bottomLine, BorderLayout.SOUTH);
+		line.add(bottomLine, BorderLayout.CENTER);
+		line.add(lightLine, BorderLayout.SOUTH);
 
 		conditionSource.setPreferredSize(new Dimension(220, 36));
 	}
@@ -202,10 +205,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		}
 		texture.setTextureFromTextureName(e.texture);
 		disableHurtOverlay.setSelected(e.disableHurtOverlay);
-		if (e.blockLightLevel != null)
-			blockLightLevel.setSelectedProcedure(e.blockLightLevel);
-		if (e.skyLightLevel != null)
-			skyLightLevel.setSelectedProcedure(e.skyLightLevel);
+		blockLightLevel.setSelectedProcedure(e.blockLightLevel);
+		skyLightLevel.setSelectedProcedure(e.skyLightLevel);
 		glow.setSelected(e.glow);
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)

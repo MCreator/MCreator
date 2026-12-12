@@ -1102,10 +1102,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		solidBoundingBox.setSelectedProcedure(livingEntity.solidBoundingBox);
 		visualScale.setSelectedProcedure(livingEntity.visualScale);
 		boundingBoxScale.setSelectedProcedure(livingEntity.boundingBoxScale);
-		if (livingEntity.blockLightLevel != null)
-			blockLightLevel.setSelectedProcedure(livingEntity.blockLightLevel);
-		if (livingEntity.skyLightLevel != null)
-			skyLightLevel.setSelectedProcedure(livingEntity.skyLightLevel);
+		blockLightLevel.setSelectedProcedure(livingEntity.blockLightLevel);
+		skyLightLevel.setSelectedProcedure(livingEntity.skyLightLevel);
 		mobSpawningType.setSelectedItem(livingEntity.mobSpawningType.getUnmappedValue());
 		rangedItemType.setSelectedItem(livingEntity.rangedItemType);
 		hasSpawnEgg.setSelected(livingEntity.hasSpawnEgg);
