@@ -128,6 +128,7 @@ import java.util.stream.Collectors;
 	@Numeric(init = 10, min = 0, max = 1024, step = 1) public int health;
 	@Numeric(init = 0, min = 0, max = 100000, step = 1) public int xpAmount;
 	public boolean waterMob;
+	@Numeric(init = 0.3, min = 0, max = 50, step = 0.1) public double swimSpeed;
 	public LogicProcedure breatheUnderwater;
 	public LogicProcedure pushedByFluids;
 	public boolean flyingMob;
@@ -228,6 +229,7 @@ import java.util.stream.Collectors;
 		this.rangedAttackRadius = 10;
 		this.stepHeight = 0.6;
 		this.followRange = 16;
+		this.swimSpeed = 0.3;
 
 		this.inventorySize = 9;
 		this.inventoryStackSize = 99;

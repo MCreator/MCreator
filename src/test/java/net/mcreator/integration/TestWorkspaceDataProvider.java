@@ -2052,6 +2052,7 @@ public class TestWorkspaceDataProvider {
 		livingEntity.attackKnockback = getRandomDouble(random, LivingEntity.class, "attackKnockback");
 		livingEntity.knockbackResistance = getRandomDouble(random, LivingEntity.class, "knockbackResistance");
 		livingEntity.movementSpeed = getRandomDouble(random, LivingEntity.class, "movementSpeed");
+		livingEntity.swimSpeed = getRandomDouble(random, LivingEntity.class, "swimSpeed");
 		livingEntity.stepHeight = getRandomDouble(random, LivingEntity.class, "stepHeight");
 		livingEntity.armorBaseValue = getRandomDouble(random, LivingEntity.class, "armorBaseValue");
 		livingEntity.health = getRandomInt(random, LivingEntity.class, "health");
