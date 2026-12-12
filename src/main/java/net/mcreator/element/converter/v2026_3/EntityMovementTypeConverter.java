@@ -33,18 +33,14 @@ public class EntityMovementTypeConverter implements IConverter {
 		LivingEntity entity = (LivingEntity) input;
 		JsonObject definition = jsonElementInput.getAsJsonObject().getAsJsonObject("definition");
 
-		if (isChecked(definition, "flyingMob"))
+		if (isBooleanParamValid(definition, "flyingMob"))
 			entity.movementType = "flying";
-		else if (isChecked(definition, "waterMob"))
+		else if (isBooleanParamValid(definition, "waterMob"))
 			entity.movementType = "water";
 		else
 			entity.movementType = "ground";
 
 		return entity;
-	}
-
-	public static boolean isChecked(JsonObject definition, String name) {
-		return definition.has(name) && definition.get(name).getAsBoolean();
 	}
 
 	@Override public int getVersionConvertingTo() {

@@ -24,7 +24,6 @@ import com.google.gson.JsonObject;
 import net.mcreator.element.GeneratableElement;
 import net.mcreator.element.ModElementType;
 import net.mcreator.element.converter.IConverter;
-import net.mcreator.element.converter.v2026_3.EntityMovementTypeConverter;
 import net.mcreator.element.types.LivingEntity;
 import net.mcreator.element.types.bedrock.BEEntity;
 import net.mcreator.generator.GeneratorFlavor;
@@ -55,7 +54,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.healthValue = entity.health;
 			beentity.attackDamage = entity.attackStrength;
 			beentity.speedValue = entity.movementSpeed;
-			beentity.canFly = EntityMovementTypeConverter.isChecked(definition, "flyingMob");
+			beentity.canFly = isBooleanParamValid(definition, "flyingMob");
 			beentity.flyingSpeedValue = entity.movementSpeed;
 			beentity.followRangeValue = entity.trackingRange;
 			beentity.isImmuneToFire = entity.immuneToFire;
@@ -69,7 +68,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.spawnEggBaseColor = entity.spawnEggBaseColor;
 			beentity.spawnEggDotColor = entity.spawnEggDotColor;
 			beentity.aixml = entity.aixml;
-			beentity.waterEntity = EntityMovementTypeConverter.isChecked(definition, "waterMob");
+			beentity.waterEntity = isBooleanParamValid(definition, "waterMob");
 			beentity.entityBehaviourType = entity.mobBehaviourType.replace("Raider", "Mob");
 			beentity.isImmuneToDrowning = entity.immuneToDrowning;
 			beentity.isImmuneToFallDamage = entity.immuneToFallDamage;
