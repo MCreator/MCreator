@@ -125,15 +125,16 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
+				int layerLight = <#if hasLightLevel(layer.blockLightLevel) || hasLightLevel(layer.skyLightLevel)>LightTexture.pack(Math.max(LightTexture.block(light), <@lightLevel layer.blockLightLevel "entity"/>), Math.max(LightTexture.sky(light), <@lightLevel layer.skyLightLevel "entity"/>))<#else>light</#if>;
 				VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.<#if layer.glow>eyes<#else>entityCutoutNoCull</#if>(LAYER_TEXTURE));
 				<#if layer.model != "Default">
 					this.getParentModel().copyPropertiesTo(LAYER_MODEL);
 					LAYER_MODEL.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTicks);
 					LAYER_MODEL.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, light,
+					LAYER_MODEL.renderToBuffer(poseStack, vertexConsumer, layerLight,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
 				<#else>
-					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, light,
+					this.getParentModel().renderToBuffer(poseStack, vertexConsumer, layerLight,
 						<#if layer.disableHurtOverlay>OverlayTexture.NO_OVERLAY<#else>LivingEntityRenderer.getOverlayCoords(entity, 0)</#if>);
 				</#if>
 
@@ -169,6 +170,18 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 	@Override public ResourceLocation getTextureLocation(${name}Entity entity) {
 		return entityTexture;
 	}
+
+	<#if hasLightLevel(data.blockLightLevel)>
+	@Override protected int getBlockLightLevel(${name}Entity entity, BlockPos pos) {
+		return Math.max(super.getBlockLightLevel(entity, pos), <@lightLevel data.blockLightLevel "entity"/>);
+	}
+	</#if>
+
+	<#if hasLightLevel(data.skyLightLevel)>
+	@Override protected int getSkyLightLevel(${name}Entity entity, BlockPos pos) {
+		return Math.max(super.getSkyLightLevel(entity, pos), <@lightLevel data.skyLightLevel "entity"/>);
+	}
+	</#if>
 
 	<#if data.transparentModelCondition?? && (hasProcedure(data.transparentModelCondition) || data.transparentModelCondition.getFixedValue())>
 	@Override protected boolean isBodyVisible(${name}Entity entity) {
@@ -249,3 +262,10 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 
 }
 </@javacompress>
+
+<#macro lightLevel level=0 entity="entity"><#if level?is_number>${level}<#elseif hasProcedure(level)>Mth.clamp((int) <@procedureToRetvalCode name=level.getName() dependencies=level.getDependencies(generator.getWorkspace())
+	customVals={"x": entity + ".getX()", "y": entity + ".getY()", "z": entity + ".getZ()", "world": entity + ".level()", "entity": entity}/>, 0, 15)<#else>${level.getFixedValue()?int}</#if></#macro>
+
+<#function hasLightLevel level=0>
+	<#return !level?is_number && (hasProcedure(level) || level.getFixedValue() != 0)>
+</#function>

@@ -94,6 +94,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private LogicProcedureSelector breatheUnderwater;
 	private LogicProcedureSelector pushedByFluids;
 	private NumberProcedureSelector visualScale;
+	private NumberProcedureSelector blockLightLevel;
+	private NumberProcedureSelector skyLightLevel;
 	private NumberProcedureSelector boundingBoxScale;
 
 	private final SoundSelector livingSound = new SoundSelector(mcreator);
@@ -367,6 +369,14 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				L10N.t("elementgui.living_entity.visual_scale"), AbstractProcedureSelector.Side.CLIENT,
 				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		blockLightLevel = new NumberProcedureSelector(this.withEntry("entity/block_light_level"), mcreator,
+				L10N.t("elementgui.living_entity.block_light_level"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		skyLightLevel = new NumberProcedureSelector(this.withEntry("entity/sky_light_level"), mcreator,
+				L10N.t("elementgui.living_entity.sky_light_level"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
 		boundingBoxScale = new NumberProcedureSelector(this.withEntry("entity/bounding_box_scale"), mcreator,
 				L10N.t("elementgui.living_entity.bounding_box_scale"), AbstractProcedureSelector.Side.BOTH,
 				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 210,
@@ -546,7 +556,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		entityDataListComp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		entityDataListPanel.add(entityDataListComp);
 
-		JPanel spo2 = new JPanel(new GridLayout(12, 2, 2, 2));
+		JPanel spo2 = new JPanel(new GridLayout(14, 2, 2, 2));
 
 		spo2.setOpaque(false);
 
@@ -582,6 +592,12 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		spo2.add(new JEmptyBox());
 		spo2.add(isShakingCondition);
+
+		spo2.add(new JEmptyBox());
+		spo2.add(blockLightLevel);
+
+		spo2.add(new JEmptyBox());
+		spo2.add(skyLightLevel);
 
 		ComponentUtils.deriveFont(aiBase, 16);
 		ComponentUtils.deriveFont(mobModel, 16);
@@ -1002,6 +1018,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		breatheUnderwater.refreshListKeepSelected(context);
 		pushedByFluids.refreshListKeepSelected(context);
 		visualScale.refreshListKeepSelected(context);
+		blockLightLevel.refreshListKeepSelected(context);
+		skyLightLevel.refreshListKeepSelected(context);
 		boundingBoxScale.refreshListKeepSelected(context);
 
 		modelLayers.reloadDataLists();
@@ -1084,6 +1102,10 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		solidBoundingBox.setSelectedProcedure(livingEntity.solidBoundingBox);
 		visualScale.setSelectedProcedure(livingEntity.visualScale);
 		boundingBoxScale.setSelectedProcedure(livingEntity.boundingBoxScale);
+		if (livingEntity.blockLightLevel != null)
+			blockLightLevel.setSelectedProcedure(livingEntity.blockLightLevel);
+		if (livingEntity.skyLightLevel != null)
+			skyLightLevel.setSelectedProcedure(livingEntity.skyLightLevel);
 		mobSpawningType.setSelectedItem(livingEntity.mobSpawningType.getUnmappedValue());
 		rangedItemType.setSelectedItem(livingEntity.rangedItemType);
 		hasSpawnEgg.setSelected(livingEntity.hasSpawnEgg);
@@ -1210,6 +1232,8 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.solidBoundingBox = solidBoundingBox.getSelectedProcedure();
 		livingEntity.visualScale = visualScale.getSelectedProcedure();
 		livingEntity.boundingBoxScale = boundingBoxScale.getSelectedProcedure();
+		livingEntity.blockLightLevel = blockLightLevel.getSelectedProcedure();
+		livingEntity.skyLightLevel = skyLightLevel.getSelectedProcedure();
 		livingEntity.hasSpawnEgg = hasSpawnEgg.isSelected();
 		livingEntity.spawnEggBaseColor = spawnEggBaseColor.getColor();
 		livingEntity.spawnEggDotColor = spawnEggDotColor.getColor();
