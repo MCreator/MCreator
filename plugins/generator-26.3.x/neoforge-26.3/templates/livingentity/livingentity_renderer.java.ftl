@@ -128,7 +128,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 
 		<#assign renderTypeMethods = {"glow": "eyes", "translucent": "entityTranslucent", "translucent_cull": "entityTranslucentCull", "translucent_glow": "entityTranslucentEmissive"}>
 		<#list data.modelLayers as layer>
-		<#assign layerRenderType = renderTypeMethods[layer.renderType]!"entityCutout">
+		<#assign layerRenderType = renderTypeMethods[layer.renderType]!((data.modelRenderType == "normal")?then("entityCutout", "entityTranslucent"))>
 		this.addLayer(new RenderLayer<>(this) {
 			final Identifier LAYER_TEXTURE = Identifier.parse("${modid}:textures/entities/${layer.texture}");
 			final RenderType RENDER_TYPE = RenderTypes.${layerRenderType}(LAYER_TEXTURE);

@@ -42,12 +42,14 @@ public class EntityLayerRenderTypeConverter implements IConverter {
 
 		for (int i = 0; i < entity.modelLayers.size(); i++) {
 			LivingEntity.ModelLayerEntry layer = entity.modelLayers.get(i);
-			boolean glow = false;
-			if (i < layers.size()) {
-				JsonElement glowElement = layers.get(i).getAsJsonObject().get("glow");
-				glow = glowElement != null && glowElement.getAsBoolean();
+			if (layer.renderType == null) {
+				boolean glow = false;
+				if (i < layers.size()) {
+					JsonElement glowElement = layers.get(i).getAsJsonObject().get("glow");
+					glow = glowElement != null && glowElement.getAsBoolean();
+				}
+				layer.renderType = glow ? "glow" : "normal";
 			}
-			layer.renderType = glow ? "glow" : "normal";
 			layer.opacity = new NumberProcedure(null, 1);
 		}
 
