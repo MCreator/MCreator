@@ -135,7 +135,7 @@ dependencies {
     implementation "com.atlassian.commonmark:commonmark:0.17.0"
     implementation "com.atlassian.commonmark:commonmark-ext-autolink:0.17.0"
     implementation "com.atlassian.commonmark:commonmark-ext-gfm-tables:0.17.0"
-    implementation "com.fifesoft:rsyntaxtextarea:4.0.2"
+    implementation "com.fifesoft:rsyntaxtextarea:4.1.0"
     implementation "com.fifesoft:autocomplete:4.0.0"
     implementation("com.fifesoft:languagesupport:4.0.0") {
         dep -> dep.exclude group: 'org.mozilla', module: 'rhino-all'
@@ -143,14 +143,14 @@ dependencies {
     implementation 'io.beautifier:js-beautify:1.15.4.1'
     implementation 'io.github.furrrlo:unique4j:2.1.0'
     implementation 'io.github.furrrlo:unique4j-unix-socket-channel:2.1.0'
-    implementation 'org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r'
+    implementation 'org.eclipse.jgit:org.eclipse.jgit:8.0.0.202612020050-r'
     implementation "net.java.dev.jna:jna:5.19.1" // needed by discord-rpc.jar
-    implementation 'tools.jackson.core:jackson-core:3.3.0'
+    implementation 'tools.jackson.core:jackson-core:3.3.1'
     implementation 'com.github.victools:jsonschema-generator:5.0.0'
 
     implementation "com.github.weisj:jsvg:2.2.0"
 
-    def flatlafVersion = "3.7.2"
+    def flatlafVersion = "3.8"
     implementation platform("com.formdev:flatlaf-bom:$flatlafVersion")
     implementation "com.formdev:flatlaf::no-natives"
     implementation("com.formdev:flatlaf-extras") {
