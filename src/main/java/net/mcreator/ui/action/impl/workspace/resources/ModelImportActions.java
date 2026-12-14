@@ -383,10 +383,13 @@ public class ModelImportActions {
 
 		String modelName = RegistryNameFixer.fix(obj.getName());
 		File objFile = new File(mcreator.getFolderManager().getModelsDir(), modelName);
-		FileIO.copyFile(obj, objFile);
 		File mtlFile = new File(mcreator.getFolderManager().getModelsDir(),
 				modelName.substring(0, modelName.lastIndexOf('.')) + ".mtl");
 		FileIO.copyFile(mtl, mtlFile);
+
+		// MTL file may have been renamed on import, so we make sure OBJ file references the imported one
+		FileIO.writeStringToFile(FileIO.readFileToString(obj).replaceAll("(?m)^mtllib[ \t].*$",
+				Matcher.quoteReplacement("mtllib " + mtlFile.getName())), objFile);
 
 		try {
 			List<Mtl> mtlList = MtlReader.read(new FileInputStream(mtlFile));
