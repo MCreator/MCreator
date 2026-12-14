@@ -768,7 +768,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		}
     </#if>
 
-	<#if data.isWaterEntity()>
+	<#if data.isWaterEntity() || ["waterCreature", "waterAmbient", "undergroundWaterCreature"]?seq_contains(data.mobSpawningType.getUnmappedValue())>
 	@Override public boolean checkSpawnObstruction(LevelReader world) {
 		return world.isUnobstructed(this);
 	}
