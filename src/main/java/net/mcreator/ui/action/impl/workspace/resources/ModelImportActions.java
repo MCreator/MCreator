@@ -394,12 +394,12 @@ public class ModelImportActions {
 		try {
 			List<Mtl> mtlList = MtlReader.read(new FileInputStream(mtlFile));
 			HashSet<String> txs = new HashSet<>();
-			for (Mtl mtlElement : mtlList)
-				if (mtlElement.getMapKd() != null) {
-					txs.add(mtlElement.getName());
-					mtlElement.setMapKd(
-							null); // we remove inline textures, they are defined in json or redefined by generator
-				}
+			for (Mtl mtlElement : mtlList) {
+				// every material needs a texture in-game, even if it does not define one in the MTL file
+				txs.add(mtlElement.getName());
+				mtlElement.setMapKd(
+						null); // we remove inline textures, they are defined in json or redefined by generator
+			}
 			if (!txs.isEmpty()) {
 				newTextureMapDialog(mcreator, txs, objFile, false);
 				MtlWriter.write(mtlList, new FileOutputStream(mtlFile));
