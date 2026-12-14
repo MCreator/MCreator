@@ -48,7 +48,11 @@ package ${package}.init;
 			<#else>
 				GLFW.GLFW_KEY_${keybind.triggerKey},
 			</#if>
-			"key.category.${modid}.${keybind.keyBindingCategoryKey}")
+			<#if ["movement", "misc", "multiplayer", "gameplay", "inventory", "creative", "ui"]?seq_contains(keybind.keyBindingCategoryKey)>
+				"key.categories.${keybind.keyBindingCategoryKey}"
+			<#else>
+				"key.category.${modid}.${keybind.keyBindingCategoryKey}"
+			</#if>)
 				<#if hasProcedure(keybind.onKeyReleased) || hasProcedure(keybind.onKeyPressed)>
 				{
 					private boolean isDownOld = false;
