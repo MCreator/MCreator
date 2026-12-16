@@ -27,6 +27,7 @@ import net.mcreator.ui.component.TranslatedComboBox;
 import net.mcreator.ui.component.entries.JSimpleListEntry;
 import net.mcreator.ui.component.util.ComboBoxFullWidthPopup;
 import net.mcreator.ui.component.util.ComboBoxUtil;
+import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.help.HelpUtils;
 import net.mcreator.ui.help.IHelpContext;
 import net.mcreator.ui.init.L10N;
@@ -101,7 +102,7 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				new JSpinner(new SpinnerNumberModel(1, 0, 1, 0.05)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
 
-		renderType.addActionListener(_ -> updateOpacityVisibility());
+		renderType.addActionListener(_ -> updateOpacityEnabled());
 
 		conditionSource.addPopupMenuListener(new ComboBoxFullWidthPopup() {
 			@Override public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
@@ -117,9 +118,11 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		model.setRenderer(new ModelComboBoxRenderer());
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+		JPanel renderLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
 		topLine.setOpaque(false);
+		renderLine.setOpaque(false);
 		bottomLine.setOpaque(false);
 
 		topLine.add(L10N.label("elementgui.living_entity.layer_model"));
@@ -130,9 +133,11 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		topLine.add(
 				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/model_layer_hurt_animation"), disableHurtOverlay));
-		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_render_type"),
-				L10N.label("elementgui.living_entity.layer_render_type")));
-		topLine.add(renderType);
+
+		renderLine.add(PanelUtils.westAndCenterElement(PanelUtils.westAndCenterElement(
+				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_render_type"),
+						L10N.label("elementgui.living_entity.layer_render_type")), renderType, 5, 0), opacity, 5, 0));
+		updateOpacityEnabled();
 
 		bottomLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
 				L10N.label("elementgui.living_entity.layer_condition_source")));
@@ -140,10 +145,9 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		bottomLine.add(condition);
 
-		bottomLine.add(opacity);
-		updateOpacityVisibility();
 
 		line.add(topLine, BorderLayout.NORTH);
+		line.add(renderLine, BorderLayout.CENTER);
 		line.add(bottomLine, BorderLayout.SOUTH);
 
 		conditionSource.setPreferredSize(new Dimension(220, 36));
@@ -173,9 +177,9 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				.map(e -> e.property().getName()).toList();
 	}
 
-	private void updateOpacityVisibility() {
+	private void updateOpacityEnabled() {
 		String type = (String) renderType.getSelectedItem();
-		opacity.setVisible(type != null && type.startsWith("translucent"));
+		opacity.setEnabled(isEnabled() && type != null && type.startsWith("translucent"));
 	}
 
 	void entityDataListChanged() {
@@ -188,7 +192,7 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		model.setEnabled(enabled);
 		texture.setEnabled(enabled);
 		renderType.setEnabled(enabled);
-		opacity.setEnabled(enabled);
+		updateOpacityEnabled();
 		conditionSource.setEnabled(enabled);
 		condition.setEnabled(enabled && conditionSource.getSelectedIndex() <= 0);
 	}
@@ -216,7 +220,7 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		disableHurtOverlay.setSelected(e.disableHurtOverlay);
 		renderType.setSelectedItem(e.renderType);
 		opacity.setSelectedProcedure(e.opacity);
-		updateOpacityVisibility();
+		updateOpacityEnabled();
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)
 			conditionSource.setSelectedItem(e.syncedDataCondition);

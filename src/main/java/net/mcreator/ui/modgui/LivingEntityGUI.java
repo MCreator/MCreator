@@ -571,16 +571,15 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/model"),
 				L10N.label("elementgui.living_entity.entity_model")));
-		spo2.add(PanelUtils.centerAndEastElement(mobModel, PanelUtils.join(FlowLayout.LEFT, 5, 0,
-				HelpUtils.wrapWithHelpButton(this.withEntry("entity/model_render_type"),
-						L10N.label("elementgui.living_entity.model_render_type")), modelRenderType), 5, 0));
+		spo2.add(mobModel);
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/texture"),
 				L10N.label("elementgui.living_entity.texture")));
 		spo2.add(mobModelTexture);
 
-		spo2.add(new JEmptyBox());
-		spo2.add(modelOpacity);
+		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/model_render_type"),
+				L10N.label("elementgui.living_entity.model_render_type")));
+		spo2.add(PanelUtils.westAndCenterElement(modelRenderType, modelOpacity, 5, 0));
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/bounding_box"),
 				L10N.label("elementgui.living_entity.bounding_box")));
