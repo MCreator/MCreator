@@ -32,6 +32,8 @@ import net.mcreator.ui.laf.renderer.ModelComboBoxRenderer;
 import net.mcreator.ui.minecraft.TextureComboBox;
 import net.mcreator.ui.minecraft.states.PropertyData;
 import net.mcreator.ui.minecraft.states.PropertyDataWithValue;
+import net.mcreator.ui.procedure.AbstractProcedureSelector;
+import net.mcreator.ui.procedure.NumberProcedureSelector;
 import net.mcreator.ui.procedure.ProcedureSelector;
 import net.mcreator.ui.validation.IValidable;
 import net.mcreator.ui.validation.ValidationResult;
@@ -58,6 +60,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	private final Model default_model = new Model.BuiltInModel("Default");
 	private final JComboBox<Model> model = new JComboBox<>(new Model[] { default_model });
 	private final JCheckBox disableHurtOverlay = L10N.checkbox("elementgui.living_entity.layer_disable_hurt_overlay");
+	private final NumberProcedureSelector blockLightLevel;
+	private final NumberProcedureSelector skyLightLevel;
 	private final JCheckBox glow = L10N.checkbox("elementgui.living_entity.layer_should_glow");
 	private final JComboBox<String> conditionSource = new JComboBox<>();
 	private final ProcedureSelector condition;
@@ -82,6 +86,15 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				VariableTypeLoader.BuiltInTypes.LOGIC,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity")).makeInline();
 
+		blockLightLevel = new NumberProcedureSelector(gui.withEntry("entity/block_light_level"), mcreator,
+				L10N.t("elementgui.living_entity.block_light_level"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		skyLightLevel = new NumberProcedureSelector(gui.withEntry("entity/sky_light_level"), mcreator,
+				L10N.t("elementgui.living_entity.sky_light_level"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(0, 0, 15, 1)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+
 		conditionSource.addPopupMenuListener(new ComboBoxFullWidthPopup() {
 			@Override public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
 				reloadConditionSources();
@@ -97,9 +110,11 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+		JPanel lightLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
 		topLine.setOpaque(false);
 		bottomLine.setOpaque(false);
+		lightLine.setOpaque(false);
 
 		topLine.add(L10N.label("elementgui.living_entity.layer_model"));
 		topLine.add(model);
@@ -117,14 +132,20 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		bottomLine.add(condition);
 
+		lightLine.add(blockLightLevel);
+		lightLine.add(skyLightLevel);
+
 		line.add(topLine, BorderLayout.NORTH);
-		line.add(bottomLine, BorderLayout.SOUTH);
+		line.add(bottomLine, BorderLayout.CENTER);
+		line.add(lightLine, BorderLayout.SOUTH);
 
 		conditionSource.setPreferredSize(new Dimension(220, 36));
 	}
 
 	@Override public void reloadDataLists() {
 		condition.refreshListKeepSelected(null);
+		blockLightLevel.refreshListKeepSelected(null);
+		skyLightLevel.refreshListKeepSelected(null);
 		reloadConditionSources();
 
 		ComboBoxUtil.updateComboBoxContents(model, ListUtils.merge(Collections.singletonList(default_model),
@@ -155,6 +176,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	@Override protected void setEntryEnabled(boolean enabled) {
 		model.setEnabled(enabled);
 		texture.setEnabled(enabled);
+		blockLightLevel.setEnabled(enabled);
+		skyLightLevel.setEnabled(enabled);
 		glow.setEnabled(enabled);
 		conditionSource.setEnabled(enabled);
 		condition.setEnabled(enabled && conditionSource.getSelectedIndex() <= 0);
@@ -166,6 +189,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		entry.model = ((Model) Objects.requireNonNull(model.getSelectedItem())).getReadableName();
 		entry.texture = texture.getTextureName();
 		entry.disableHurtOverlay = disableHurtOverlay.isSelected();
+		entry.blockLightLevel = blockLightLevel.getSelectedProcedure();
+		entry.skyLightLevel = skyLightLevel.getSelectedProcedure();
 		entry.glow = glow.isSelected();
 		entry.condition = condition.getSelectedProcedure();
 		entry.syncedDataCondition =
@@ -180,6 +205,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		}
 		texture.setTextureFromTextureName(e.texture);
 		disableHurtOverlay.setSelected(e.disableHurtOverlay);
+		blockLightLevel.setSelectedProcedure(e.blockLightLevel);
+		skyLightLevel.setSelectedProcedure(e.skyLightLevel);
 		glow.setSelected(e.glow);
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)
