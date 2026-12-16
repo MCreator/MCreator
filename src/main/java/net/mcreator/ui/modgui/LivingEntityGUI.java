@@ -556,7 +556,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		entityDataListComp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		entityDataListPanel.add(entityDataListComp);
 
-		JPanel spo2 = new JPanel(new GridLayout(14, 2, 2, 2));
+		JPanel spo2 = new JPanel(new GridLayout(11, 2, 2, 2));
 
 		spo2.setOpaque(false);
 
@@ -577,27 +577,6 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spo2.add(PanelUtils.join(FlowLayout.LEFT, 0, 0, modelWidth, new JEmptyBox(2, 2), modelHeight,
 				new JEmptyBox(2, 2), modelShadowSize, new JEmptyBox(2, 2), mountedYOffset, new JEmptyBox(2, 2),
 				disableCollisions));
-
-		spo2.add(new JEmptyBox());
-		spo2.add(visualScale);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(boundingBoxScale);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(solidBoundingBox);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(transparentModelCondition);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(isShakingCondition);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(blockLightLevel);
-
-		spo2.add(new JEmptyBox());
-		spo2.add(skyLightLevel);
 
 		ComponentUtils.deriveFont(aiBase, 16);
 		ComponentUtils.deriveFont(mobModel, 16);
@@ -698,6 +677,18 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/label"),
 				L10N.label("elementgui.living_entity.label")));
 		spo2.add(mobLabel);
+
+		spo2.add(solidBoundingBox);
+		spo2.add(transparentModelCondition);
+
+		spo2.add(new JEmptyBox());
+		spo2.add(isShakingCondition);
+
+		spo2.add(visualScale);
+		spo2.add(boundingBoxScale);
+
+		spo2.add(blockLightLevel);
+		spo2.add(skyLightLevel);
 
 		ComponentUtils.deriveFont(mobLabel, 16);
 
