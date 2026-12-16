@@ -150,7 +150,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				</#if>
 
 				<#if hasLightLevel(layer.blockLightLevel) || hasLightLevel(layer.skyLightLevel)>
-				<#if (layer.blockLightLevel?? && hasProcedure(layer.blockLightLevel)) || (layer.skyLightLevel?? && hasProcedure(layer.skyLightLevel))>
+				<#if hasProcedure(layer.blockLightLevel) || hasProcedure(layer.skyLightLevel)>
 				<#assign needsEntityInState = true>
 				Entity lightEntity = state.getRenderData(ENTITY_KEY);
 				</#if>
