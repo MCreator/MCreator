@@ -579,7 +579,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/model_render_type"),
 				L10N.label("elementgui.living_entity.model_render_type")));
-		spo2.add(PanelUtils.westAndCenterElement(modelRenderType, modelOpacity, 5, 0));
+		spo2.add(PanelUtils.westAndCenterElement(modelRenderType, modelOpacity, 2, 0));
 
 		spo2.add(HelpUtils.wrapWithHelpButton(this.withEntry("entity/bounding_box"),
 				L10N.label("elementgui.living_entity.bounding_box")));
@@ -1050,7 +1050,7 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	}
 
 	private void refreshModelRenderOptions() {
-		String type = (String) modelRenderType.getSelectedItem();
+		String type = modelRenderType.getSelectedItem();
 		modelOpacity.setEnabled(type != null && type.startsWith("translucent"));
 	}
 
