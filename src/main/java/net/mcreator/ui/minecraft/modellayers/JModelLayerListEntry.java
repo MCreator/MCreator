@@ -27,7 +27,6 @@ import net.mcreator.ui.component.TranslatedComboBox;
 import net.mcreator.ui.component.entries.JSimpleListEntry;
 import net.mcreator.ui.component.util.ComboBoxFullWidthPopup;
 import net.mcreator.ui.component.util.ComboBoxUtil;
-import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.help.HelpUtils;
 import net.mcreator.ui.help.IHelpContext;
 import net.mcreator.ui.init.L10N;
@@ -89,6 +88,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		this.texture.setPreferredSize(new Dimension(240, 36));
 
+		this.renderType.setPreferredSize(new Dimension(240, 36));
+
 		line.setLayout(new BorderLayout(2, 2));
 		line.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
 
@@ -112,18 +113,16 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		});
 		conditionSource.addActionListener(
 				_ -> condition.setEnabled(isEnabled() && conditionSource.getSelectedIndex() <= 0));
-		conditionSource.setPrototypeDisplayValue("XXXXXXXXXXXXXXXXXXXXX");
+		conditionSource.setPrototypeDisplayValue("XXXXXXXXXXXXXXX");
 
-		model.setPrototypeDisplayValue(new Model.BuiltInModel("XXXXXXXXXXXXXXXXXXXXXXXX"));
+		model.setPrototypeDisplayValue(new Model.BuiltInModel("XXXXXXXXXXXXXXXX"));
 		model.setRenderer(new ModelComboBoxRenderer());
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 		JPanel renderLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
 		topLine.setOpaque(false);
 		renderLine.setOpaque(false);
-		bottomLine.setOpaque(false);
 
 		topLine.add(L10N.label("elementgui.living_entity.layer_model"));
 		topLine.add(model);
@@ -131,24 +130,25 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		topLine.add(L10N.label("elementgui.living_entity.layer_texture"));
 		topLine.add(texture);
 
-		topLine.add(
+		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
+				L10N.label("elementgui.living_entity.layer_condition_source")));
+		topLine.add(conditionSource);
+
+		topLine.add(condition);
+
+		renderLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_render_type"),
+				L10N.label("elementgui.living_entity.layer_render_type")));
+		renderLine.add(renderType);
+
+		renderLine.add(opacity);
+
+		renderLine.add(
 				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/model_layer_hurt_animation"), disableHurtOverlay));
 
-		renderLine.add(PanelUtils.westAndCenterElement(PanelUtils.westAndCenterElement(
-				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_render_type"),
-						L10N.label("elementgui.living_entity.layer_render_type")), renderType, 5, 0), opacity, 5, 0));
 		updateOpacityEnabled();
-
-		bottomLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
-				L10N.label("elementgui.living_entity.layer_condition_source")));
-		bottomLine.add(conditionSource);
-
-		bottomLine.add(condition);
-
 
 		line.add(topLine, BorderLayout.NORTH);
 		line.add(renderLine, BorderLayout.CENTER);
-		line.add(bottomLine, BorderLayout.SOUTH);
 
 		conditionSource.setPreferredSize(new Dimension(220, 36));
 	}
