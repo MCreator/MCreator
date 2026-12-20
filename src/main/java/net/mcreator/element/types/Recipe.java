@@ -205,9 +205,10 @@ import java.util.*;
 			case "Campfire cooking" ->
 					isValidItem(campfireCookingInputStack) && isValidItem(campfireCookingReturnStack);
 			// template is optional for smithing recipes
-			case "Smithing" -> isValidItem(smithingInputStack) && isValidItem(smithingInputAdditionStack)
-					&& isValidItem(smithingReturnStack) && (smithingInputTemplateStack == null
-					|| smithingInputTemplateStack.isEmpty() || isValidItem(smithingInputTemplateStack));
+			case "Smithing" ->
+					isValidItem(smithingInputStack) && isValidItem(smithingInputAdditionStack) && isValidItem(
+							smithingReturnStack) && (smithingInputTemplateStack == null
+							|| smithingInputTemplateStack.isEmpty() || isValidItem(smithingInputTemplateStack));
 			case "Brewing" -> isValidItem(brewingInputStack) && isValidItem(brewingIngredientStack) && isValidItem(
 					brewingReturnStack);
 			default -> false;

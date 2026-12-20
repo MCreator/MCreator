@@ -54,8 +54,9 @@ public class CreateTextureTool extends MCreatorMcpTool<CreateTextureTool.Args> {
 		@Nullable public String name;
 		@Nullable public String type;
 		@SchemaDescription("Image maker template layers for CREATE") @Nullable public List<Layer> layers;
-		@SchemaDescription("Base64 encoded PNG image for IMPORT (only for small PNGs, keep under "
-				+ RECOMMENDED_MAX_BASE64_LENGTH + " base64 characters)") @Nullable public String data;
+		@SchemaDescription(
+				"Base64 encoded PNG image for IMPORT (only for small PNGs, keep under " + RECOMMENDED_MAX_BASE64_LENGTH
+						+ " base64 characters)") @Nullable public String data;
 
 		public enum Action {
 			CREATE, IMPORT, LIST_TEMPLATES
@@ -104,8 +105,8 @@ public class CreateTextureTool extends MCreatorMcpTool<CreateTextureTool.Args> {
 				}
 				return composeLayers(input.layers);
 			}));
-			case IMPORT -> CompletableFuture.completedFuture(
-					exportTexture(mcreator, input, () -> decodeImage(input.data)));
+			case IMPORT ->
+					CompletableFuture.completedFuture(exportTexture(mcreator, input, () -> decodeImage(input.data)));
 		};
 	}
 

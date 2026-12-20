@@ -102,8 +102,7 @@ public class ModelImportActions {
 	/**
 	 * @return name of the imported model or null if the import was not performed
 	 */
-	@Nullable public static String importJavaModel(@Nullable MCreator mcreator, Workspace workspace,
-			String origCode) {
+	@Nullable public static String importJavaModel(@Nullable MCreator mcreator, Workspace workspace, String origCode) {
 		if (workspace.getGeneratorConfiguration().getJavaModelsKey().equals("legacy")) {
 			origCode = origCode.replace("public class", "public static class")
 					.replace("RendererModel ", "ModelRenderer ").replace("RendererModel(", "ModelRenderer(")
@@ -127,8 +126,9 @@ public class ModelImportActions {
 
 		if (!compatibleModel) {
 			if (mcreator == null)
-				throw new RuntimeException("Incompatible model, supported Java model formats: "
-						+ workspace.getGeneratorConfiguration().getCompatibleJavaModelKeys());
+				throw new RuntimeException(
+						"Incompatible model, supported Java model formats: " + workspace.getGeneratorConfiguration()
+								.getCompatibleJavaModelKeys());
 			else
 				JOptionPane.showMessageDialog(mcreator,
 						L10N.t("dialog.workspace.resources.import_java_model.incompatible_model.message"),
@@ -160,8 +160,8 @@ public class ModelImportActions {
 			classJavaSource = (JavaClassSource) Roaster.parse(origCode);
 			classJavaSource.toString();
 
-			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+",
-					"").split("( extends )|(<\\w+? extends)")[0].trim();
+			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+", "")
+					.split("( extends )|(<\\w+? extends)")[0].trim();
 		} catch (Exception err) {
 			LOG.error("Failed to load Java model", err);
 			if (mcreator == null)
@@ -388,8 +388,8 @@ public class ModelImportActions {
 		FileIO.copyFile(mtl, mtlFile);
 
 		// MTL file may have been renamed on import, so we make sure OBJ file references the imported one
-		FileIO.writeStringToFile(FileIO.readFileToString(obj).replaceAll("(?m)^mtllib[ \t].*$",
-				Matcher.quoteReplacement("mtllib " + mtlFile.getName())), objFile);
+		FileIO.writeStringToFile(FileIO.readFileToString(obj)
+				.replaceAll("(?m)^mtllib[ \t].*$", Matcher.quoteReplacement("mtllib " + mtlFile.getName())), objFile);
 
 		try {
 			List<Mtl> mtlList = MtlReader.read(new FileInputStream(mtlFile));

@@ -231,9 +231,7 @@ public class MCItemHolder extends JButton implements IValidable {
 		} else if (!block.isEmpty()) {
 			String readableName = getBlock().getDataListEntry().map(DataListEntry::getReadableName)
 					.orElse(block.replace(NameMapper.MCREATOR_PREFIX, ""));
-			this.setToolTipText(readableName + (hasValidationMessage ?
-					"\n" + currentValidationResult.message() :
-					""));
+			this.setToolTipText(readableName + (hasValidationMessage ? "\n" + currentValidationResult.message() : ""));
 		} else if (hasValidationMessage) {
 			this.setToolTipText(currentValidationResult.message());
 		} else {
