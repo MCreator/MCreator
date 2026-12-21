@@ -63,7 +63,9 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail" tabindex="0">Method Details</a>
 <ol class="toc-list">
 <li><a href="#addEntry(S)" tabindex="0">addEntry(S)</a></li>
+<li><a href="#addEntry(S,java.lang.String)" tabindex="0">addEntry(S, String)</a></li>
 <li><a href="#addPluginEntry(java.lang.String,S)" tabindex="0">addPluginEntry(String, S)</a></li>
+<li><a href="#addPluginEntry(java.lang.String,S,java.lang.String)" tabindex="0">addPluginEntry(String, S, String)</a></li>
 <li><a href="#isVisible()" tabindex="0">isVisible()</a></li>
 <li><a href="#getSectionKey()" tabindex="0">getSectionKey()</a></li>
 </ol>
@@ -141,10 +143,23 @@ Example:
 <div class="block">This method allows adding a new <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to this <a href="PreferencesSection.html" title="class in net.mcreator.preferences"><code>PreferencesSection</code></a>.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T, S extends <a href="PreferencesEntry.html" title="class in net.mcreator.preferences">PreferencesEntry</a>&lt;T&gt;&gt;<br>S</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addPluginEntry(java.lang.String,S)" class="member-name-link">addPluginEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginPreferencesIdentifier,
- S&nbsp;entry)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addEntry(S,java.lang.String)" class="member-name-link">addEntry</a><wbr>(S&nbsp;entry,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;linkURL)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Same as <a href="#addEntry(S)"><code>addEntry(PreferencesEntry)</code></a>, but also shows a link below the description of the entry in the <a href="../ui/dialogs/preferences/PreferencesDialog.html" title="class in net.mcreator.ui.dialogs.preferences"><code>PreferencesDialog</code></a>.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T, S extends <a href="PreferencesEntry.html" title="class in net.mcreator.preferences">PreferencesEntry</a>&lt;T&gt;&gt;<br>S</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addPluginEntry(java.lang.String,S)" class="member-name-link">addPluginEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginPreferencesIdentifier,
+ S&nbsp;entry)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">This method allows adding a new <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to the <a href="PreferencesSection.html" title="class in net.mcreator.preferences"><code>PreferencesSection</code></a>.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>final &lt;T, S extends <a href="PreferencesEntry.html" title="class in net.mcreator.preferences">PreferencesEntry</a>&lt;T&gt;&gt;<br>S</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#addPluginEntry(java.lang.String,S,java.lang.String)" class="member-name-link">addPluginEntry</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginPreferencesIdentifier,
+ S&nbsp;entry,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;linkURL)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Same as <a href="#addPluginEntry(java.lang.String,S)"><code>addPluginEntry(String, PreferencesEntry)</code></a>, but also shows a link below the description of the entry in the <a href="../ui/dialogs/preferences/PreferencesDialog.html" title="class in net.mcreator.ui.dialogs.preferences"><code>PreferencesDialog</code></a>.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#getSectionKey()" class="member-name-link">getSectionKey</a>()</code></div>
@@ -207,6 +222,24 @@ Custom <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"
 </section>
 </li>
 <li>
+<section class="detail" id="addEntry(S,java.lang.String)">
+<h3 id="addEntry(net.mcreator.preferences.PreferencesEntry,java.lang.String)">addEntry</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="type-parameters">&lt;T, S extends <a href="PreferencesEntry.html" title="class in net.mcreator.preferences">PreferencesEntry</a>&lt;T&gt;&gt;</span>&nbsp;<span class="return-type">S</span>&nbsp;<span class="element-name">addEntry</span><wbr><span class="parameters">(S&nbsp;entry,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;linkURL)</span></div>
+<div class="block"><p>Same as <a href="#addEntry(S)"><code>addEntry(PreferencesEntry)</code></a>, but also shows a link below the description of the entry in the <a href="../ui/dialogs/preferences/PreferencesDialog.html" title="class in net.mcreator.ui.dialogs.preferences"><code>PreferencesDialog</code></a>.
+The text of the link is defined by the <code>preferences.&lt;section&gt;.&lt;id&gt;.link</code> localization key.</p></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>entry</code> - The new <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to add to this section</dd>
+<dd><code>linkURL</code> - The URL to open when the link is clicked</dd>
+<dt>Returns:</dt>
+<dd>The provided <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to register</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
 <section class="detail" id="addPluginEntry(java.lang.String,S)">
 <h3 id="addPluginEntry(java.lang.String,net.mcreator.preferences.PreferencesEntry)">addPluginEntry</h3>
 <div class="horizontal-scroll">
@@ -235,6 +268,26 @@ public class MyPlugin extends JavaPlugin {
 <dt>Parameters:</dt>
 <dd><code>pluginPreferencesIdentifier</code> - A unique <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link"><code>String</code></a> acting like a mod's id for this system. If you use this method with one of the built-in section (see <a href="data/PreferencesData.html" title="class in net.mcreator.preferences.data"><code>PreferencesData</code></a>), this parameter can <b><u>NOT</u></b> be <code>"core"</code> as the system use it for all built-in entries.</dd>
 <dd><code>entry</code> - The new <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to add to this section</dd>
+<dt>Returns:</dt>
+<dd>The provided <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to register</dd>
+</dl>
+</div>
+</section>
+</li>
+<li>
+<section class="detail" id="addPluginEntry(java.lang.String,S,java.lang.String)">
+<h3 id="addPluginEntry(java.lang.String,net.mcreator.preferences.PreferencesEntry,java.lang.String)">addPluginEntry</h3>
+<div class="horizontal-scroll">
+<div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="type-parameters">&lt;T, S extends <a href="PreferencesEntry.html" title="class in net.mcreator.preferences">PreferencesEntry</a>&lt;T&gt;&gt;</span>&nbsp;<span class="return-type">S</span>&nbsp;<span class="element-name">addPluginEntry</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pluginPreferencesIdentifier,
+ S&nbsp;entry,
+ <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;linkURL)</span></div>
+<div class="block"><p>Same as <a href="#addPluginEntry(java.lang.String,S)"><code>addPluginEntry(String, PreferencesEntry)</code></a>, but also shows a link below the description of the entry in the <a href="../ui/dialogs/preferences/PreferencesDialog.html" title="class in net.mcreator.ui.dialogs.preferences"><code>PreferencesDialog</code></a>.
+The text of the link is defined by the <code>preferences.&lt;section&gt;.&lt;id&gt;.link</code> localization key.</p></div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>pluginPreferencesIdentifier</code> - A unique <a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link"><code>String</code></a> acting like a mod's id for this system</dd>
+<dd><code>entry</code> - The new <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to add to this section</dd>
+<dd><code>linkURL</code> - The URL to open when the link is clicked</dd>
 <dt>Returns:</dt>
 <dd>The provided <a href="PreferencesEntry.html" title="class in net.mcreator.preferences"><code>PreferencesEntry</code></a> to register</dd>
 </dl>
