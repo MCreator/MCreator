@@ -153,7 +153,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
-				<#if layer.isTranslucent()>
+				<#if layer.renderType?starts_with("translucent")>
 					<#if hasProcedure(layer.opacity)>
 					<#if !layerEntityDefined>
 					<#assign needsEntityInState = true>

@@ -127,7 +127,7 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 				if (<@procedureOBJToConditionCode layer.condition/>) {
 				</#if>
 
-				<#if layer.isTranslucent()>
+				<#if layer.renderType?starts_with("translucent")>
 					<#if hasProcedure(layer.opacity)>
 					float alpha = (float) <@procedureToRetvalCode name=layer.opacity.getName() dependencies=layer.opacity.getDependencies(generator.getWorkspace())
 						customVals={"x": "entity.getX()", "y": "entity.getY()", "z": "entity.getZ()", "world": "entity.level()", "entity": "entity"}/>;

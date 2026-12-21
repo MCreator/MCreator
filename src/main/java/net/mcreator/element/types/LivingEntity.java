@@ -342,10 +342,6 @@ import java.util.stream.Collectors;
 			return model.equals("Default") ? null : Model.getModelByParams(workspace, model, Model.Type.JAVA);
 		}
 
-		public boolean isTranslucent() {
-			return renderType.startsWith("translucent");
-		}
-
 		@Override public void setWorkspace(@Nullable Workspace workspace) {
 			this.workspace = workspace;
 		}
