@@ -97,8 +97,8 @@ public class OpenTabTool extends MCreatorMcpTool<OpenTabTool.Args> {
 					.getModElementGeneratorTemplatesList(modElement.getGeneratableElement()).stream()
 					.map(GeneratorTemplate::getFile).filter(File::isFile)
 					.map(file -> getPathInWorkspace(mcreator, file)).toList();
-			return completedError("Element code is locked, so it has no editor. Open its source files with path instead: "
-					+ files);
+			return completedError(
+					"Element code is locked, so it has no editor. Open its source files with path instead: " + files);
 		}
 		if (modElement.getGeneratableElement() == null) {
 			return completedError("Element has no saved definition that could be opened in the editor");

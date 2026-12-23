@@ -74,6 +74,19 @@ public abstract class PreferencesSection {
 	}
 
 	/**
+	 * <p>Same as {@link #addEntry(PreferencesEntry)}, but also shows a link below the description of the entry in the {@link PreferencesDialog}.
+	 * The text of the link is defined by the {@code preferences.<section>.<id>.link} localization key.</p>
+	 *
+	 * @param entry   The new {@link PreferencesEntry} to add to this section
+	 * @param linkURL The URL to open when the link is clicked
+	 * @return The provided {@link PreferencesEntry} to register
+	 */
+	public final <T, S extends PreferencesEntry<T>> S addEntry(S entry, String linkURL) {
+		entry.setLinkURL(linkURL);
+		return addEntry(entry);
+	}
+
+	/**
 	 * <p>This method allows adding a new {@link PreferencesEntry} to the {@link PreferencesSection}.
 	 * This method is designed so Java plugins can add a custom {@link PreferencesEntry} to an already existing {@link PreferencesSection} created by MCreator (see {@link PreferencesData}).
 	 * While this method will work in all types of cases, {@link #addPluginEntry(String, PreferencesEntry)} can be safely used when using a custom {@link PreferencesSection}}.</p>
@@ -102,6 +115,21 @@ public abstract class PreferencesSection {
 		entry.setSection(this);
 		PreferencesManager.register(pluginPreferencesIdentifier, entry);
 		return entry;
+	}
+
+	/**
+	 * <p>Same as {@link #addPluginEntry(String, PreferencesEntry)}, but also shows a link below the description of the entry in the {@link PreferencesDialog}.
+	 * The text of the link is defined by the {@code preferences.<section>.<id>.link} localization key.</p>
+	 *
+	 * @param pluginPreferencesIdentifier A unique {@link String} acting like a mod's id for this system
+	 * @param entry                       The new {@link PreferencesEntry} to add to this section
+	 * @param linkURL                     The URL to open when the link is clicked
+	 * @return The provided {@link PreferencesEntry} to register
+	 */
+	public final <T, S extends PreferencesEntry<T>> S addPluginEntry(String pluginPreferencesIdentifier, S entry,
+			String linkURL) {
+		entry.setLinkURL(linkURL);
+		return addPluginEntry(pluginPreferencesIdentifier, entry);
 	}
 
 	/**

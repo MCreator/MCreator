@@ -297,11 +297,10 @@ public class PreferencesDialog extends MCreatorDialog {
 		JComponent label = L10N.label("dialog.preferences.entry_description", name, description);
 
 		// optional link shown below the description
-		String linkKey = "preferences." + entry.getSectionKey() + "." + entry.getID() + ".link";
-		String linkText = L10N.t(linkKey);
-		String linkURL = L10N.t(linkKey + ".url");
-		if (!linkKey.equals(linkText) && !(linkKey + ".url").equals(linkURL)) {
-			JLabel link = L10N.label("dialog.preferences.entry_link", linkText);
+		String linkURL = entry.getLinkURL();
+		if (linkURL != null) {
+			JLabel link = L10N.label("dialog.preferences.entry_link",
+					L10N.t("preferences." + entry.getSectionKey() + "." + entry.getID() + ".link"));
 			link.setForeground(Theme.current().getInterfaceAccentColor());
 			link.setCursor(new Cursor(Cursor.HAND_CURSOR));
 			link.addMouseListener(new MouseAdapter() {

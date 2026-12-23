@@ -85,8 +85,8 @@ public class AnimationImportActions {
 				throw new ParserException("Not a valid animation code");
 			}
 
-			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+",
-					"").split("\\s+?\\{")[0].trim();
+			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+", "")
+					.split("\\s+?\\{")[0].trim();
 		} catch (Exception err) {
 			LOG.error("Failed to load Java model animation", err);
 			if (mcreator == null)
