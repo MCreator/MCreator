@@ -86,7 +86,9 @@ import java.util.stream.Collectors;
 	public LogicProcedure isShakingCondition;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
+	public NumberProcedure visualScaleHeight;
 	public NumberProcedure boundingBoxScale;
+	public NumberProcedure boundingBoxScaleHeight;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;
@@ -221,6 +223,10 @@ import java.util.stream.Collectors;
 		this.creativeTabs = new ArrayList<>();
 
 		this.modelShadowSize = 0.5;
+		this.visualScale = new NumberProcedure(null, 1);
+		this.visualScaleHeight = new NumberProcedure(null, 1);
+		this.boundingBoxScale = new NumberProcedure(null, 1);
+		this.boundingBoxScaleHeight = new NumberProcedure(null, 1);
 		this.mobCreatureType = "UNDEFINED";
 		this.trackingRange = 64;
 		this.rangedItemType = "Default item";
