@@ -2016,6 +2016,9 @@ public class TestWorkspaceDataProvider {
 		livingEntity.solidBoundingBox = new LogicProcedure(emptyLists ? "condition3" : null, _true);
 		livingEntity.visualScale = new NumberProcedure(emptyLists ? null : "number1", 8.123);
 		livingEntity.boundingBoxScale = new NumberProcedure(emptyLists ? null : "number2", 4.223);
+		livingEntity.modelRenderType = getRandomString(random,
+				AnnotationUtils.getLimitedOptionsList(LivingEntity.class, "modelRenderType"));
+		livingEntity.modelOpacity = new NumberProcedure(emptyLists ? null : "number1", 0.6);
 		livingEntity.mobModelName = emptyLists ?
 				getRandomItem(random, LivingEntityGUI.builtinmobmodels).getReadableName() :
 				"ModelCustomJavaModel";
@@ -2164,7 +2167,8 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_2.png";
 			modelLayer.disableHurtOverlay = false;
-			modelLayer.glow = true;
+			modelLayer.renderType = "glow";
+			modelLayer.opacity = new NumberProcedure(null, 1);
 			modelLayer.condition = null;
 			modelLayer.syncedDataCondition = random.nextBoolean() ? null : "Logic";
 			livingEntity.modelLayers.add(modelLayer);
@@ -2173,7 +2177,9 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_0.png";
 			modelLayer.disableHurtOverlay = false;
-			modelLayer.glow = false;
+			modelLayer.renderType = getRandomString(random,
+					AnnotationUtils.getLimitedOptionsList(LivingEntity.ModelLayerEntry.class, "renderType"));
+			modelLayer.opacity = new NumberProcedure(_true ? "number1" : null, 0.4);
 			modelLayer.condition = new Procedure("condition1");
 			modelLayer.syncedDataCondition = random.nextBoolean() ? null : "Logic";
 			livingEntity.modelLayers.add(modelLayer);
@@ -2182,7 +2188,8 @@ public class TestWorkspaceDataProvider {
 			modelLayer.model = "Default";
 			modelLayer.texture = "entity_texture_2.png";
 			modelLayer.disableHurtOverlay = true;
-			modelLayer.glow = true;
+			modelLayer.renderType = _true ? "translucent_glow" : "translucent_cull";
+			modelLayer.opacity = new NumberProcedure(_true ? null : "number2", 0.75);
 			modelLayer.condition = null;
 			livingEntity.modelLayers.add(modelLayer);
 		}
