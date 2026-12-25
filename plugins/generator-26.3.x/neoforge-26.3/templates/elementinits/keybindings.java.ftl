@@ -89,6 +89,11 @@ package ${package}.init;
 					@Override public void setDown(boolean isDown) {
 						super.setDown(isDown);
 
+						if (Minecraft.getInstance().getConnection() == null) {
+							isDownOld = isDown;
+							return;
+						}
+
 						if (isDownOld != isDown && isDown) {
 							<#if hasProcedure(keybind.onKeyPressed)>
 								ClientPacketDistributor.sendToServer(new ${keybind.getModElement().getName()}Message(0, 0));
