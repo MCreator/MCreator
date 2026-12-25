@@ -19,6 +19,7 @@
 package net.mcreator.element.converter;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.mcreator.element.GeneratableElement;
 import net.mcreator.workspace.Workspace;
 
@@ -30,6 +31,10 @@ public interface IConverter extends Comparable<IConverter> {
 			throws Exception;
 
 	int getVersionConvertingTo();
+
+	default boolean isBooleanParamValid(JsonObject definition, String name) {
+		return definition.has(name) && definition.get(name).getAsBoolean();
+	}
 
 	@Override default int compareTo(@Nonnull IConverter o) {
 		return this.getVersionConvertingTo() - o.getVersionConvertingTo();

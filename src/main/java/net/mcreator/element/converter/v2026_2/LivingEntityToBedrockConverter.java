@@ -20,6 +20,7 @@
 package net.mcreator.element.converter.v2026_2;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import net.mcreator.element.GeneratableElement;
 import net.mcreator.element.ModElementType;
 import net.mcreator.element.converter.IConverter;
@@ -37,6 +38,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 	public GeneratableElement convert(Workspace workspace, GeneratableElement input, JsonElement jsonElementInput)
 			throws Exception {
 		LivingEntity entity = (LivingEntity) input;
+		JsonObject definition = jsonElementInput.getAsJsonObject().getAsJsonObject("definition");
 
 		if (workspace.getGeneratorConfiguration().getGeneratorFlavor() == GeneratorFlavor.ADDON) {
 			BEEntity beentity = new BEEntity(
@@ -52,7 +54,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.healthValue = entity.health;
 			beentity.attackDamage = entity.attackStrength;
 			beentity.speedValue = entity.movementSpeed;
-			beentity.canFly = entity.flyingMob;
+			beentity.canFly = isBooleanParamValid(definition, "flyingMob");
 			beentity.flyingSpeedValue = entity.movementSpeed;
 			beentity.followRangeValue = entity.trackingRange;
 			beentity.isImmuneToFire = entity.immuneToFire;
@@ -66,7 +68,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.spawnEggBaseColor = entity.spawnEggBaseColor;
 			beentity.spawnEggDotColor = entity.spawnEggDotColor;
 			beentity.aixml = entity.aixml;
-			beentity.waterEntity = entity.waterMob;
+			beentity.waterEntity = isBooleanParamValid(definition, "waterMob");
 			beentity.entityBehaviourType = entity.mobBehaviourType.replace("Raider", "Mob");
 			beentity.isImmuneToDrowning = entity.immuneToDrowning;
 			beentity.isImmuneToFallDamage = entity.immuneToFallDamage;
