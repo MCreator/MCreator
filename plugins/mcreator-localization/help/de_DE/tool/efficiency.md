@@ -9,3 +9,4 @@ Vanilla Werte:
 * Diamantenwerkzeuge haben 8.
 * Nether-Werkzeuge haben 9.
 * Gold-Werkzeuge haben 12.
+* Scheren haben 5.

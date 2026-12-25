@@ -111,12 +111,16 @@ public class WorkspaceUtils {
 	public static List<ModElement> findOrphanedModElements(Workspace workspace) {
 		Set<String> supportedModElementTypes = getSupportedModElementTypes(workspace.getGeneratorConfiguration());
 
+		// definition file name can differ in letter case from the mod element name on case-insensitive file systems
+		Set<String> knownNames = workspace.getModElements().stream()
+				.map(modElement -> modElement.getName().toLowerCase(Locale.ENGLISH)).collect(Collectors.toSet());
+
 		List<ModElement> retval = new ArrayList<>();
 		for (File definitionFile : Stream.ofNullable(workspace.getFolderManager().getModElementsDir().listFiles())
 				.flatMap(Arrays::stream).filter(file -> file.getName().endsWith(".mod.json")).toList()) {
-			String name = definitionFile.getName().substring(0,
-					definitionFile.getName().length() - ".mod.json".length());
-			if (workspace.containsModElement(name))
+			String name = definitionFile.getName()
+					.substring(0, definitionFile.getName().length() - ".mod.json".length());
+			if (!knownNames.add(name.toLowerCase(Locale.ENGLISH)))
 				continue;
 
 			try {
