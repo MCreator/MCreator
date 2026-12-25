@@ -1,3 +1,3 @@
-This feature allows you to control the size of your entity's collision box.
+This parameter controls the width and depth of your entity's collision box.
 
-To scale entities in-game appearance, use the "Model visual scale" parameter.
+To scale the entity's in-game appearance, use the "Model visual width scale" parameter.

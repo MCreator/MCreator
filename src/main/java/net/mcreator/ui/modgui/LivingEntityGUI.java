@@ -94,7 +94,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 	private LogicProcedureSelector breatheUnderwater;
 	private LogicProcedureSelector pushedByFluids;
 	private NumberProcedureSelector visualScale;
+	private NumberProcedureSelector visualScaleHeight;
 	private NumberProcedureSelector boundingBoxScale;
+	private NumberProcedureSelector boundingBoxScaleHeight;
 
 	private final SoundSelector livingSound = new SoundSelector(mcreator);
 	private final SoundSelector hurtSound = new SoundSelector(mcreator);
@@ -367,9 +369,17 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				L10N.t("elementgui.living_entity.visual_scale"), AbstractProcedureSelector.Side.CLIENT,
 				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		visualScaleHeight = new NumberProcedureSelector(this.withEntry("entity/visual_scale_height"), mcreator,
+				L10N.t("elementgui.living_entity.visual_scale_height"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
 		boundingBoxScale = new NumberProcedureSelector(this.withEntry("entity/bounding_box_scale"), mcreator,
 				L10N.t("elementgui.living_entity.bounding_box_scale"), AbstractProcedureSelector.Side.BOTH,
-				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 210,
+				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+		boundingBoxScaleHeight = new NumberProcedureSelector(this.withEntry("entity/bounding_box_scale_height"), mcreator,
+				L10N.t("elementgui.living_entity.bounding_box_scale_height"), AbstractProcedureSelector.Side.BOTH,
+				new JSpinner(new SpinnerNumberModel(1, 0.01, 1024, 0.01)), 0,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
 		vibrationSensitivityRadius = new NumberProcedureSelector(this.withEntry("entity/vibration_sensitivity_radius"),
 				mcreator, L10N.t("elementgui.living_entity.vibration_sensitivity_radius"),
@@ -568,11 +578,11 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 				new JEmptyBox(2, 2), modelShadowSize, new JEmptyBox(2, 2), mountedYOffset, new JEmptyBox(2, 2),
 				disableCollisions));
 
-		spo2.add(new JEmptyBox());
 		spo2.add(visualScale);
+		spo2.add(visualScaleHeight);
 
-		spo2.add(new JEmptyBox());
 		spo2.add(boundingBoxScale);
+		spo2.add(boundingBoxScaleHeight);
 
 		spo2.add(new JEmptyBox());
 		spo2.add(solidBoundingBox);
@@ -1002,7 +1012,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		breatheUnderwater.refreshListKeepSelected(context);
 		pushedByFluids.refreshListKeepSelected(context);
 		visualScale.refreshListKeepSelected(context);
+		visualScaleHeight.refreshListKeepSelected(context);
 		boundingBoxScale.refreshListKeepSelected(context);
+		boundingBoxScaleHeight.refreshListKeepSelected(context);
 
 		modelLayers.reloadDataLists();
 
@@ -1083,7 +1095,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		isShakingCondition.setSelectedProcedure(livingEntity.isShakingCondition);
 		solidBoundingBox.setSelectedProcedure(livingEntity.solidBoundingBox);
 		visualScale.setSelectedProcedure(livingEntity.visualScale);
+		visualScaleHeight.setSelectedProcedure(livingEntity.visualScaleHeight);
 		boundingBoxScale.setSelectedProcedure(livingEntity.boundingBoxScale);
+		boundingBoxScaleHeight.setSelectedProcedure(livingEntity.boundingBoxScaleHeight);
 		mobSpawningType.setSelectedItem(livingEntity.mobSpawningType.getUnmappedValue());
 		rangedItemType.setSelectedItem(livingEntity.rangedItemType);
 		hasSpawnEgg.setSelected(livingEntity.hasSpawnEgg);
@@ -1209,7 +1223,9 @@ public class LivingEntityGUI extends ModElementGUI<LivingEntity> implements IBlo
 		livingEntity.isShakingCondition = isShakingCondition.getSelectedProcedure();
 		livingEntity.solidBoundingBox = solidBoundingBox.getSelectedProcedure();
 		livingEntity.visualScale = visualScale.getSelectedProcedure();
+		livingEntity.visualScaleHeight = visualScaleHeight.getSelectedProcedure();
 		livingEntity.boundingBoxScale = boundingBoxScale.getSelectedProcedure();
+		livingEntity.boundingBoxScaleHeight = boundingBoxScaleHeight.getSelectedProcedure();
 		livingEntity.hasSpawnEgg = hasSpawnEgg.isSelected();
 		livingEntity.spawnEggBaseColor = spawnEggBaseColor.getColor();
 		livingEntity.spawnEggDotColor = spawnEggDotColor.getColor();
