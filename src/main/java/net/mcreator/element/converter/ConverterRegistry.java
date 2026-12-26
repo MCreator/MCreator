@@ -72,7 +72,7 @@ import net.mcreator.element.converter.v2026_3.BEBlockOreReplacementBlocksFixer;
 import net.mcreator.element.converter.v2026_3.BedrockRecipeWildcardItemsFixer;
 import net.mcreator.element.converter.v2026_3.CoralFeaturesRemover;
 import net.mcreator.element.converter.v2026_3.GameRuleRegistryNameFixer;
-import net.mcreator.element.converter.v2026_4.PlayerConditionAdvancementConverter;
+import net.mcreator.element.converter.v2027_1.PlayerConditionAdvancementConverter;
 import net.mcreator.generator.GeneratorFlavor;
 
 import java.util.*;
