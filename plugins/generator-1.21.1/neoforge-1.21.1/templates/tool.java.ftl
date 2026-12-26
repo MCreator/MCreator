@@ -110,7 +110,7 @@ public class ${name}Item extends ${data.toolType?replace("Spade", "Shovel")?repl
 				<#if data.toolType == "Shears">
 				.component(DataComponents.TOOL, ShearsItem.createToolProperties())
 				</#if>
-        <#if data.toolType == "MultiTool" || data.toolType == "Mace" || data.attributeModifiers?size gt 0>
+				<#if data.toolType == "MultiTool" || data.toolType == "Mace" || data.attributeModifiers?size gt 0>
 				.attributes(<@itemAttributeModifiers (data.toolType != "Shield" && data.toolType != "Shears")/>)
 				<#elseif data.toolType == "Sword">
 				.attributes(SwordItem.createAttributes(TOOL_TIER, ${data.damageVsEntity - 1}f, ${data.attackSpeed - 4}f))
