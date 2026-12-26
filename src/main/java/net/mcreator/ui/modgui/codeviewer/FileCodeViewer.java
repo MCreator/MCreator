@@ -45,7 +45,7 @@ public class FileCodeViewer<T extends GeneratableElement> extends JPanel {
 		add(cev);
 
 		try {
-			String code = format(file);
+			String code = formatNormalized(file);
 			cev.te.setText(code);
 			oldCode = code;
 		} catch (Exception e) {
@@ -54,7 +54,7 @@ public class FileCodeViewer<T extends GeneratableElement> extends JPanel {
 	}
 
 	public boolean update(GeneratorFile file) throws Exception {
-		String code = format(file);
+		String code = formatNormalized(file);
 		if (!code.equals(oldCode)) {
 			cev.te.setText(code);
 			try {
@@ -81,6 +81,11 @@ public class FileCodeViewer<T extends GeneratableElement> extends JPanel {
 		}
 
 		return input.contents();
+	}
+
+	// the editor document only uses \n, so do the same here to keep caret offsets in sync
+	private String formatNormalized(GeneratorFile input) throws Exception {
+		return format(input).replace("\r\n", "\n");
 	}
 
 }

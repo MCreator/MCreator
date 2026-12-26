@@ -46,12 +46,17 @@ import java.util.function.Supplier;
 
 public class CreateTextureTool extends MCreatorMcpTool<CreateTextureTool.Args> {
 
+	// advisory only: by the time oversized data arrives, the client has already spent the time producing it
+	private static final int RECOMMENDED_MAX_BASE64_LENGTH = 4096;
+
 	public static class Args {
 		public Action actionType;
 		@Nullable public String name;
 		@Nullable public String type;
 		@SchemaDescription("Image maker template layers for CREATE") @Nullable public List<Layer> layers;
-		@SchemaDescription("Base64 encoded PNG image for IMPORT (only for small PNGs)") @Nullable public String data;
+		@SchemaDescription(
+				"Base64 encoded PNG image for IMPORT (only for small PNGs, keep under " + RECOMMENDED_MAX_BASE64_LENGTH
+						+ " base64 characters)") @Nullable public String data;
 
 		public enum Action {
 			CREATE, IMPORT, LIST_TEMPLATES
@@ -78,7 +83,9 @@ public class CreateTextureTool extends MCreatorMcpTool<CreateTextureTool.Args> {
 				Creates a workspace texture by compositing image maker template layers (CREATE), imports a texture from \
 				base64 encoded PNG data (IMPORT), or lists available template names (LIST_TEMPLATES). \
 				CREATE and IMPORT require name and type (block/item/entity/effect/particle/screen/other). \
-				CREATE needs at least one layer, IMPORT needs data.""";
+				CREATE needs at least one layer, IMPORT needs data. Keep IMPORT data under %d base64 characters, \
+				larger data is very slow to send and often arrives corrupted.""".formatted(
+				RECOMMENDED_MAX_BASE64_LENGTH);
 	}
 
 	@Override protected Boolean getReadOnlyHint() {
@@ -98,8 +105,8 @@ public class CreateTextureTool extends MCreatorMcpTool<CreateTextureTool.Args> {
 				}
 				return composeLayers(input.layers);
 			}));
-			case IMPORT -> CompletableFuture.completedFuture(
-					exportTexture(mcreator, input, () -> decodeImage(input.data)));
+			case IMPORT ->
+					CompletableFuture.completedFuture(exportTexture(mcreator, input, () -> decodeImage(input.data)));
 		};
 	}
 

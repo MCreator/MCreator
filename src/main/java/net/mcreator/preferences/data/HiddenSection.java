@@ -37,6 +37,7 @@ public class HiddenSection extends PreferencesSection {
 	public final StringEntry uiTheme;
 	public final StringEntry lastWebsiteNewsRead;
 	public final StringEntry defenderExclusions;
+	public final BooleanEntry crashHelpHidden;
 
 	HiddenSection(String preferencesIdentifier) {
 		super(preferencesIdentifier);
@@ -59,6 +60,7 @@ public class HiddenSection extends PreferencesSection {
 		lastWebsiteNewsRead = addEntry(new StringEntry("lastWebsiteNewsRead", ""));
 		defenderExclusions = addEntry(new StringEntry("defenderExclusions",
 				"")); // empty if user was not asked yet, otherwise "added", "skipped" or "failed"
+		crashHelpHidden = addEntry(new BooleanEntry("crashHelpHidden", false));
 	}
 
 	@Override public boolean isVisible() {

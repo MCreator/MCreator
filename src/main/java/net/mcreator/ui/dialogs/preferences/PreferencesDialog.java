@@ -29,6 +29,7 @@ import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.dialogs.MCreatorDialog;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.laf.themes.Theme;
+import net.mcreator.util.DesktopUtils;
 
 import javax.annotation.Nullable;
 import javax.swing.*;
@@ -38,6 +39,8 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -292,6 +295,22 @@ public class PreferencesDialog extends MCreatorDialog {
 			description = "";
 
 		JComponent label = L10N.label("dialog.preferences.entry_description", name, description);
+
+		// optional link shown below the description
+		String linkURL = entry.getLinkURL();
+		if (linkURL != null) {
+			JLabel link = L10N.label("dialog.preferences.entry_link",
+					L10N.t("preferences." + entry.getSectionKey() + "." + entry.getID() + ".link"));
+			link.setForeground(Theme.current().getInterfaceAccentColor());
+			link.setCursor(new Cursor(Cursor.HAND_CURSOR));
+			link.addMouseListener(new MouseAdapter() {
+				@Override public void mouseClicked(MouseEvent e) {
+					DesktopUtils.browseSafe(linkURL);
+				}
+			});
+			label = PanelUtils.centerAndSouthElement(label, PanelUtils.join(FlowLayout.LEFT, 0, 0, link));
+		}
+
 		JComponent component = entry.getComponent(parent, _ -> markChanged());
 		if (component != null) {
 			JPanel wrap = new JPanel(new BorderLayout()) {

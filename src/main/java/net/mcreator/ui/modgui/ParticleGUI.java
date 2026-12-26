@@ -180,7 +180,7 @@ public class ParticleGUI extends ModElementGUI<Particle> {
 						2, 2), spo3b, 2, 2)));
 
 		addPage(L10N.t("elementgui.common.page_visual"), visualPanel).validate(texture);
-		addPage(L10N.t("elementgui.common.page_properties"), propertiesPanel).validate(texture);
+		addPage(L10N.t("elementgui.common.page_properties"), propertiesPanel);
 	}
 
 	@Override public void reloadDataLists() {

@@ -3,11 +3,11 @@
 if (!world.isClientSide() && world.getServer() != null) {
 	BlockPos _bpLootTblWorld = ${toBlockPos(input$x, input$y, input$z)};
 	for (ItemStack itemstackiterator : world.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, ${toIdentifier(input$location)}))
-			.getRandomItems(new LootParams.Builder((ServerLevel) world)
-					.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(_bpLootTblWorld))
-					.withParameter(LootContextParams.BLOCK_STATE, world.getBlockState(_bpLootTblWorld))
-					.withOptionalParameter(LootContextParams.BLOCK_ENTITY, world.getBlockEntity(_bpLootTblWorld))
-					.create(LootContextParamSets.EMPTY))) {
+			.getRandomItems(new LootParams((ServerLevel) world, ContextMap.builder()
+					.set(LootContextParams.ORIGIN, Vec3.atCenterOf(_bpLootTblWorld))
+					.set(LootContextParams.BLOCK_STATE, world.getBlockState(_bpLootTblWorld))
+					.set(LootContextParams.BLOCK_ENTITY, world.getBlockEntity(_bpLootTblWorld))
+					.build(), Map.of(), 0))) {
 		${statement$foreach}
 	}
 }
