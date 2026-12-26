@@ -297,7 +297,7 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 			boundingBoxList.setEntries(Collections.singletonList(new IBlockWithBoundingBox.BoxEntry()));
 
 		addPage(L10N.t("elementgui.common.page_visual"), visualPanel).validate(page1group);
-		addPage(L10N.t("elementgui.common.page_properties"), propertiesPanel).validate(page1group);
+		addPage(L10N.t("elementgui.common.page_properties"), propertiesPanel).validate(page2group);
 		addPage(L10N.t("elementgui.common.page_bounding_boxes"), boundingBoxPanel);
 		addPage(L10N.t("elementgui.common.page_generation"), generationPanel);
 		addPage(L10N.t("elementgui.common.page_scripts"), scriptsPanel);

@@ -338,6 +338,7 @@ public class ModElementTool extends MCreatorMcpTool<ModElementTool.Args> {
 		mcreator.getGenerator().generateBase(true); // use variant that throws TemplateGeneratorException
 		mcreator.getGenerator().generateElement(element, true); // use variant that throws TemplateGeneratorException
 		mcreator.getModElementManager().storeModElementPicture(element);
+		modElement.reloadElementIcon(); // force another reload here in case the image changed
 		modElement.reinit(mcreator.getWorkspace());
 
 		mcreator.getWorkspace().markDirty();
@@ -354,6 +355,7 @@ public class ModElementTool extends MCreatorMcpTool<ModElementTool.Args> {
 		mcreator.getGenerator().generateBase(true); // use variant that throws TemplateGeneratorException
 		mcreator.getGenerator().generateElement(element, true); // use variant that throws TemplateGeneratorException
 		mcreator.getModElementManager().storeModElementPicture(element);
+		element.getModElement().reloadElementIcon(); // force another reload here in case the image changed
 		element.getModElement().reinit(mcreator.getWorkspace());
 
 		mcreator.getWorkspace().markDirty();
