@@ -59,7 +59,6 @@ public class AnimationTimeline extends JPanel {
 	private int[] framesToPlay;
 	private boolean playAllFrames = true;
 	private boolean playanim = true;
-	private boolean playBackward = false;
 
 	private final Thread animator;
 
@@ -73,25 +72,16 @@ public class AnimationTimeline extends JPanel {
 			active = true;
 			while (active) {
 				if (timelinevector.getSize() > 0 && playanim) {
-					if (playBackward)
-						animindex--;
-					else
-						animindex++;
+					animindex++;
 
 					// The following code handle when we arrive at the last frame (when forward) or the first frame (when backward)
 					// Only frames selected by the user are animated
 					if (!playAllFrames && framesToPlay != null && framesToPlay.length > 0) {
-						if (!playBackward
-								&& animindex >= framesToPlay.length) // If we are at the last frame and go forward
+						if (animindex >= framesToPlay.length) // If we are at the last frame and go forward
 							animindex = framesToPlay[0]; // We go back to the first frame
-						else if (playBackward && animindex < 0) // If we play backward and are at the first frame
-							animindex = framesToPlay[framesToPlay.length - 1]; // We go back to the last frame
 						// All frames are animated
-					} else if (!playBackward && animindex
-							> timelinevector.getSize() - 1) { // If we play forward, and we are at the last frame
+					} else if (animindex > timelinevector.getSize() - 1) { // If we play forward, and we are at the last frame
 						animindex = 0; // We go back to the first frame
-					} else if (playBackward && animindex < 0) { // If we play backward and are at the first frame
-						animindex = timelinevector.getSize() - 1; // We go back to the last frame
 					}
 
 					SwingUtilities.invokeLater(() -> {
@@ -158,36 +148,6 @@ public class AnimationTimeline extends JPanel {
 			}
 		});
 		controls.add(prev);
-
-		JButton backward = new JButton(UIRES.get("16px.rwd"));
-		backward.addMouseListener(new MouseAdapter() {
-			@Override public void mousePressed(MouseEvent e) {
-				if (!animator.isAlive())
-					animator.start();
-				playanim = true;
-				playBackward = true;
-			}
-
-			@Override public void mouseReleased(MouseEvent e) {
-				playanim = false;
-				playBackward = false;
-			}
-		});
-		controls.add(backward);
-
-		JButton forward = new JButton(UIRES.get("16px.fwd"));
-		forward.addMouseListener(new MouseAdapter() {
-			@Override public void mousePressed(MouseEvent e) {
-				if (!animator.isAlive())
-					animator.start();
-				playanim = true;
-			}
-
-			@Override public void mouseReleased(MouseEvent e) {
-				playanim = false;
-			}
-		});
-		controls.add(forward);
 
 		JButton next = new JButton(UIRES.get("16px.next"));
 		next.addActionListener(_ -> {
