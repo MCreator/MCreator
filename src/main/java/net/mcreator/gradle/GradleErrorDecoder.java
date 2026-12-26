@@ -102,7 +102,9 @@ public class GradleErrorDecoder {
 		}
 
 		// check if the gameplay crashed, we do not do anything in such cases
-		if (out.contains("Task :runClient FAILED") || out.contains("Execution failed for task ':runClient'")) {
+		if (out.contains("Task :runClient FAILED") || out.contains("Execution failed for task ':runClient'")
+				|| out.contains("Task :runServer FAILED") || out.contains(
+				"Execution failed for task ':runServer'")) {
 			return GradleResultCode.JAVA_RUN_CRASHED;
 		}
 
