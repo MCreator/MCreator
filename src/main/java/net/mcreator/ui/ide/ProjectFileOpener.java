@@ -23,6 +23,7 @@ import net.mcreator.io.tree.FileNode;
 import net.mcreator.io.zip.ZipIO;
 import net.mcreator.ui.MCreator;
 import net.mcreator.workspace.elements.ModElement;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.swing.*;
 import java.io.File;
@@ -63,7 +64,8 @@ public class ProjectFileOpener {
 			String code = FileIO.readFileToString(file);
 			CodeEditorView cev = new CodeEditorView(mcreator, code, virtualFile.getName(), virtualFile, readOnly);
 			cev = (CodeEditorView) cev.showView();
-			cev.te.setCaretPosition(caret);
+			// caret is an offset in the raw file contents, while the editor document only uses \n
+			cev.te.setCaretPosition(caret - StringUtils.countMatches(code.substring(0, caret), "\r\n"));
 			cev.te.requestFocus();
 			SwingUtilities.invokeLater(cev::centerLineInScrollPane);
 			return cev;
