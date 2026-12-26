@@ -27,6 +27,7 @@ import net.mcreator.ui.init.UIRES;
 import net.mcreator.ui.views.editor.image.ImageMakerView;
 import net.mcreator.ui.views.editor.image.canvas.Canvas;
 import net.mcreator.ui.views.editor.image.layer.Layer;
+import net.mcreator.ui.views.editor.image.layer.LayerPanel;
 import net.mcreator.ui.views.editor.image.versioning.change.FrameAddition;
 import net.mcreator.ui.views.editor.image.versioning.change.FrameRemoval;
 import net.mcreator.util.image.ImageUtils;
@@ -46,6 +47,8 @@ public class AnimationTimeline extends JPanel {
 	private static final Logger LOG = LogManager.getLogger("Animation Timeline");
 
 	private final ImageMakerView imv;
+
+	private final AnimationSettings animationSettings;
 
 	private final DefaultListModel<Canvas> timelinevector = new DefaultListModel<>();
 	private final JList<Canvas> timeline = new JList<>(timelinevector);
@@ -67,6 +70,8 @@ public class AnimationTimeline extends JPanel {
 	public AnimationTimeline(ImageMakerView imv) {
 		this.imv = imv;
 		setLayout(new BorderLayout());
+
+		animationSettings = new AnimationSettings();
 
 		animator = new Thread(() -> {
 			active = true;
@@ -93,7 +98,7 @@ public class AnimationTimeline extends JPanel {
 
 				try {
 					//noinspection BusyWait
-					Thread.sleep(imv.getAnimationSettings().getFrameDuration() * 50L);
+					Thread.sleep(animationSettings.getFrameDuration() * 50L);
 				} catch (InterruptedException ignored) {
 				}
 			}
@@ -234,7 +239,10 @@ public class AnimationTimeline extends JPanel {
 
 		timelinePanel.setPreferredSize(new Dimension(9000, 260));
 
-		add("North", PanelUtils.westAndCenterElement(controls, timelinebar));
+
+		//animationSettings.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 0));
+		//leftTabbedPane.add(L10N.t("dialog.animation_maker.settings"), PanelUtils.pullElementUp());
+		add("North", PanelUtils.westAndCenterElement(controls, PanelUtils.centerAndEastElement(timelinebar, animationSettings)));
 		add("Center", timelinePanel);
 
 		ComponentUtils.makeSection(this, L10N.t("dialog.animation_maker.animation_timeline"));
@@ -244,9 +252,11 @@ public class AnimationTimeline extends JPanel {
 		if (timelinevector.getSize() == 1) {
 			controls.setVisible(false);
 			remove.setVisible(false);
+			animationSettings.setVisible(false);
 		} else {
 			controls.setVisible(true);
 			remove.setVisible(true);
+			animationSettings.setVisible(true);
 		}
 		convertButton.setVisible(imv.getCanvas() != null && imv.getCanvas().getWidth() != imv.getCanvas().getHeight());
 	}
@@ -348,6 +358,10 @@ public class AnimationTimeline extends JPanel {
 
 	public ImageMakerView getImageMakerView() {
 		return imv;
+	}
+
+	public AnimationSettings getAnimationSettings() {
+		return animationSettings;
 	}
 
 	public DefaultListModel<Canvas> getTimelineModel() {

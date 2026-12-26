@@ -92,7 +92,6 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 	private final VersionManager versionManager;
 	private final ClipboardManager clipboardManager;
 	private final JLabel imageInfo = new JLabel("");
-	private final AnimationSettings animationSettings;
 	private final AnimationTimeline animationTimeline;
 
 	private final JButton save = L10N.button("dialog.image_maker.save");
@@ -160,7 +159,6 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		zoomPane = new JZoomPane(canvasRenderer);
 		toolPanel = new ToolPanel(f, canvas, zoomPane, canvasRenderer, versionManager);
 
-		animationSettings = new AnimationSettings();
 		animationTimeline = new AnimationTimeline(this);
 
 		palettePanel = new PalettePanel(f, toolPanel);
@@ -175,8 +173,6 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 
 		JTabbedPane leftTabbedPane = new JTabbedPane();
 		leftTabbedPane.add(L10N.t("dialog.image_maker.tools"), toolPanel);
-		animationSettings.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 0));
-		leftTabbedPane.add(L10N.t("dialog.animation_maker.settings"), PanelUtils.pullElementUp(animationSettings));
 
 		leftSplitPane.setLeftComponent(leftTabbedPane);
 		leftSplitPane.setRightComponent(rightSplitPane);
@@ -452,8 +448,8 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 			};
 		}
 
-		String mcmetacode = generateAnimationMcmeta(animationSettings.getFrameDuration(), timeline.size(),
-				this.getAnimationSettings().doesInterpolate());
+		String mcmetacode = generateAnimationMcmeta(animationTimeline.getAnimationSettings().getFrameDuration(), timeline.size(),
+				animationTimeline.getAnimationSettings().doesInterpolate());
 		FileIO.writeStringToFile(mcmetacode, new File(exportFile.getAbsolutePath() + ".mcmeta"));
 		FileIO.writeImageToPNGFile(makeAnimationImage(timeline.getSize(), timeline, sizetwocubes), exportFile);
 	}
@@ -661,10 +657,6 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 
 	public LayerPanel getLayerPanel() {
 		return layerPanel;
-	}
-
-	public AnimationSettings getAnimationSettings() {
-		return animationSettings;
 	}
 
 	public AnimationTimeline getAnimationTimeline() {
