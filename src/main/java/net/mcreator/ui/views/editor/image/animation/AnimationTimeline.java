@@ -27,7 +27,6 @@ import net.mcreator.ui.init.UIRES;
 import net.mcreator.ui.views.editor.image.ImageMakerView;
 import net.mcreator.ui.views.editor.image.canvas.Canvas;
 import net.mcreator.ui.views.editor.image.layer.Layer;
-import net.mcreator.ui.views.editor.image.layer.LayerPanel;
 import net.mcreator.ui.views.editor.image.versioning.change.FrameAddition;
 import net.mcreator.ui.views.editor.image.versioning.change.FrameRemoval;
 import net.mcreator.util.image.ImageUtils;
@@ -38,8 +37,6 @@ import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
 public class AnimationTimeline extends JPanel {
