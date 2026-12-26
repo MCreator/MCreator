@@ -107,7 +107,10 @@ public class ${name}Item extends ${data.toolType?replace("Spade", "Shovel")?repl
 				<#if data.toolType == "Mace">
 				.component(DataComponents.TOOL, MaceItem.createToolProperties())
 				</#if>
-				<#if data.toolType == "MultiTool" || data.toolType == "Mace" || data.attributeModifiers?size gt 0>
+				<#if data.toolType == "Shears">
+				.component(DataComponents.TOOL, ShearsItem.createToolProperties())
+				</#if>
+        <#if data.toolType == "MultiTool" || data.toolType == "Mace" || data.attributeModifiers?size gt 0>
 				.attributes(<@itemAttributeModifiers (data.toolType != "Shield" && data.toolType != "Shears")/>)
 				<#elseif data.toolType == "Sword">
 				.attributes(SwordItem.createAttributes(TOOL_TIER, ${data.damageVsEntity - 1}f, ${data.attackSpeed - 4}f))
@@ -150,7 +153,8 @@ public class ${name}Item extends ${data.toolType?replace("Spade", "Shovel")?repl
 		}
 
 		@Override public float getDestroySpeed(ItemStack stack, BlockState blockstate) {
-			return ${data.efficiency}f;
+			float speed = super.getDestroySpeed(stack, blockstate);
+			return speed > 1 ? Math.max(1, speed * ${data.efficiency / 5}f) : speed;
 		}
 	<#elseif data.toolType=="MultiTool">
 		@Override public boolean isCorrectToolForDrops(ItemStack itemstack, BlockState blockstate) {

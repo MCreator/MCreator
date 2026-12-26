@@ -102,8 +102,7 @@ public class ModelImportActions {
 	/**
 	 * @return name of the imported model or null if the import was not performed
 	 */
-	@Nullable public static String importJavaModel(@Nullable MCreator mcreator, Workspace workspace,
-			String origCode) {
+	@Nullable public static String importJavaModel(@Nullable MCreator mcreator, Workspace workspace, String origCode) {
 		if (workspace.getGeneratorConfiguration().getJavaModelsKey().equals("legacy")) {
 			origCode = origCode.replace("public class", "public static class")
 					.replace("RendererModel ", "ModelRenderer ").replace("RendererModel(", "ModelRenderer(")
@@ -127,8 +126,9 @@ public class ModelImportActions {
 
 		if (!compatibleModel) {
 			if (mcreator == null)
-				throw new RuntimeException("Incompatible model, supported Java model formats: "
-						+ workspace.getGeneratorConfiguration().getCompatibleJavaModelKeys());
+				throw new RuntimeException(
+						"Incompatible model, supported Java model formats: " + workspace.getGeneratorConfiguration()
+								.getCompatibleJavaModelKeys());
 			else
 				JOptionPane.showMessageDialog(mcreator,
 						L10N.t("dialog.workspace.resources.import_java_model.incompatible_model.message"),
@@ -160,8 +160,8 @@ public class ModelImportActions {
 			classJavaSource = (JavaClassSource) Roaster.parse(origCode);
 			classJavaSource.toString();
 
-			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+",
-					"").split("( extends )|(<\\w+? extends)")[0].trim();
+			className = origCode.split("(?= class\\s+" + classJavaSource.getName() + ")")[1].replaceAll("class\\s+", "")
+					.split("( extends )|(<\\w+? extends)")[0].trim();
 		} catch (Exception err) {
 			LOG.error("Failed to load Java model", err);
 			if (mcreator == null)
@@ -383,20 +383,23 @@ public class ModelImportActions {
 
 		String modelName = RegistryNameFixer.fix(obj.getName());
 		File objFile = new File(mcreator.getFolderManager().getModelsDir(), modelName);
-		FileIO.copyFile(obj, objFile);
 		File mtlFile = new File(mcreator.getFolderManager().getModelsDir(),
 				modelName.substring(0, modelName.lastIndexOf('.')) + ".mtl");
 		FileIO.copyFile(mtl, mtlFile);
 
+		// MTL file may have been renamed on import, so we make sure OBJ file references the imported one
+		FileIO.writeStringToFile(FileIO.readFileToString(obj)
+				.replaceAll("(?m)^mtllib[ \t].*$", Matcher.quoteReplacement("mtllib " + mtlFile.getName())), objFile);
+
 		try {
 			List<Mtl> mtlList = MtlReader.read(new FileInputStream(mtlFile));
 			HashSet<String> txs = new HashSet<>();
-			for (Mtl mtlElement : mtlList)
-				if (mtlElement.getMapKd() != null) {
-					txs.add(mtlElement.getName());
-					mtlElement.setMapKd(
-							null); // we remove inline textures, they are defined in json or redefined by generator
-				}
+			for (Mtl mtlElement : mtlList) {
+				// every material needs a texture in-game, even if it does not define one in the MTL file
+				txs.add(mtlElement.getName());
+				mtlElement.setMapKd(
+						null); // we remove inline textures, they are defined in json or redefined by generator
+			}
 			if (!txs.isEmpty()) {
 				newTextureMapDialog(mcreator, txs, objFile, false);
 				MtlWriter.write(mtlList, new FileOutputStream(mtlFile));

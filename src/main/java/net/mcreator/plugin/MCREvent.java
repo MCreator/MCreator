@@ -24,6 +24,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public abstract class MCREvent {
 
@@ -49,6 +50,10 @@ public abstract class MCREvent {
 					if (event.isSynchronous()) { // Wait for synchronous events to finish
 						try {
 							result.get(event.getTimeout(), TimeUnit.MILLISECONDS);
+						} catch (TimeoutException e) {
+							LOG.warn("Plugin {} did not handle synchronous event {} in time, cancelling it",
+									javaPlugin.getPlugin().getID(), event.getClass().getSimpleName());
+							result.cancel(true);
 						} catch (Exception e) {
 							LOG.warn("Failed to wait for synchronous event", e);
 						}

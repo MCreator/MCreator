@@ -22,6 +22,7 @@ package net.mcreator.preferences.data;
 import net.mcreator.preferences.PreferencesSection;
 import net.mcreator.preferences.entries.BooleanEntry;
 import net.mcreator.preferences.entries.IntegerEntry;
+import net.mcreator.ui.MCreatorApplication;
 
 public class IntegrationsSection extends PreferencesSection {
 
@@ -36,7 +37,7 @@ public class IntegrationsSection extends PreferencesSection {
 
 		discordRichPresenceEnable = addEntry(new BooleanEntry("discordRichPresenceEnable", true));
 		googleAnalyticsEnable = addEntry(new BooleanEntry("googleAnalyticsEnable", true));
-		mcpEnable = addEntry(new BooleanEntry("mcpEnable", false));
+		mcpEnable = addEntry(new BooleanEntry("mcpEnable", false), MCreatorApplication.SERVER_DOMAIN + "/wingman");
 		mcpPort = addEntry(new IntegerEntry("mcpPort", 3025, 1024, 60000));
 	}
 

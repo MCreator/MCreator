@@ -24,7 +24,7 @@ jobs:
       - name: Generate Javadoc
         run: gradle javadoc
       - name: Deploy Javadoc
-        uses: JamesIves/github-pages-deploy-action@65b5dfd4f5bcd3a7403bbc2959c144256167464e
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 #v4.9.0
         with:
           branch: javadoc
           clean: true

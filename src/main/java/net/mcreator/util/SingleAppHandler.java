@@ -66,6 +66,8 @@ public class SingleAppHandler implements Closeable {
 				firstInstanceClient -> {
 					try (InputStream is = firstInstanceClient.getInputStream();
 							ObjectInputStream ois = new ObjectInputStream(is)) {
+						// only args (String[]) are expected, reject everything else before it is deserialized
+						ois.setObjectInputFilter(ObjectInputFilter.Config.createFilter("java.lang.String;!*"));
 						Object obj = ois.readObject();
 						if (obj instanceof String[] secondaryArgs) {
 							secondaryAppLaunchedHandler.accept(Arrays.asList(secondaryArgs));
