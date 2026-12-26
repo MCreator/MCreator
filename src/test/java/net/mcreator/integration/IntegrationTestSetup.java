@@ -37,6 +37,7 @@ import net.mcreator.ui.component.ConsolePane;
 import net.mcreator.ui.help.HelpLoader;
 import net.mcreator.ui.init.*;
 import net.mcreator.ui.laf.themes.ThemeManager;
+import net.mcreator.util.ClasspathUtils;
 import net.mcreator.util.MCreatorVersionNumber;
 import net.mcreator.util.TerribleModuleHacks;
 import net.mcreator.util.TestUtil;
@@ -56,6 +57,7 @@ import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -117,6 +119,9 @@ public class IntegrationTestSetup implements BeforeAllCallback, AfterEachCallbac
 		// Disable XML parser depth limit as Blockly XML can go quite nested
 		System.setProperty("jdk.xml.maxElementDepth", "0");
 
+		// Prevent XML parsers from loading external DTDs and external entities
+		System.setProperty("javax.xml.accessExternalDTD", "");
+
 		Logger LOG = LogManager.getLogger("Test setup");
 
 		Properties conf = new Properties();
@@ -127,6 +132,9 @@ public class IntegrationTestSetup implements BeforeAllCallback, AfterEachCallbac
 		LOG.info("Java version: {}, VM: {}, vendor: {}", System.getProperty("java.version"),
 				System.getProperty("java.vm.name"), System.getProperty("java.vendor"));
 		LOG.info("Current JAVA_HOME for running instance: {}", System.getProperty("java.home"));
+
+		// libraries MCreator ships with must not be detected as conflicting
+		Assertions.assertEquals(List.of(), ClasspathUtils.findConflictingLibraries());
 
 		// load preferences
 		PreferencesManager.init();
