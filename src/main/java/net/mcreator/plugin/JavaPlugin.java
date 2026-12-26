@@ -23,6 +23,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
@@ -37,6 +43,8 @@ public abstract class JavaPlugin implements Comparable<JavaPlugin> {
 	protected final Plugin plugin;
 
 	private final EventMap listeners = new EventMap();
+
+	private final Map<String, List<MCREventListener<PluginMessageEvent>>> messageListeners = new ConcurrentHashMap<>();
 
 	private final ExecutorService eventQueue = Executors.newSingleThreadExecutor(new ThreadFactory() {
 		@Override public Thread newThread(@Nonnull Runnable runnable) {
@@ -71,8 +79,44 @@ public abstract class JavaPlugin implements Comparable<JavaPlugin> {
 		listeners.addEvent(eventType, listener);
 	}
 
+	public void addMessageListener(String channel, MCREventListener<PluginMessageEvent> listener) {
+		messageListeners.computeIfAbsent(channel, _ -> new CopyOnWriteArrayList<>()).add(listener);
+	}
+
+	/**
+	 * @return true if at least one plugin listens on the given channel
+	 */
+	public boolean sendMessage(String channel, @Nullable Object payload) {
+		return PluginMessageEvent.send(this, channel, payload);
+	}
+
+	/**
+	 * Waits for the first reply from other plugins, so it should not be called from the UI thread
+	 */
+	public Optional<Object> requestMessage(String channel, @Nullable Object payload) {
+		return PluginMessageEvent.request(this, channel, payload);
+	}
+
+	/**
+	 * @param timeout How long to wait for each listener, in milliseconds
+	 */
+	public Optional<Object> requestMessage(String channel, @Nullable Object payload, int timeout) {
+		return PluginMessageEvent.request(this, channel, payload, timeout);
+	}
+
+	/**
+	 * @throws ClassCastException if the reply is not of the given type
+	 */
+	public <T> Optional<T> requestMessage(String channel, @Nullable Object payload, Class<T> replyType) {
+		return PluginMessageEvent.request(this, channel, payload, replyType, PluginMessageEvent.DEFAULT_TIMEOUT);
+	}
+
 	EventMap getListeners() {
 		return listeners;
+	}
+
+	List<MCREventListener<PluginMessageEvent>> getMessageListeners(String channel) {
+		return messageListeners.getOrDefault(channel, List.of());
 	}
 
 	ExecutorService getEventQueue() {
