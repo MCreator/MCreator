@@ -378,6 +378,10 @@ import java.util.stream.Collectors;
 		return disableOffset || offsetType.equals("NONE");
 	}
 
+	public boolean isFlammable() {
+		return (this.fireSpreadSpeed > 0) || (this.flammability > 0);
+	}
+
 	@Override public MItemBlock getDefaultDrop() {
 		if (dropAmount == 0) {
 			return new MItemBlock(getModElement().getWorkspace(), "Blocks.AIR");
@@ -416,6 +420,14 @@ import java.util.stream.Collectors;
 			return false;
 
 		return IBlockWithBoundingBox.super.isFullCube();
+	}
+
+	public boolean blocksMotion() {
+		if (blockBase != null && !blockBase.isEmpty())
+			return !"EndRod".equals(blockBase) && !"Button".equals(blockBase) && !"FlowerPot".equals(blockBase)
+					&& !"Sign".equals(blockBase);
+
+		return !isNotColidable && !isBoundingBoxEmpty();
 	}
 
 	@Override public Model getItemModel() {

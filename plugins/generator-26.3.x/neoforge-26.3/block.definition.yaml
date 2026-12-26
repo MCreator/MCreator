@@ -624,11 +624,13 @@ base_types:
     condition: hasStrippingResult()
   - type: blockentity
     condition: hasInventory
+  - type: flammable
+    condition: isFlammable()
 
 global_templates:
   - template: elementinits/woodtypes.java.ftl
     name: "@SRCROOT/@BASEPACKAGEPATH/init/@JavaModNameWoodTypes.java"
-    condition: "${w.getGElementsOfType('block')?filter(e -> e.isSign())?size != 0}"
+    condition: "${blocks?filter(e -> e.isSign())?size != 0}"
 
 block_base_properties:
   Stairs: [ facing, half, shape, waterlogged ]
@@ -752,6 +754,16 @@ tags:
     entryprovider: getProvidedBlocks()
   - tag: BLOCKS:minecraft:climbable
     condition: isLadder
+    entryprovider: getProvidedBlocks()
+  - tag: BLOCKS:minecraft:blocks_motion_no_leaves
+    condition:
+      - blocksMotion()
+      - "!blockBase %= Leaves" # leaves are covered by the minecraft:leaves tag
+    entryprovider: getProvidedBlocks()
+  - tag: BLOCKS:minecraft:washed_away_by_fluids
+    condition:
+      - "!blocksMotion()"
+      - "!blockBase %= Sign"
     entryprovider: getProvidedBlocks()
 
   - tag: GAME_EVENTS:minecraft:@registryname_can_listen

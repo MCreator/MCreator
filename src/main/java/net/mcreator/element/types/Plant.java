@@ -214,6 +214,10 @@ import java.util.stream.Collectors;
 		return isWaterloggable;
 	}
 
+	public boolean isFlammable() {
+		return (this.fireSpreadSpeed > 0) || (this.flammability > 0);
+	}
+
 	@Override public Model getItemModel() {
 		Model.Type modelType = Model.Type.BUILTIN;
 		if (renderType == 2)
@@ -247,6 +251,10 @@ import java.util.stream.Collectors;
 
 	@Override public boolean isDoubleBlock() {
 		return "double".equals(plantType);
+	}
+
+	public boolean blocksMotion() {
+		return isSolid && (!customBoundingBox || !isBoundingBoxEmpty());
 	}
 
 	@Override public @Nonnull List<BoxEntry> getValidBoundingBoxes() {
