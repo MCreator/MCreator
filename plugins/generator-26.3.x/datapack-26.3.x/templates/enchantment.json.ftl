@@ -5,7 +5,7 @@
 
 {
   <#if generator.getGeneratorFlavor() == "DATAPACK">
-  "description": "${data.name}",
+  "description": "${data.name?json_string}",
   <#else>
   "description": {
     "translate": "enchantment.${modid}.${registryname}"

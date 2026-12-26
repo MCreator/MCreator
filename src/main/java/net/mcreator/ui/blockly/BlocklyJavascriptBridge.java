@@ -84,7 +84,8 @@ public final class BlocklyJavascriptBridge {
 		});
 	}
 
-	@SuppressWarnings("unused") public void openMCItemSelector(String type, String currentValue, Consumer<String> callback) {
+	@SuppressWarnings("unused")
+	public void openMCItemSelector(String type, String currentValue, Consumer<String> callback) {
 		SwingUtilities.invokeLater(() -> {
 			MCItem selected = MCItemSelectorDialog.openSelectorDialog(mcreator,
 					"allblocks".equals(type) ? ElementUtil::loadBlocks : ElementUtil::loadBlocksAndItems,
@@ -111,8 +112,8 @@ public final class BlocklyJavascriptBridge {
 	private String[] openDataListEntrySelector(Function<Workspace, Collection<DataListEntry>> entryProvider,
 			String selectedEntry, String type) {
 		String[] retval = new String[] { "", L10N.t("blockly.extension.data_list_selector.no_entry") };
-		DataListEntry selected = DataListSelectorDialog.openSelectorDialog(mcreator, entryProvider, selectedEntry,
-				L10N.t("dialog.selector.title"), L10N.t("dialog.selector." + type + ".message"));
+		DataListEntry selected = new DataListSelectorDialog.Builder(mcreator, entryProvider,
+				L10N.t("dialog.selector." + type + ".message")).initialSelection(selectedEntry).open();
 		if (selected != null) {
 			retval[0] = selected.getName();
 			retval[1] = selected.getReadableName();
@@ -131,8 +132,8 @@ public final class BlocklyJavascriptBridge {
 	private String[] openStringEntrySelector(Function<Workspace, String[]> entryProvider, String selectedEntry,
 			String type) {
 		String[] retval = new String[] { "", L10N.t("blockly.extension.data_list_selector.no_entry") };
-		String selected = StringSelectorDialog.openSelectorDialog(mcreator, entryProvider, selectedEntry,
-				L10N.t("dialog.selector.title"), L10N.t("dialog.selector." + type + ".message"));
+		String selected = new StringSelectorDialog.Builder(mcreator, entryProvider,
+				L10N.t("dialog.selector." + type + ".message")).initialSelection(selectedEntry).open();
 		if (selected != null) {
 			retval[0] = selected;
 			retval[1] = selected;
@@ -182,8 +183,8 @@ public final class BlocklyJavascriptBridge {
 			} else if (type.startsWith("procedure_retval_")) {
 				var variableType = VariableTypeLoader.INSTANCE.fromName(
 						Strings.CS.removeStart(type, "procedure_retval_"));
-				retval = openStringEntrySelector(w -> ElementUtil.getProceduresOfType(w, variableType),
-						currentValue, "procedure");
+				retval = openStringEntrySelector(w -> ElementUtil.getProceduresOfType(w, variableType), currentValue,
+						"procedure");
 			} else {
 				String[] arrayList = BlocklyElementUtil.getStringArrayForEntrySelector(mcreator.getWorkspace(), type,
 						customEntryProviders);

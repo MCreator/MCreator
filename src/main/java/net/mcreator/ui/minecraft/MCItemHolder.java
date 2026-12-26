@@ -122,6 +122,10 @@ public class MCItemHolder extends JButton implements IValidable {
 		return validReference && !block.isEmpty();
 	}
 
+	public boolean containsAir() {
+		return containsItemOrAir() && !containsItem();
+	}
+
 	private void initGUI() {
 		setMargin(new Insets(0, 0, 0, 0));
 		setIcon(new EmptyIcon(25, 25));
@@ -219,12 +223,15 @@ public class MCItemHolder extends JButton implements IValidable {
 		boolean hasValidationMessage =
 				currentValidationResult != null && currentValidationResult.type() != ValidationResult.Type.PASSED;
 		if (!validReference) {
-			this.setToolTipText(L10N.t("mcitemholder.broken_reference", block.replace(NameMapper.MCREATOR_PREFIX, ""))
-					+ (hasValidationMessage ? "\n" + currentValidationResult.message() : ""));
+			this.setToolTipText(
+					L10N.t("mcitemholder.broken_reference", block.replace(NameMapper.MCREATOR_PREFIX, "")) + (
+							hasValidationMessage ?
+									"\n" + currentValidationResult.message() :
+									""));
 		} else if (!block.isEmpty()) {
-			this.setToolTipText(getBlock().getMappedValue() + (hasValidationMessage ?
-					"\n" + currentValidationResult.message() :
-					""));
+			String readableName = getBlock().getDataListEntry().map(DataListEntry::getReadableName)
+					.orElse(block.replace(NameMapper.MCREATOR_PREFIX, ""));
+			this.setToolTipText(readableName + (hasValidationMessage ? "\n" + currentValidationResult.message() : ""));
 		} else if (hasValidationMessage) {
 			this.setToolTipText(currentValidationResult.message());
 		} else {

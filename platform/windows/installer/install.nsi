@@ -84,6 +84,14 @@ FunctionEnd
 Section "MCreator ${MCREATOR_VERSION}" Installation
   SectionIn RO
 
+  ;Do not install over an existing installation so files of different versions do not get mixed
+  ${If} ${FileExists} "$INSTDIR\mcreator.exe"
+  ${OrIf} ${FileExists} "$INSTDIR\lib\*.jar"
+    MessageBox MB_OK|MB_ICONSTOP "MCreator is already installed in this folder. Make sure MCreator is not running, \
+               uninstall it or delete this folder, then run this installer again." /SD IDOK
+    Abort
+  ${EndIf}
+
   ;Add files
   SetOutPath "$INSTDIR"
 
