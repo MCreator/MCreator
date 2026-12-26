@@ -84,6 +84,9 @@ public abstract class JavaPlugin implements Comparable<JavaPlugin> {
 	}
 
 	/**
+	 * Messages can not be sent from the plugin constructor, as other plugins are not loaded yet at that point. Send
+	 * them from {@link net.mcreator.plugin.events.ApplicationLoadedEvent} or later.
+	 *
 	 * @return true if at least one plugin listens on the given channel
 	 */
 	public boolean sendMessage(String channel, @Nullable Object payload) {
@@ -91,7 +94,8 @@ public abstract class JavaPlugin implements Comparable<JavaPlugin> {
 	}
 
 	/**
-	 * Waits for the first reply from other plugins, so it should not be called from the UI thread
+	 * Waits for the first reply from other plugins, so it should not be called from the UI thread. Like messages,
+	 * requests can not be sent from the plugin constructor.
 	 */
 	public Optional<Object> requestMessage(String channel, @Nullable Object payload) {
 		return PluginMessageEvent.request(this, channel, payload);

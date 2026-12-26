@@ -19,6 +19,9 @@
 
 package net.mcreator.plugin;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -30,8 +33,12 @@ import java.util.Optional;
  * MCreator itself. Channel names should be prefixed with the ID of the plugin that defines the channel.</p>
  * <p>Classes of one plugin are not visible to other plugins, so the payload and the reply should only use types
  * from Java or MCreator itself.</p>
+ * <p>Messages can only be sent after all plugins are loaded, so plugins should not send them from their constructor,
+ * but from {@link net.mcreator.plugin.events.ApplicationLoadedEvent} or later.</p>
  */
 public final class PluginMessageEvent extends MCREvent {
+
+	private static final Logger LOG = LogManager.getLogger(PluginMessageEvent.class);
 
 	public static final String SENDER_MCREATOR = "mcreator";
 
@@ -74,6 +81,9 @@ public final class PluginMessageEvent extends MCREvent {
 	}
 
 	static boolean send(@Nullable JavaPlugin senderPlugin, String channel, @Nullable Object payload) {
+		if (!canSend(senderPlugin, channel))
+			return false;
+
 		return dispatch(PluginLoader.INSTANCE.getJavaPlugins(), senderPlugin,
 				new PluginMessageEvent(senderID(senderPlugin), channel, payload, false, 0));
 	}
@@ -89,9 +99,29 @@ public final class PluginMessageEvent extends MCREvent {
 
 	static <T> Optional<T> request(@Nullable JavaPlugin senderPlugin, String channel, @Nullable Object payload,
 			Class<T> replyType, int timeout) {
+		if (!canSend(senderPlugin, channel))
+			return Optional.empty();
+
 		PluginMessageEvent message = new PluginMessageEvent(senderID(senderPlugin), channel, payload, true, timeout);
-		dispatch(PluginLoader.INSTANCE.getJavaPlugins(), senderPlugin, message);
+		boolean delivered = dispatch(PluginLoader.INSTANCE.getJavaPlugins(), senderPlugin, message);
+		if (message.reply == null) {
+			if (delivered)
+				LOG.debug("No plugin replied to the request from {} on channel {}", message.sender, channel);
+			else
+				LOG.debug("No plugin listens for the request from {} on channel {}", message.sender, channel);
+		}
 		return Optional.ofNullable(message.cast("Reply", message.reply, replyType));
+	}
+
+	// Plugins that are still being loaded can not send messages, as not all listeners are registered at that point
+	private static boolean canSend(@Nullable JavaPlugin senderPlugin, String channel) {
+		if (PluginLoader.INSTANCE == null || (senderPlugin != null && !PluginLoader.INSTANCE.getJavaPlugins()
+				.contains(senderPlugin))) {
+			LOG.warn("Message from {} on channel {} was sent before plugins were loaded, ignoring it",
+					senderID(senderPlugin), channel);
+			return false;
+		}
+		return true;
 	}
 
 	private static String senderID(@Nullable JavaPlugin senderPlugin) {
