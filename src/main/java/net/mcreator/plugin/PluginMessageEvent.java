@@ -35,6 +35,20 @@ import java.util.Optional;
  * from Java or MCreator itself.</p>
  * <p>Messages can only be sent after all plugins are loaded, so plugins should not send them from their constructor,
  * but from {@link net.mcreator.plugin.events.ApplicationLoadedEvent} or later.</p>
+ * <p>Example of a plugin with ID {@code provider} that listens on a channel and replies to requests:</p>
+ * <pre>{@code
+ * addMessageListener("provider:greeting", message -> {
+ *     LOG.info("Got {} from {}", message.getPayload(String.class), message.getSender());
+ *     message.reply("Hello back"); // only used if the message is a request
+ * });
+ * }</pre>
+ * <p>Example of another plugin that sends a message and a request on that channel:</p>
+ * <pre>{@code
+ * addListener(ApplicationLoadedEvent.class, event -> {
+ *     sendMessage("provider:greeting", "Hello");
+ *     Optional<String> reply = requestMessage("provider:greeting", "Hello", String.class);
+ * });
+ * }</pre>
  */
 public final class PluginMessageEvent extends MCREvent {
 
