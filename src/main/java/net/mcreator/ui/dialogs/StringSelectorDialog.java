@@ -52,13 +52,11 @@ public class StringSelectorDialog extends ListSelectorDialog<String> {
 
 		private List<String> initialSelection = null;
 
-		public Builder(MCreator mcreator, Function<Workspace, String[]> entryProvider,
-				String message) {
+		public Builder(MCreator mcreator, Function<Workspace, String[]> entryProvider, String message) {
 			this(mcreator, entryProvider, L10N.t("dialog.selector.title"), message);
 		}
 
-		public Builder(MCreator mcreator, Function<Workspace, String[]> entryProvider,
-				String title, String message) {
+		public Builder(MCreator mcreator, Function<Workspace, String[]> entryProvider, String title, String message) {
 			this.mcreator = mcreator;
 			this.entryProvider = entryProvider;
 			this.title = title;

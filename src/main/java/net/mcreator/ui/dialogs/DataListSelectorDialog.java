@@ -62,8 +62,8 @@ public class DataListSelectorDialog extends ListSelectorDialog<DataListEntry> {
 			this(mcreator, entryProvider, L10N.t("dialog.selector.title"), message);
 		}
 
-		public Builder(MCreator mcreator, Function<Workspace, Collection<DataListEntry>> entryProvider,
-				String title, String message) {
+		public Builder(MCreator mcreator, Function<Workspace, Collection<DataListEntry>> entryProvider, String title,
+				String message) {
 			this.mcreator = mcreator;
 			this.entryProvider = entryProvider;
 			this.title = title;
