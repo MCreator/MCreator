@@ -55,6 +55,8 @@ this.goalSelector.addGoal(${cbi+1}, new Goal() {
 
 	@Override public void tick() {
 		LivingEntity entity = ${name}Entity.this.getTarget();
+		if (entity == null)
+			return;
 		boolean inRange = ${name}Entity.this.distanceToSqr(entity) <= ${field$range?number * field$range?number}
 			&& ${name}Entity.this.getSensing().hasLineOfSight(entity);
 		${name}Entity.this.getLookControl().setLookAt(entity, 30, 30);
