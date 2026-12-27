@@ -32,7 +32,7 @@ public class WaterEntitiesConverter implements IConverter {
 	public GeneratableElement convert(Workspace workspace, GeneratableElement input, JsonElement jsonElementInput) {
 		LivingEntity entity = (LivingEntity) input;
 
-		if (isBooleanParamValid(jsonElementInput.getAsJsonObject().getAsJsonObject("definition"), "waterMob"))
+		if (isBooleanParamTrue(jsonElementInput.getAsJsonObject().getAsJsonObject("definition"), "waterMob"))
 			entity.breatheUnderwater = new LogicProcedure(null, true);
 		else
 			entity.pushedByFluids = new LogicProcedure(null, true);

@@ -32,7 +32,7 @@ public interface IConverter extends Comparable<IConverter> {
 
 	int getVersionConvertingTo();
 
-	default boolean isBooleanParamValid(JsonObject definition, String name) {
+	default boolean isBooleanParamTrue(JsonObject definition, String name) {
 		return definition.has(name) && definition.get(name).getAsBoolean();
 	}
 

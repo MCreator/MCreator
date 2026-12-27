@@ -54,7 +54,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.healthValue = entity.health;
 			beentity.attackDamage = entity.attackStrength;
 			beentity.speedValue = entity.movementSpeed;
-			beentity.canFly = isBooleanParamValid(definition, "flyingMob");
+			beentity.canFly = isBooleanParamTrue(definition, "flyingMob");
 			beentity.flyingSpeedValue = entity.movementSpeed;
 			beentity.followRangeValue = entity.trackingRange;
 			beentity.isImmuneToFire = entity.immuneToFire;
@@ -68,7 +68,7 @@ public class LivingEntityToBedrockConverter implements IConverter {
 			beentity.spawnEggBaseColor = entity.spawnEggBaseColor;
 			beentity.spawnEggDotColor = entity.spawnEggDotColor;
 			beentity.aixml = entity.aixml;
-			beentity.waterEntity = isBooleanParamValid(definition, "waterMob");
+			beentity.waterEntity = isBooleanParamTrue(definition, "waterMob");
 			beentity.entityBehaviourType = entity.mobBehaviourType.replace("Raider", "Mob");
 			beentity.isImmuneToDrowning = entity.immuneToDrowning;
 			beentity.isImmuneToFallDamage = entity.immuneToFallDamage;

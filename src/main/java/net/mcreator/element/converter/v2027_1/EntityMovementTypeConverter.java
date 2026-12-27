@@ -17,7 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package net.mcreator.element.converter.v2026_3;
+package net.mcreator.element.converter.v2027_1;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -33,9 +33,9 @@ public class EntityMovementTypeConverter implements IConverter {
 		LivingEntity entity = (LivingEntity) input;
 		JsonObject definition = jsonElementInput.getAsJsonObject().getAsJsonObject("definition");
 
-		if (isBooleanParamValid(definition, "flyingMob"))
+		if (isBooleanParamTrue(definition, "flyingMob"))
 			entity.movementType = "flying";
-		else if (isBooleanParamValid(definition, "waterMob"))
+		else if (isBooleanParamTrue(definition, "waterMob"))
 			entity.movementType = "water";
 		else
 			entity.movementType = "ground";

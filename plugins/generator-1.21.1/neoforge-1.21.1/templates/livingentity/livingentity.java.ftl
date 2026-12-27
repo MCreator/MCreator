@@ -139,6 +139,8 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 					super.tick();
 					return;
 				}
+				if (this.operation == MoveControl.Operation.JUMPING)
+					this.operation = MoveControl.Operation.WAIT;
 				</#if>
 			    if (${name}Entity.this.isInWater())
                     ${name}Entity.this.setDeltaMovement(${name}Entity.this.getDeltaMovement().add(0, 0.005, 0));
