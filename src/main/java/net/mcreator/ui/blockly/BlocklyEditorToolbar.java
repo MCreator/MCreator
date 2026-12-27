@@ -267,6 +267,7 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 	private List<ToolboxBlock> allBlocks = null;
 
 	private static final Pattern searchSanitizer = Pattern.compile("[^ \\p{L}\\p{Nd}/._-]+");
+	private static final Pattern blockNameSanitizer = Pattern.compile("(?:%\\d+|\\s)+");
 
 	private void updateSearch(BlocklyEditorType blocklyEditorType) {
 		if (allBlocks == null) {
@@ -282,8 +283,8 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 
 			Map<ToolboxBlock, Integer> scores = new LinkedHashMap<>();
 			for (ToolboxBlock block : allBlocks) {
-				String lcBlockName = block.getName().toLowerCase(Locale.ROOT).replaceAll("%\\d+", " ");
-				lcBlockName = lcBlockName.replaceAll("\\s+", " ").trim();
+				String lcBlockName = blockNameSanitizer.matcher(block.getName().toLowerCase(Locale.ROOT))
+						.replaceAll(" ").trim();
 
 				int score = 0;
 
@@ -294,7 +295,7 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 				else if (lcBlockName.contains(trimmedSearch))
 					score += 30;
 
-				if (block.getMachineName().contains(lowerCaseSearch))
+				if (block.getMachineName().contains(trimmedSearch))
 					score += 20;
 
 				int keyWordCount = 0;
