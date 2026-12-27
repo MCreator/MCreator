@@ -95,7 +95,9 @@ public abstract class JavaPlugin implements Comparable<JavaPlugin> {
 
 	/**
 	 * Waits for the first reply from other plugins, so it should not be called from the UI thread. Like messages,
-	 * requests can not be sent from the plugin constructor.
+	 * requests can not be sent from the plugin constructor. Each plugin handles requests on its single event thread,
+	 * so two plugins that request from each other at the same time, or a listener that requests back from the plugin
+	 * it is replying to, wait on each other until the timeout.
 	 */
 	public Optional<Object> requestMessage(String channel, @Nullable Object payload) {
 		return PluginMessageEvent.request(this, channel, payload);
