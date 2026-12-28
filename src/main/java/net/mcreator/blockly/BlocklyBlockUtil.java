@@ -24,6 +24,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
+import javax.annotation.Nullable;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathExpressionException;
@@ -66,7 +67,7 @@ public class BlocklyBlockUtil {
 	 * @param document XML document to look in
 	 * @return Variables XML element or null if not found
 	 */
-	public static Element getVariables(Document document) {
+	@Nullable public static Element getVariables(Document document) {
 		XPathFactory xpathFactory = XPathFactory.newInstance();
 		XPath xpath = xpathFactory.newXPath();
 		NodeList variablesElements;

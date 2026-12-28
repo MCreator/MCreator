@@ -101,7 +101,7 @@ public record BlocklyVariables(BlocklyToCode generator) {
 			Document doc = DocumentBuilderFactory.newDefaultInstance().newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
 			doc.getDocumentElement().normalize();
 
-			Element variables = XMLUtil.getFirstChildrenWithName(doc.getDocumentElement(), "variables");
+			Element variables = BlocklyBlockUtil.getVariables(doc);
 
 			if (variables != null) {
 				for (Element variable : XMLUtil.getChildrenWithName(variables, "variable")) {
