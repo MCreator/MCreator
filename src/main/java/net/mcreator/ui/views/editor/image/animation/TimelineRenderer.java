@@ -56,7 +56,6 @@ public class TimelineRenderer extends JLabel implements ListCellRenderer<Canvas>
 
 		if (isSelected) {
 			setBorder(BorderFactory.createLineBorder(Theme.current().getInterfaceAccentColor(), borderThickness));
-			value.setAsDisplayedCanvas();
 		} else {
 			setBorder(BorderFactory.createEmptyBorder(borderThickness, borderThickness, borderThickness,
 					borderThickness));

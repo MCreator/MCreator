@@ -19,7 +19,6 @@
 
 package net.mcreator.ui.views.editor.image.animation;
 
-import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.init.L10N;
@@ -36,6 +35,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
@@ -212,6 +213,12 @@ public class AnimationTimeline extends JPanel {
 		timeline.setSelectionMode(ListSelectionModel.SINGLE_INTERVAL_SELECTION);
 		timeline.setVisibleRowCount(1);
 		timeline.setCellRenderer(new TimelineRenderer(() -> animindex));
+		timeline.addListSelectionListener(e -> {
+			if (e.getValueIsAdjusting()) {
+				return;
+			}
+			timeline.getSelectedValue().setAsDisplayedCanvas();
+		});
 
 		JScrollPane pan = new JScrollPane(timeline);
 		pan.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -336,6 +343,10 @@ public class AnimationTimeline extends JPanel {
 		Canvas canvas = new Canvas(imv, layer.getWidth(), layer.getHeight());
 		canvas.add(layer);
 		return canvas;
+	}
+
+	public void stopRendererThread() {
+		this.active = false;
 	}
 
 	public ImageMakerView getImageMakerView() {

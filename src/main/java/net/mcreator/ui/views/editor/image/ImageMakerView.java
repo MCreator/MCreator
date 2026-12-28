@@ -508,6 +508,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 
 		tab.setTabClosedListener(tab -> {
 			this.active = false;
+			animationTimeline.stopRendererThread();
 			palettePanel.storePalette();
 		});
 		tab.setTabHiddenListener(tab -> palettePanel.storePalette());
@@ -521,7 +522,10 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 				if (firstTime) {
 					leftSplitPane.setDividerLocation(0.16);
 					rightSplitPane.setDividerLocation(0.79);
-					southSplitPane.setDividerLocation(0.76);
+					if (mcmeta != null && mcmeta.has("animation"))
+						southSplitPane.setDividerLocation(0.76);
+					else
+						southSplitPane.setDividerLocation(1 - southSplitPane.getMinimumDividerLocation());
 					paletteLayerSplitPane.setDividerLocation(0.5);
 					zoomPane.getZoomport().fitZoom();
 					firstTime = false;
