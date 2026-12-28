@@ -97,7 +97,7 @@ import java.util.List;
 		centerPanel.add(L10N.label("dialog.animation_maker.saturation_lightness_lock"));
 		centerPanel.add(lockSaturation);
 
-		if (JOptionPane.showOptionDialog(timeline, panel, L10N.t("dialog.animation_maker.add_frames_from_template"),
+		if (JOptionPane.showOptionDialog(timeline.getImageMakerView(), panel, L10N.t("dialog.animation_maker.add_frames_from_template"),
 				JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE, null,
 				new String[] { L10N.t("common.add"), UIManager.getString("OptionPane.cancelButtonText") },
 				L10N.t("common.add")) == 0) {

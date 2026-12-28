@@ -298,8 +298,9 @@ public class AnimationTimeline extends JPanel {
 	 * <p>This adds an empty {@link Canvas} at the end of the timeline</p>
 	 */
 	private void addFrameFromEmptyLayer() {
-		Layer layer = new Layer(16, 16, 0, 0, "Layer");
-		Canvas canvas = new Canvas(imv, 16, 16);
+		int size = Math.min(timelinevector.firstElement().getWidth(), timelinevector.firstElement().getHeight());
+		Layer layer = new Layer(size, size, 0, 0, "Layer");
+		Canvas canvas = new Canvas(imv, size, size);
 		canvas.add(layer);
 		addFrameToTimeline(canvas);
 	}

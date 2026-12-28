@@ -44,7 +44,15 @@ public class AnimationSettings extends JPanel {
 		return (int) frameDuration.getValue();
 	}
 
+	public void setFrameDuration(int value) {
+		frameDuration.setValue(value);
+	}
+
 	public boolean doesInterpolate() {
 		return interpolate.isSelected();
+	}
+
+	public void setInterpolate(boolean value) {
+		interpolate.setSelected(value);
 	}
 }

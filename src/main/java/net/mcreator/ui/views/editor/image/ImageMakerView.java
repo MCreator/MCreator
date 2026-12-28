@@ -18,12 +18,12 @@
 
 package net.mcreator.ui.views.editor.image;
 
+import com.formdev.flatlaf.json.Json;
 import com.google.gson.*;
 import net.mcreator.io.FileIO;
 import net.mcreator.io.tree.FileNode;
 import net.mcreator.io.zip.ZipIO;
 import net.mcreator.minecraft.RegistryNameFixer;
-import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.MCreatorTabs;
 import net.mcreator.ui.component.util.PanelUtils;
@@ -34,8 +34,8 @@ import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.laf.themes.Theme;
 import net.mcreator.ui.validation.component.VTextField;
 import net.mcreator.ui.validation.validators.RegistryNameValidator;
-import net.mcreator.ui.views.editor.image.animation.AnimationTimeline;
 import net.mcreator.ui.views.ViewBase;
+import net.mcreator.ui.views.editor.image.animation.AnimationTimeline;
 import net.mcreator.ui.views.editor.image.canvas.Canvas;
 import net.mcreator.ui.views.editor.image.canvas.CanvasRenderer;
 import net.mcreator.ui.views.editor.image.canvas.SelectedBorder;
@@ -79,6 +79,8 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		return thread;
 	});
 
+	private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
 	private final JZoomPane zoomPane;
 	private final CanvasRenderer canvasRenderer;
 	private final JSplitPane leftSplitPane;
@@ -99,6 +101,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 	private String name = L10N.t("tab.image_maker");
 	private MCreatorTabs.Tab tab;
 	private File image;
+	private JsonObject mcmeta;
 	private Canvas canvas;
 	private Cursor currentCursor = null;
 	private boolean active;
@@ -226,14 +229,29 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		try {
 			this.image = image;
 			this.name = image.getName();
+			File mcmetaFile = new File(image.getAbsolutePath() + ".mcmeta");
+			if (mcmetaFile.exists()) {
+				try {
+					this.mcmeta = gson.fromJson(FileIO.readFileToString(mcmetaFile), JsonObject.class);
+				} catch (Exception _) {
+				}
+			}
 			BufferedImage bufferedImage = ImageIO.read(image);
-			if (bufferedImage.getHeight() == bufferedImage.getWidth()) {
-				openSingleFrameTexture(image);
-			} else {
+			if (this.mcmeta != null && this.mcmeta.has("animation")) {
 				animationTimeline.generateTimelineFromBufferedImage(bufferedImage,
 						FilenameUtilsPatched.removeExtension(name));
 				canvas = animationTimeline.getTimelineModel().firstElement();
 				setDisplayedCanvas(animationTimeline.getTimelineModel().firstElement());
+
+				if (this.mcmeta.get("animation").getAsJsonObject().has("frametime")) {
+					animationTimeline.getAnimationSettings().setFrameDuration(this.mcmeta.get("animation").getAsJsonObject().get("frametime").getAsInt());
+				}
+
+				if (this.mcmeta.get("animation").getAsJsonObject().has("interpolate")) {
+					animationTimeline.getAnimationSettings().setInterpolate(this.mcmeta.get("animation").getAsJsonObject().get("interpolate").getAsBoolean());
+				}
+			} else {
+				openSingleFrameTexture(image);
 			}
 			toolPanel.initTools();
 			updateInfoBar(0, 0);
@@ -296,7 +314,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 			} else {
 				animationTimeline.generateTimelineFromBufferedImage(bufferedImage,
 						FilenameUtilsPatched.removeExtension(name));
-				canvas = animationTimeline.getTimelineModel().firstElement();
+				setDisplayedCanvas(animationTimeline.getTimelineModel().firstElement());
 			}
 
 			toolPanel.initTools();
@@ -316,13 +334,15 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		try {
 			if (image != null) {
 				if (animationTimeline.getTimelineModel().getSize() > 1) {
-					Object[] possibilities = { "4 x 4", "8 x 8", "16 x 16", "32 x 32", "64 x 64", "128 x 128",
-							"256 x 256", "512 x 512" };
-					String size = (String) JOptionPane.showInputDialog(this,
-							L10N.t("dialog.animation_maker.animation_size"),
-							L10N.t("dialog.animation_maker.size_selection"), JOptionPane.PLAIN_MESSAGE, null,
-							possibilities, "16 x 16");
-					saveAnimation(image, size);
+					String size = null;
+
+					if (this.mcmeta != null && this.mcmeta.has("animation")) {
+						size = canvas.getWidth() + " x " + canvas.getHeight();
+					}
+
+					if (size != null) {
+						saveAnimation(image, size);
+					}
 				} else {
 					ImageIO.write(canvasRenderer.render(), FilenameUtilsPatched.getExtension(image.toString()), image);
 					MetadataManager.saveCanvas(mcreator.getWorkspace(), image, canvas);
@@ -361,18 +381,19 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 				new String[] { "4 x 4", "8 x 8", "16 x 16", "32 x 32", "64 x 64", "128 x 128", "256 x 256",
 						"512 x 512" });
 		animationSize.setSelectedItem("16 x 16");
-		animationSize.setEnabled(isAnimation);
 
 		MCreatorDialog typeDialog = new MCreatorDialog(mcreator, L10N.t("dialog.image_maker.texture_type.title"), true);
 
-		JPanel panel = new JPanel(new GridLayout(3, 2, 5, 5));
+		JPanel panel = new JPanel(new GridLayout(isAnimation ? 3 : 2, 2, 5, 5));
 
 		panel.add(L10N.label("dialog.image_maker.enter_name"));
 		panel.add(name);
 		panel.add(L10N.label("dialog.image_maker.texture_type.message"));
 		panel.add(types);
-		panel.add(L10N.label("dialog.animation_maker.animation_size"));
-		panel.add(animationSize);
+		if (isAnimation) {
+			panel.add(L10N.label("dialog.animation_maker.animation_size"));
+			panel.add(animationSize);
+		}
 
 		JButton ok = L10N.button("dialog.image_maker.save");
 		ok.addActionListener(e -> {
@@ -439,8 +460,8 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 			};
 		}
 
-		String mcmetacode = generateAnimationMcmeta(animationTimeline.getAnimationSettings().getFrameDuration(), timeline.size(),
-				animationTimeline.getAnimationSettings().doesInterpolate());
+		String mcmetacode = generateAnimationMcmeta(animationTimeline.getAnimationSettings().getFrameDuration(),
+				timeline.size(), animationTimeline.getAnimationSettings().doesInterpolate());
 		FileIO.writeStringToFile(mcmetacode, new File(exportFile.getAbsolutePath() + ".mcmeta"));
 		FileIO.writeImageToPNGFile(makeAnimationImage(timeline.getSize(), timeline, sizetwocubes), exportFile);
 	}
@@ -451,15 +472,13 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		int bound = timelinevector.getSize();
 		for (int i = 0; i < bound; i++) {
 			Canvas canvas = timelinevector.get(i);
-			g.drawImage(canvas.render(), 0, i * canvas.getHeight(), canvas.getWidth(), canvas.getHeight(),
-					new JLabel());
+			g.drawImage(canvas.render(), 0, i * size, size, size, new JLabel());
 		}
 		g.dispose();
 		return resizedImage;
 	}
 
 	private String generateAnimationMcmeta(int frametime_tick, int framenum_num, boolean interpolate) {
-		Gson gson = new GsonBuilder().setPrettyPrinting().create();
 		JsonObject mcmeta = new JsonObject();
 		JsonObject animation = new JsonObject();
 		animation.add("frametime", new JsonPrimitive(frametime_tick));
