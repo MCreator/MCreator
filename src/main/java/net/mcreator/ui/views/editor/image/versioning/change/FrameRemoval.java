@@ -19,39 +19,20 @@
 
 package net.mcreator.ui.views.editor.image.versioning.change;
 
-import net.mcreator.ui.views.editor.image.ImageMakerView;
 import net.mcreator.ui.views.editor.image.canvas.Canvas;
 import net.mcreator.ui.views.editor.image.layer.Layer;
 
-import java.awt.image.BufferedImage;
-
 public class FrameRemoval extends FrameAddition {
-	private final ImageMakerView imv;
-	private final int frameIndex;
-	private final boolean addEmptyFrame;
-	private final Canvas emptyCanvas;
 
-	public FrameRemoval(Canvas canvas, Layer layer, int frameIndex, boolean addEmptyFrame) {
+	public FrameRemoval(Canvas canvas, Layer layer, int frameIndex) {
 		super(canvas, layer, frameIndex);
-		this.frameIndex = frameIndex;
-		this.addEmptyFrame = addEmptyFrame;
-
-		this.imv = canvas.getImageMakerView();
-
-		Layer emptyLayer = new Layer(canvas.getWidth(), canvas.getHeight(), 0, 0, "Layer");
-		emptyCanvas = new Canvas(imv, canvas.getWidth(), canvas.getHeight());
-		emptyCanvas.add(emptyLayer);
 	}
 
 	@Override public void apply() {
 		super.revert();
-		if (addEmptyFrame)
-			imv.getAnimationTimeline().insertFrameToTimelineNR(emptyCanvas, frameIndex);
 	}
 
 	@Override public void revert() {
-		if (addEmptyFrame)
-			imv.getAnimationTimeline().removeFrameFromTimelineNR(frameIndex);
 		super.apply();
 	}
 }

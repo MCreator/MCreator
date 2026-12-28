@@ -35,8 +35,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import javax.swing.*;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.event.ListSelectionListener;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
@@ -198,7 +196,7 @@ public class AnimationTimeline extends JPanel {
 
 		remove.addActionListener(_ -> {
 			if (timeline.getSelectedValue() != null) {
-				removeFrameFromTimeline(timeline.getSelectedValue(), timelinevector.getSize() == 1);
+				removeFrameFromTimeline(timeline.getSelectedValue());
 			}
 
 			if (timelinevector.getSize() == 1) {
@@ -314,13 +312,10 @@ public class AnimationTimeline extends JPanel {
 		addFrameToTimeline(canvas);
 	}
 
-	public void removeFrameFromTimeline(Canvas canvas, boolean addEmptyFrame) {
+	public void removeFrameFromTimeline(Canvas canvas) {
 		timelinevector.removeElement(canvas);
 		updateTimelineButtons();
-		imv.getVersionManager().addRevision(new FrameRemoval(canvas, canvas.getFirst(), timelinevector.size(), addEmptyFrame));
-
-		if (addEmptyFrame)
-			addFrameFromEmptyLayer();
+		imv.getVersionManager().addRevision(new FrameRemoval(canvas, canvas.getFirst(), timelinevector.size()));
 	}
 
 	public void removeFrameFromTimelineNR(Canvas canvas) {
