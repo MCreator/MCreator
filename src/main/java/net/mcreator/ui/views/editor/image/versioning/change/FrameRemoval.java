@@ -25,7 +25,7 @@ import net.mcreator.ui.views.editor.image.layer.Layer;
 
 import java.awt.image.BufferedImage;
 
-public class FrameRemoval extends FrameAddition implements IVisualChange {
+public class FrameRemoval extends FrameAddition {
 	private final ImageMakerView imv;
 	private final int frameIndex;
 	private final boolean addEmptyFrame;
@@ -53,9 +53,5 @@ public class FrameRemoval extends FrameAddition implements IVisualChange {
 		if (addEmptyFrame)
 			imv.getAnimationTimeline().removeFrameFromTimelineNR(frameIndex);
 		super.apply();
-	}
-
-	@Override public BufferedImage getImage() {
-		return canvas.render();
 	}
 }

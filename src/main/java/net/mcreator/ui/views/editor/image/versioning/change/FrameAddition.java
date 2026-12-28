@@ -25,7 +25,7 @@ import net.mcreator.ui.views.editor.image.layer.Layer;
 
 import java.awt.image.BufferedImage;
 
-public class FrameAddition extends Change implements IVisualChange {
+public class FrameAddition extends Change {
 
 	private final int frameIndex;
 	private final ImageMakerView imv;
@@ -49,9 +49,5 @@ public class FrameAddition extends Change implements IVisualChange {
 				imv.setDisplayedCanvas(imv.getAnimationTimeline().getTimelineModel().lastElement());
 			}
 		}
-	}
-
-	@Override public BufferedImage getImage() {
-		return canvas.render();
 	}
 }
