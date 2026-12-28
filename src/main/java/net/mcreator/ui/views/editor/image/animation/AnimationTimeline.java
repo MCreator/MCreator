@@ -53,7 +53,7 @@ public class AnimationTimeline extends JPanel {
 
 	private final JToolBar controls = new JToolBar();
 	private final JButton play = new JButton("");
-	private final JButton remove = L10N.button("dialog.animation_maker.remove_selected_frames");
+	private final JButton remove = L10N.button("dialog.animation_maker.remove_selected_frame");
 	private final JButton convertButton = L10N.button("dialog.animation_maker.convert");
 
 	private int animindex = 0;
@@ -198,12 +198,7 @@ public class AnimationTimeline extends JPanel {
 
 		remove.addActionListener(_ -> {
 			if (timeline.getSelectedValue() != null) {
-				timeline.getSelectedValuesList().forEach(canvas -> removeFrameFromTimeline(canvas, timelinevector.getSize() == 1));
-
-				if (timelinevector.getSize() == 0)
-					addFrameFromEmptyLayer();
-
-				imv.setDisplayedCanvas(timelinevector.firstElement());
+				removeFrameFromTimeline(timeline.getSelectedValue(), timelinevector.getSize() == 1);
 			}
 
 			if (timelinevector.getSize() == 1) {
