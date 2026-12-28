@@ -170,10 +170,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 		rightSplitPane.setOpaque(false);
 		paletteLayerSplitPane.setOpaque(false);
 
-		JTabbedPane leftTabbedPane = new JTabbedPane();
-		leftTabbedPane.add(L10N.t("dialog.image_maker.tools"), toolPanel);
-
-		leftSplitPane.setLeftComponent(leftTabbedPane);
+		leftSplitPane.setLeftComponent(toolPanel);
 		leftSplitPane.setRightComponent(rightSplitPane);
 		leftSplitPane.setOneTouchExpandable(true);
 
@@ -503,7 +500,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 				palettePanel.reloadPalette();
 
 				if (firstTime) {
-					leftSplitPane.setDividerLocation(0.20);
+					leftSplitPane.setDividerLocation(0.16);
 					rightSplitPane.setDividerLocation(0.79);
 					southSplitPane.setDividerLocation(0.76);
 					paletteLayerSplitPane.setDividerLocation(0.5);

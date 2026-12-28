@@ -223,9 +223,6 @@ public class AnimationTimeline extends JPanel {
 
 		timelinePanel.setPreferredSize(new Dimension(9000, 260));
 
-
-		//animationSettings.setBorder(BorderFactory.createEmptyBorder(15, 0, 0, 0));
-		//leftTabbedPane.add(L10N.t("dialog.animation_maker.settings"), PanelUtils.pullElementUp());
 		add("North", PanelUtils.westAndCenterElement(controls, PanelUtils.centerAndEastElement(timelinebar, animationSettings)));
 		add("Center", timelinePanel);
 
