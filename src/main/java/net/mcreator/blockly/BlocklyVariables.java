@@ -25,9 +25,16 @@ import net.mcreator.workspace.Workspace;
 import net.mcreator.workspace.elements.VariableElement;
 import net.mcreator.workspace.elements.VariableType;
 import net.mcreator.workspace.elements.VariableTypeLoader;
+import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
 
 import javax.annotation.Nullable;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import java.io.IOException;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -88,6 +95,31 @@ public record BlocklyVariables(BlocklyToCode generator) {
 	}
 
 	public static Set<VariableElement> tryToExtractVariables(String xml) {
+		Set<VariableElement> retval = new HashSet<>();
+
+		try {
+			Document doc = DocumentBuilderFactory.newDefaultInstance().newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+			doc.getDocumentElement().normalize();
+
+			Element variables = XMLUtil.getFirstChildrenWithName(doc.getDocumentElement(), "variables");
+
+			if (variables != null) {
+				for (Element variable : XMLUtil.getChildrenWithName(variables, "variable")) {
+					VariableElement element = new VariableElement(variable.getAttribute("id"));
+					element.setType(VariableTypeLoader.INSTANCE.fromName(variable.getAttribute("type")));
+					retval.add(element);
+				}
+			} else { // This might be an older template, so we check the old way to be safe
+				return extractVariablesFromBlockNames(xml);
+			}
+		} catch (SAXException | IOException | ParserConfigurationException ignored) {
+			return extractVariablesFromBlockNames(xml);
+		}
+
+		return retval;
+	}
+
+	private static Set<VariableElement> extractVariablesFromBlockNames(String xml) {
 		Set<VariableElement> retval = new HashSet<>();
 		for (VariableType elementType : VariableTypeLoader.INSTANCE.getAllVariableTypes()) {
 			Matcher m = Pattern.compile("<block type=\"(?:variables_set_" + elementType.getName() + "|variables_get_"

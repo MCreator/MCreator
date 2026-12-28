@@ -60,6 +60,29 @@ public class BlocklyBlockUtil {
 		return start_block;
 	}
 
+	/**
+	 * Returns the variables tag for the given XML document
+	 *
+	 * @param document XML document to look in
+	 * @return Variables XML element or null if not found
+	 */
+	public static Element getVariables(Document document) {
+		XPathFactory xpathFactory = XPathFactory.newInstance();
+		XPath xpath = xpathFactory.newXPath();
+		NodeList variablesElements;
+		try {
+			variablesElements = (NodeList) xpath.evaluate("variables", document.getDocumentElement(), XPathConstants.NODESET);
+		} catch (XPathExpressionException e) {
+			return null;
+		}
+
+		if (variablesElements.item(0) instanceof Element element) {
+			return element;
+		}
+
+		return null;
+	}
+
 	public static List<Element> getBlockProcedureStartingWithBlock(Element start_block) {
 		List<Element> base_blocks = new ArrayList<>();
 		List<Element> nextblock = XMLUtil.getChildrenWithName(start_block, "block");
