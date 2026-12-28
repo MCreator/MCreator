@@ -199,6 +199,11 @@ public class AnimationTimeline extends JPanel {
 		remove.addActionListener(_ -> {
 			if (timeline.getSelectedValue() != null) {
 				timeline.getSelectedValuesList().forEach(canvas -> removeFrameFromTimeline(canvas, timelinevector.getSize() == 1));
+
+				if (timelinevector.getSize() == 0)
+					addFrameFromEmptyLayer();
+
+				imv.setDisplayedCanvas(timelinevector.firstElement());
 			}
 
 			if (timelinevector.getSize() == 1) {
@@ -217,7 +222,9 @@ public class AnimationTimeline extends JPanel {
 			if (e.getValueIsAdjusting()) {
 				return;
 			}
-			timeline.getSelectedValue().setAsDisplayedCanvas();
+			if (timeline.getSelectedValue() != null) {
+				timeline.getSelectedValue().setAsDisplayedCanvas();
+			}
 		});
 
 		JScrollPane pan = new JScrollPane(timeline);
@@ -305,7 +312,7 @@ public class AnimationTimeline extends JPanel {
 	 * <p>This adds an empty {@link Canvas} at the end of the timeline</p>
 	 */
 	private void addFrameFromEmptyLayer() {
-		int size = Math.min(timelinevector.firstElement().getWidth(), timelinevector.firstElement().getHeight());
+		int size = Math.min(imv.getCanvas().getWidth(), imv.getCanvas().getHeight());
 		Layer layer = new Layer(size, size, 0, 0, "Layer");
 		Canvas canvas = new Canvas(imv, size, size);
 		canvas.add(layer);
