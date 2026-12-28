@@ -78,6 +78,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 	private final JSpinner ang1 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
 	private final JSpinner ang2 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
 	private final JSpinner ang3 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
+	private final JCheckBox applyToAllFrames = L10N.checkbox("dialog.imageeditor.template_apply_to_all_frames");
 
 	private static final int zoom = 2000;
 
@@ -88,13 +89,6 @@ public class FromTemplateDialog extends MCreatorDialog {
 
 	public FromTemplateDialog(MCreator window, AnimationTimeline timeline, VersionManager versionManager) {
 		super(window, L10N.t("dialog.imageeditor.template_from_title"), true);
-
-		List<Canvas> affectedFrames = new ArrayList<>();
-		if (PreferencesManager.PREFERENCES.imageEditor.applyGeneratedTemplateToAllFrames.get()) {
-			affectedFrames.addAll(timeline.getTimeline().getSelectedValuesList());
-		} else {
-			affectedFrames.add(timeline.getTimeline().getSelectedValue());
-		}
 
 		templatesSorted = new ArrayList<>(ImageMakerTexturesCache.CACHE.keySet());
 		templatesSorted.sort(Comparator.comparing(resourcePointer -> resourcePointer.identifier.toString()));
@@ -237,20 +231,33 @@ public class FromTemplateDialog extends MCreatorDialog {
 		cancel.addActionListener(_ -> dispose());
 
 		merge.addActionListener(_ -> {
-			Layer first = new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
-					refreshIcon().getImage());
-			affectedFrames.forEach(canvas -> canvas.add(first));
+			if (applyToAllFrames.isSelected()) {
+				timeline.getTimeline().getSelectedValuesList().forEach(canvas -> {
+					canvas.add(new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
+							refreshIcon().getImage()));
+				});
+			} else {
+				timeline.getTimeline().getSelectedValue().add(new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
+						refreshIcon().getImage()));
+			}
 			dispose();
 		});
 
 		ok.addActionListener(e -> {
 			try {
+				List<Canvas> affectedFrames = new ArrayList<>();
+				if (applyToAllFrames.isSelected()) {
+					affectedFrames.addAll(timeline.getTimeline().getSelectedValuesList());
+				} else {
+					affectedFrames.add(timeline.getTimeline().getSelectedValue());
+				}
+
 				UUID changeGroup = UUID.randomUUID();
 				if (cbs.getSelectedItem() != null && !cbs.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer1 = new ImageIcon(ImageIO.read(
 							((ResourcePointer) Objects.requireNonNull(cbs.getSelectedItem())).getStream()));
 					Layer first = new Layer(16, 16, 0, 0, cbs.getSelectedItem().toString(), layer1.getImage());
-					affectedFrames.forEach(canvas -> canvas.add(first, changeGroup));
+					affectedFrames.forEach(canvas -> canvas.add(first, 0, changeGroup));
 				}
 				if (cbs2.getSelectedItem() != null && !cbs2.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer2 = ImageUtils.rotate(new ImageIcon(ImageIO.read(
@@ -283,7 +290,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 		});
 
 		controls.add(cancel, BorderLayout.WEST);
-		controls.add(PanelUtils.join(FlowLayout.CENTER, 5, 0, merge, ok), BorderLayout.EAST);
+		controls.add(PanelUtils.join(FlowLayout.CENTER, 5, 0, applyToAllFrames, merge, ok), BorderLayout.EAST);
 		add(ComponentUtils.applyPadding(settings, 5, true, true, true, true), BorderLayout.CENTER);
 		add(ComponentUtils.applyPadding(controls, 5, true, true, true, true), BorderLayout.SOUTH);
 		setSize(900, 650);

@@ -235,13 +235,8 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 			} else {
 				animationTimeline.generateTimelineFromBufferedImage(bufferedImage,
 						FilenameUtilsPatched.removeExtension(name));
-
-				if (PreferencesManager.PREFERENCES.imageEditor.selectedFrameAtOpening.get().equals("First frame")) {
-					canvas = animationTimeline.getTimelineModel().firstElement();
-					setDisplayedCanvas(animationTimeline.getTimelineModel().firstElement());
-				} else {
-					setDisplayedCanvas(animationTimeline.getTimelineModel().lastElement());
-				}
+				canvas = animationTimeline.getTimelineModel().firstElement();
+				setDisplayedCanvas(animationTimeline.getTimelineModel().firstElement());
 			}
 			toolPanel.initTools();
 			updateInfoBar(0, 0);
@@ -510,8 +505,7 @@ public class ImageMakerView extends ViewBase implements MouseListener, MouseMoti
 				if (firstTime) {
 					leftSplitPane.setDividerLocation(0.20);
 					rightSplitPane.setDividerLocation(0.79);
-					southSplitPane.setDividerLocation(
-							(100 - PreferencesManager.PREFERENCES.imageEditor.defaultPercentageTimeline.get()) / 100d);
+					southSplitPane.setDividerLocation(0.76);
 					paletteLayerSplitPane.setDividerLocation(0.5);
 					zoomPane.getZoomport().fitZoom();
 					firstTime = false;

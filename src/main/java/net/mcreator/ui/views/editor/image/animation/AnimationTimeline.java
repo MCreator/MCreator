@@ -197,24 +197,11 @@ public class AnimationTimeline extends JPanel {
 
 		remove.addActionListener(_ -> {
 			if (timeline.getSelectedValue() != null) {
-				timeline.getSelectedValuesList().forEach(canvas -> {
-					if (timelinevector.getSize() > 1) {
-						removeFrameFromTimeline(canvas, false);
-					} else if (timelinevector.getSize() == 1
-							&& PreferencesManager.PREFERENCES.imageEditor.singleFrameDeletionBehaviour.get()
-							.equals("Empty frame")) {
-						removeFrameFromTimeline(canvas, true);
-					}
-				});
+				timeline.getSelectedValuesList().forEach(canvas -> removeFrameFromTimeline(canvas, timelinevector.getSize() == 1));
 			}
 
 			if (timelinevector.getSize() == 1) {
 				imv.changeSaveButtonsText(false);
-
-				if (PreferencesManager.PREFERENCES.imageEditor.singleFrameDeletionBehaviour.get()
-						.equals("Keep existing frame")) {
-					updateTimelineButtons();
-				}
 			}
 		});
 		remove.setIcon(UIRES.get("18px.remove"));
