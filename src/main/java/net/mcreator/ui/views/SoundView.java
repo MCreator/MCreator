@@ -166,10 +166,13 @@ public class SoundView extends ViewBase {
 						element.setFiles(sounds);
 
 						soundElementConsumer.accept(sound = element);
+						soundsEntries.blockNewFiles();
 						return;
 					}
 
 					soundElementConsumer.accept(sound = new SoundElement(registryname, sounds, subtitle.getText()));
+					soundName.setEnabled(false);
+					soundsEntries.blockNewFiles();
 				}
 			}
 		});

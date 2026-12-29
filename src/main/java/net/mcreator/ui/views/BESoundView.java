@@ -189,6 +189,7 @@ public class BESoundView extends ViewBase {
 						element.setMaxAttenuationDistance((float) attenuationDistance.getMaxValue());
 
 						soundElementConsumer.accept(sound = element);
+						soundsEntries.blockNewFiles();
 						return;
 					}
 
@@ -196,6 +197,8 @@ public class BESoundView extends ViewBase {
 							sound = new BedrockSoundElement(registryname, (String) soundCategory.getSelectedItem(),
 									sounds, (float) attenuationDistance.getMinValue(),
 									(float) attenuationDistance.getMaxValue(), subtitle.getText()));
+					soundName.setEnabled(false);
+					soundsEntries.blockNewFiles();
 				}
 			}
 		});

@@ -50,6 +50,11 @@ public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement
 		}
 	}
 
+	public void blockNewFiles() {
+		for (JSoundListEntry jSoundListEntry : entryList)
+			jSoundListEntry.getSingleFileField().setEnabled(false);
+	}
+
 	public boolean areNewEntriesValid() {
 		if (entryList.isEmpty())
 			return false;

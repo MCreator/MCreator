@@ -77,26 +77,24 @@ public class SoundElementDialog {
 
 				if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
 						== GeneratorFlavor.ADDON)
-					new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish, (BedrockSoundElement) element, files).setSoundName(modName)
-							.showView();
+					new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish,
+							(BedrockSoundElement) element, files).setSoundName(modName).showView();
 				else
-					new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, element, files).setSoundName(modName).showView();
+					new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, element, files).setSoundName(modName)
+							.showView();
 			}
 			return;
 		}
 
 		if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
 				== GeneratorFlavor.ADDON)
-			new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish, (BedrockSoundElement) element, files).showView();
+			new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish, (BedrockSoundElement) element,
+					files).showView();
 		else
 			new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, element, files).showView();
 	}
 
-	public static void importSound(MCreator mcreator) {
-		importSound(mcreator, null);
-	}
-
-	public static void importSound(MCreator mcreator, File[] musics) {
+	public static void importSound(MCreator mcreator, File... musics) {
 		soundDialog(mcreator, (sound) -> {
 			mcreator.getWorkspace().addSoundElement(sound);
 			mcreator.reloadWorkspaceTabContents();
