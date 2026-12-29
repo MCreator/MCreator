@@ -120,7 +120,11 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 		@Override
 		public JPanel getListCellRendererComponent(JList<? extends SoundElement> list, SoundElement ma, int index,
 				boolean isSelected, boolean cellHasFocus) {
-			setBackground(isSelected ? Theme.current().getAltBackgroundColor() : Theme.current().getBackgroundColor());
+			if(isSelected) {
+				setBackground(Theme.current().getAltBackgroundColor());
+			} else {
+				setBackground(index % 2 == 0 ? Theme.current().getBackgroundColor() : Theme.current().getSecondAltBackgroundColor());
+			}
 
 			name.setText(ma.getName());
 

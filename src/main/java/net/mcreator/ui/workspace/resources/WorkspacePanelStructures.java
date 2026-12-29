@@ -95,8 +95,14 @@ public class WorkspacePanelStructures extends AbstractResourcePanel<String> {
 		@Override
 		public JLabel getListCellRendererComponent(JList<? extends String> list, String ma, int index,
 				boolean isSelected, boolean cellHasFocus) {
-			setOpaque(isSelected);
-			setBackground(isSelected ? Theme.current().getAltBackgroundColor() : Theme.current().getBackgroundColor());
+			setOpaque(false);
+
+			if(isSelected) {
+				setBackground(Theme.current().getAltBackgroundColor());
+			} else {
+				setBackground(index % 2 == 0 ? Theme.current().getBackgroundColor() : Theme.current().getSecondAltBackgroundColor());
+			}
+
 			setText(" " + ma);
 			setIcon(UIRES.get("16px.structures"));
 			return this;
