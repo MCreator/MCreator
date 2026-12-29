@@ -38,14 +38,14 @@ public class GTRecipeTemplates {
 	public static void runTest(Logger LOG, String generatorName, Random random, MCreator mcreator,
 			Workspace workspace) {
 		int suffix = 0;
-		List<MCItem> blocksAndItemsAndTagsNoAir = TestWorkspaceDataProvider.filterAir(ElementUtil.loadBlocksAndItemsAndTags(workspace));
+		List<MCItem> blocksAndItemsNoAir = TestWorkspaceDataProvider.filterAir(ElementUtil.loadBlocksAndItems(workspace));
 
 		for (String templateName : RecipeTemplatesLoader.getTemplateNames()) {
 			LOG.info("[{}] Testing recipe template {} ", generatorName, templateName);
 
-			MItemBlock input = new MItemBlock(workspace, TestWorkspaceDataProvider.getRandomMCItem(random, blocksAndItemsAndTagsNoAir).getName());
+			MItemBlock input = new MItemBlock(workspace, TestWorkspaceDataProvider.getRandomMCItem(random, blocksAndItemsNoAir).getName());
 			MItemBlock result = new MItemBlock(workspace,
-					TestWorkspaceDataProvider.getRandomMCItem(random, blocksAndItemsAndTagsNoAir).getName());
+					TestWorkspaceDataProvider.getRandomMCItem(random, blocksAndItemsNoAir).getName());
 
 			QuickRecipesTool.addRecipeToWorkspace(null, mcreator, workspace, "RecipeTemplate" + suffix, templateName,
 					input, result);

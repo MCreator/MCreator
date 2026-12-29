@@ -90,7 +90,7 @@ public class QuickRecipesTool extends AbstractPackMakerTool {
 
 		// In 26.3 and above, blasting/smoking recipes should have the same cooking time as their normal counterpart
 		if (ModuleDescriptor.Version.parse(
-						mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorMinecraftVersion())
+						workspace.getGenerator().getGeneratorConfiguration().getGeneratorMinecraftVersion())
 				.compareTo(ModuleDescriptor.Version.parse("26.3")) >= 0) {
 			recipe.cookingTime = 200;
 		} else {
