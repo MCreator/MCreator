@@ -31,6 +31,8 @@ import net.mcreator.ui.validation.component.VTextField;
 import net.mcreator.ui.validation.optionpane.OptionPaneValidator;
 import net.mcreator.ui.validation.optionpane.VOptionPane;
 import net.mcreator.ui.validation.validators.ModElementNameValidator;
+import net.mcreator.ui.validation.validators.ResourceNameValidator;
+import net.mcreator.ui.validation.validators.UniqueNameValidator;
 import net.mcreator.ui.views.BESoundView;
 import net.mcreator.ui.views.SoundView;
 import net.mcreator.workspace.elements.BedrockSoundElement;
@@ -66,8 +68,10 @@ public class SoundElementDialog {
 						}
 
 						@Override public Validator createValidator(JComponent component) {
-							return new ModElementNameValidator(mcreator.getWorkspace(), (VTextField) component,
-									L10N.t("common.mod_element_name"));
+							return new UniqueNameValidator(L10N.t("dialog.sounds.name"), () -> RegistryNameFixer.fix(((VTextField) component).getText()),
+									() -> mcreator.getWorkspace().getSoundElements().stream().map(SoundElement::getName),
+									new ResourceNameValidator((VTextField) component, L10N.t("dialog.sounds.name"))).setIsPresentOnList(
+									false);
 						}
 					}, L10N.t("dialog.new_modelement.create_new", L10N.t("elementgui.living_entity.page_sound")),
 					UIManager.getString("OptionPane.cancelButtonText"), null, null, regName);
