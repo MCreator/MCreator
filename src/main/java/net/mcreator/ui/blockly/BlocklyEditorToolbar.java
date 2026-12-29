@@ -229,7 +229,7 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 					try {
 						String procedureXml = BlocklyTemplateIO.importBlocklyXML(imp);
 						if (blocklyPanelVariablesHolder != null) {
-							Set<VariableElement> localVariables = BlocklyVariables.tryToExtractVariables(procedureXml);
+							Set<VariableElement> localVariables = BlocklyVariables.tryToExtractVariables(blocklyEditorType, procedureXml);
 							List<VariableElement> existingLocalVariables = blocklyPanel.getLocalVariablesList();
 
 							for (VariableElement localVariable : localVariables) {

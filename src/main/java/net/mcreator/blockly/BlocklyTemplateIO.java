@@ -46,8 +46,6 @@ public class BlocklyTemplateIO {
 		Document doc = dBuilder.parse(new InputSource(new StringReader(blocklyXML)));
 		doc.getDocumentElement().normalize();
 
-		Element variables = BlocklyBlockUtil.getVariables(doc);
-
 		Element start_block = BlocklyBlockUtil.getStartBlock(doc, blocklyEditorType.startBlockName());
 
 		// if there is no start block, we return empty string
@@ -63,10 +61,10 @@ public class BlocklyTemplateIO {
 		if (nextBlock == null && inputBlock == null)
 			throw new ParseException("Could not export block!", -1);
 
-		exportBlocklyXML(nextBlock, inputBlock, variables, file);
+		exportBlocklyXML(nextBlock, inputBlock, file);
 	}
 
-	private static void exportBlocklyXML(Element nextBlock, Element inputBlock, Element variables, File file) {
+	private static void exportBlocklyXML(Element nextBlock, Element inputBlock, File file) {
 		var nonNullBlock = nextBlock == null ? inputBlock : nextBlock;
 		DOMImplementationLS lsImpl = (DOMImplementationLS) nonNullBlock.getOwnerDocument().getImplementation()
 				.getFeature("LS", "3.0");
@@ -74,8 +72,7 @@ public class BlocklyTemplateIO {
 		serializer.getDomConfig().setParameter("xml-declaration", false);
 
 		BinaryStringIO.writeStringToFile("""
-				<xml xmlns="http://www.w3.org/1999/xhtml">%s%s%s</xml>""".formatted(
-				variables == null ? "" : serializer.writeToString(variables).replaceAll("[\n\r\t]", ""),
+				<xml xmlns="http://www.w3.org/1999/xhtml">%s%s</xml>""".formatted(
 				inputBlock == null ? "" : serializer.writeToString(inputBlock).replaceAll("[\n\r\t]", ""),
 				nextBlock == null ? "" : serializer.writeToString(nextBlock).replaceAll("[\n\r\t]", "")), file);
 	}
