@@ -78,8 +78,8 @@ public class SoundElement implements IElement {
 
 	public static class Sound {
 		private String fileName;
-		private float volume;
-		private float pitch;
+		private double volume;
+		private double pitch;
 		private int weight;
 		// Java-only field (per sound instance, Bedrock has one per SoundElement instance)
 		private String category;
@@ -93,7 +93,7 @@ public class SoundElement implements IElement {
 			this(name, 1f, 1f, 1, 16, "neutral", true, true);
 		}
 
-		public Sound(String name, float volume, float pitch, int weight, int attenuationDistance, String category,
+		public Sound(String name, double volume, double pitch, int weight, int attenuationDistance, String category,
 				boolean beIs3D, boolean beInterruptible) {
 			this.fileName = name;
 			this.volume = volume;
@@ -121,20 +121,20 @@ public class SoundElement implements IElement {
 			this.category = category;
 		}
 
-		public float getVolume() {
-			return volume;
+		public double getVolume() {
+			return (float) volume;
 		}
 
 		public void setVolume(double volume) {
-			this.volume = (float) volume;
+			this.volume = volume;
 		}
 
-		public float getPitch() {
-			return pitch;
+		public double getPitch() {
+			return (float) pitch;
 		}
 
 		public void setPitch(double pitch) {
-			this.pitch = (float) pitch;
+			this.pitch = pitch;
 		}
 
 		public int getWeight() {

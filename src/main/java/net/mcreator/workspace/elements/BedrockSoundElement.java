@@ -24,15 +24,15 @@ import java.util.List;
 
 public class BedrockSoundElement extends SoundElement {
 	private String beCategory;
-	private float minAttenuationDistance;
-	private float maxAttenuationDistance;
+	private double minAttenuationDistance;
+	private double maxAttenuationDistance;
 
 	public BedrockSoundElement(String name, List<Sound> files, @Nullable String subtitle) {
 		this(name, "neutral", files, 0, 0, subtitle);
 	}
 
-	public BedrockSoundElement(String name, String beCategory, List<Sound> files, float minAttenuationDistance,
-			float maxAttenuationDistance, @Nullable String subtitle) {
+	public BedrockSoundElement(String name, String beCategory, List<Sound> files, double minAttenuationDistance,
+			double maxAttenuationDistance, @Nullable String subtitle) {
 		super(name, files, subtitle);
 		this.beCategory = beCategory;
 		this.minAttenuationDistance = minAttenuationDistance;
@@ -43,23 +43,23 @@ public class BedrockSoundElement extends SoundElement {
 		return beCategory;
 	}
 
-	public float getMinAttenuationDistance() {
-		return minAttenuationDistance;
+	public double getMinAttenuationDistance() {
+		return (float) minAttenuationDistance;
 	}
 
-	public float getMaxAttenuationDistance() {
-		return maxAttenuationDistance;
+	public double getMaxAttenuationDistance() {
+		return (float) maxAttenuationDistance;
 	}
 
 	public void setBECategory(String beCategory) {
 		this.beCategory = beCategory;
 	}
 
-	public void setMinAttenuationDistance(float minAttenuationDistance) {
+	public void setMinAttenuationDistance(double minAttenuationDistance) {
 		this.minAttenuationDistance = minAttenuationDistance;
 	}
 
-	public void setMaxAttenuationDistance(float maxAttenuationDistance) {
+	public void setMaxAttenuationDistance(double maxAttenuationDistance) {
 		this.maxAttenuationDistance = maxAttenuationDistance;
 	}
 }
