@@ -14,8 +14,8 @@ import javax.swing.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement.Sound> {
 
@@ -59,9 +59,9 @@ public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement
 				return false;
 		}
 
-		return entryList.stream().filter(e -> e.getSingleFileField().isEnabled())
-				.collect(Collectors.groupingBy(s -> s, Collectors.counting())).values().stream()
-				.anyMatch(count -> count >= 2);
+		List<String> newSoundNames = entryList.stream().filter(e -> e.getSingleFileField().isEnabled())
+				.map(e -> e.getSingleFileField().getEntry().getName().toLowerCase(Locale.ROOT)).toList();
+		return !newSoundNames.isEmpty() && newSoundNames.stream().distinct().count() == newSoundNames.size();
 	}
 
 	public List<SingleFileField> getNewFiles() {
