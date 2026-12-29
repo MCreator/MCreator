@@ -69,9 +69,10 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 
 	private void editSelectedSound(SoundElement selectedValue) {
 		if (selectedValue != null) {
-			SoundElementDialog.soundDialog(workspacePanel.getMCreator(), selectedValue, null);
-			workspacePanel.getMCreator().getWorkspace().markDirty();
-			reloadElements();
+			SoundElementDialog.soundDialog(workspacePanel.getMCreator(), (_) -> {
+				workspacePanel.getMCreator().getWorkspace().markDirty();
+				reloadElements();
+			}, selectedValue, null);
 		}
 	}
 
