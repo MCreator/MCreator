@@ -31,34 +31,36 @@ public abstract class MCREvent {
 	private static final Logger LOG = LogManager.getLogger(MCREvent.class);
 
 	public static <T extends MCREvent> void event(T event) {
-		PluginLoader.INSTANCE.getJavaPlugins()
-				.forEach(javaPlugin -> javaPlugin.getListeners().get(event.getClass()).forEach(listener -> {
-					Future<?> result = javaPlugin.getEventQueue().submit(() -> {
-						try {
-							listener.eventTriggered(event);
-						} catch (LinkageError e) {
-							javaPlugin.getPlugin().loaded_failure =
-									"Runtime error: " + e.getClass().getSimpleName() + ": " + e.getMessage();
-							LOG.error("Plugin {} failed to handle event {}", javaPlugin.getPlugin().getID(),
-									event.getClass().getSimpleName(), e);
-						} catch (Exception e) {
-							LOG.error("Plugin {} failed to handle event {}", javaPlugin.getPlugin().getID(),
-									event.getClass().getSimpleName(), e);
-						}
-					});
+		PluginLoader.INSTANCE.getJavaPlugins().forEach(javaPlugin -> javaPlugin.getListeners().get(event.getClass())
+				.forEach(listener -> dispatch(javaPlugin, listener, event)));
+	}
 
-					if (event.isSynchronous()) { // Wait for synchronous events to finish
-						try {
-							result.get(event.getTimeout(), TimeUnit.MILLISECONDS);
-						} catch (TimeoutException e) {
-							LOG.warn("Plugin {} did not handle synchronous event {} in time, cancelling it",
-									javaPlugin.getPlugin().getID(), event.getClass().getSimpleName());
-							result.cancel(true);
-						} catch (Exception e) {
-							LOG.warn("Failed to wait for synchronous event", e);
-						}
-					}
-				}));
+	static <T extends MCREvent> void dispatch(JavaPlugin javaPlugin, MCREventListener<T> listener, T event) {
+		Future<?> result = javaPlugin.getEventQueue().submit(() -> {
+			try {
+				listener.eventTriggered(event);
+			} catch (LinkageError e) {
+				javaPlugin.getPlugin().loaded_failure =
+						"Runtime error: " + e.getClass().getSimpleName() + ": " + e.getMessage();
+				LOG.error("Plugin {} failed to handle event {}", javaPlugin.getPlugin().getID(),
+						event.getClass().getSimpleName(), e);
+			} catch (Exception e) {
+				LOG.error("Plugin {} failed to handle event {}", javaPlugin.getPlugin().getID(),
+						event.getClass().getSimpleName(), e);
+			}
+		});
+
+		if (event.isSynchronous()) { // Wait for synchronous events to finish
+			try {
+				result.get(event.getTimeout(), TimeUnit.MILLISECONDS);
+			} catch (TimeoutException e) {
+				LOG.warn("Plugin {} did not handle synchronous event {} in time, cancelling it",
+						javaPlugin.getPlugin().getID(), event.getClass().getSimpleName());
+				result.cancel(true);
+			} catch (Exception e) {
+				LOG.warn("Failed to wait for synchronous event", e);
+			}
+		}
 	}
 
 	/**

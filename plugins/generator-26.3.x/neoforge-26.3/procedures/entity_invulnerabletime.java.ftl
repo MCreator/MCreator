@@ -1,1 +1,1 @@
-/*@int*/(${input$entity}.getInvulnerableTime())
+/*@int*/(${input$entity} instanceof LivingEntity _livEnt ? _livEnt.damageCooldownTime:0)

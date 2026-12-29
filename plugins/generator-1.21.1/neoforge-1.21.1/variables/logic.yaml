@@ -28,17 +28,17 @@ scopes:
     init: public boolean ${var.getName()} = ${var.getValue()};
     read: ${var.getName()} = nbt.getBoolean("${var.getName()}");
     write: nbt.putBoolean("${var.getName()}", ${var.getName()});
-    get: ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : false)'
     set: |
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${opt.removeParentheses(value)};
       <@tail>_vars.markSyncDirty();}</@tail>
   player_persistent:
     init: public boolean ${var.getName()} = ${var.getValue()};
     read: ${var.getName()} = nbt.getBoolean("${var.getName()}");
     write: nbt.putBoolean("${var.getName()}", ${var.getName()});
-    get: ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : false)'
     set: |
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${opt.removeParentheses(value)};
       <@tail>_vars.markSyncDirty();}</@tail>

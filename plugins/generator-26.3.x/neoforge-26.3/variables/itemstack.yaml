@@ -30,19 +30,19 @@ scopes:
     init: public ItemStack ${var.getName()} = ItemStack.EMPTY;
     read: ${var.getName()} = input.read("${var.getName()}", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     write: output.store("${var.getName()}", ItemStack.OPTIONAL_CODEC, ${var.getName()});
-    get: /*@ItemStack*/${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '/*@ItemStack*/(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : ItemStack.EMPTY)'
     set: |
       <#include "mcitems.ftl">
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${mappedMCItemToItemStackCode(value, 1)}.copy();
       <@tail>_vars.markSyncDirty();}</@tail>
   player_persistent:
     init: public ItemStack ${var.getName()} = ItemStack.EMPTY;
     read: ${var.getName()} = input.read("${var.getName()}", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     write: output.store("${var.getName()}", ItemStack.OPTIONAL_CODEC, ${var.getName()});
-    get: /*@ItemStack*/${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '/*@ItemStack*/(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : ItemStack.EMPTY)'
     set: |
       <#include "mcitems.ftl">
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${mappedMCItemToItemStackCode(value, 1)}.copy();
       <@tail>_vars.markSyncDirty();}</@tail>
