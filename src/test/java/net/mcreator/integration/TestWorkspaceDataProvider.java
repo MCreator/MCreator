@@ -991,7 +991,8 @@ public class TestWorkspaceDataProvider {
 			return structure;
 		} else if (ModElementType.ARMOR.equals(modElement.getType())) {
 			Armor armor = new Armor(modElement);
-			armor.enableHelmet = random.nextBoolean();
+			armor.isHorseArmor = random.nextBoolean();
+			armor.enableHelmet = !armor.isHorseArmor && random.nextBoolean();
 			armor.textureHelmet = new TextureHolder(modElement.getWorkspace(), "test");
 			armor.helmetModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1001,7 +1002,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.helmetModelName = "Default";
 			}
-			armor.enableBody = random.nextBoolean();
+			armor.enableBody = armor.isHorseArmor || random.nextBoolean();
 			armor.textureBody = new TextureHolder(modElement.getWorkspace(), "test2");
 			armor.bodyModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1013,7 +1014,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.bodyModelName = "Default";
 			}
-			armor.enableLeggings = random.nextBoolean();
+			armor.enableLeggings = !armor.isHorseArmor && random.nextBoolean();
 			armor.textureLeggings = new TextureHolder(modElement.getWorkspace(), "test2");
 			armor.leggingsModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1024,7 +1025,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.leggingsModelName = "Default";
 			}
-			armor.enableBoots = random.nextBoolean();
+			armor.enableBoots = !armor.isHorseArmor && random.nextBoolean();
 			armor.textureBoots = new TextureHolder(modElement.getWorkspace(), "test4");
 			armor.bootsModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1035,6 +1036,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.bootsModelName = "Default";
 			}
+			armor.horseArmorTextureFile = "other0";
 			armor.helmetItemRenderType = 0;
 			armor.helmetItemCustomModelName = "Normal";
 			armor.bodyItemRenderType = 0;

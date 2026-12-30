@@ -161,6 +161,8 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 
 	private final JCheckBox isHorseArmor = L10N.checkbox("elementgui.common.enable");
 
+	private JPanel armorTexturePanel;
+
 	private LogicProcedureSelector helmetGlowCondition;
 	private LogicProcedureSelector bodyGlowCondition;
 	private LogicProcedureSelector leggingsGlowCondition;
@@ -605,11 +607,12 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 
 		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/armor_layer_texture"),
 				L10N.label("elementgui.armor.layer_texture")));
-		enderpanel.add(armorTextureFile);
 
-		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/horse_armor_texture"),
-				L10N.label("elementgui.armor.horse_armor_layer_texture")));
-		enderpanel.add(horseArmorTextureFile);
+		armorTexturePanel = new JPanel(new CardLayout());
+		armorTexturePanel.add(armorTextureFile, "armorTexture");
+		armorTexturePanel.add(horseArmorTextureFile, "horseArmorTexture");
+		armorTexturePanel.setOpaque(false);
+		enderpanel.add(armorTexturePanel);
 
 		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/is_horse_armor"),
 				L10N.label("elementgui.armor.is_horse_armor")));
@@ -1128,7 +1131,7 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		boolean enable = !isHorseArmor.isSelected();
 		if (!enable) {
 			enableHelmet.setSelected(false);
-			enableBody.setSelected(false);
+			enableBody.setSelected(true);
 			enableLeggings.setSelected(false);
 			enableBoots.setSelected(false);
 		}
@@ -1137,12 +1140,18 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		enableLeggings.setEnabled(enable);
 		enableBoots.setEnabled(enable);
 		textureHelmet.setEnabled(enable && enableHelmet.isSelected());
-		textureBody.setEnabled(enable && enableBody.isSelected());
+		textureBody.setEnabled(!(enable) || enableBody.isSelected());
 		textureLeggings.setEnabled(enable && enableLeggings.isSelected());
 		textureBoots.setEnabled(enable && enableBoots.isSelected());
 
 		clo1.setVisible(enable);
 		clo2.setVisible(enable);
+
+		CardLayout cardLayout = (CardLayout)(armorTexturePanel.getLayout());
+		if (enable)
+			cardLayout.show(armorTexturePanel, "armorTexture");
+		else
+			cardLayout.show(armorTexturePanel, "horseArmorTexture");
 	}
 
 	@Override public @Nullable URI contextURL() throws URISyntaxException {

@@ -44,7 +44,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.model.Model;
 
 <@javacompress>
-@EventBusSubscriber public abstract class ${name}Item extends ArmorItem {
+@EventBusSubscriber public abstract class ${name}Item extends <#if data.isHorseArmor>Animal</#if>ArmorItem {
 
 	public static Holder<ArmorMaterial> ARMOR_MATERIAL = null;
 
@@ -233,8 +233,8 @@ import net.minecraft.client.model.Model;
 	}
 	</#if>
 
-	public ${name}Item(ArmorItem.Type type, Item.Properties properties) {
-		super(ARMOR_MATERIAL, type, properties);
+	public ${name}Item(<#if data.isHorseArmor>Animal</#if>ArmorItem.Type type, Item.Properties properties) {
+		super(ARMOR_MATERIAL, <#if data.isHorseArmor>BodyType.EQUESTRIAN, false<#else>type</#if>, properties);
 	}
 
 	<#if data.enableHelmet>

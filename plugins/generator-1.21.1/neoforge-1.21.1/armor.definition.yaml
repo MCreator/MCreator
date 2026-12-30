@@ -1,6 +1,11 @@
 templates:
   - template: armor.java.ftl
     name: "@SRCROOT/@BASEPACKAGEPATH/item/@NAMEItem.java"
+  - template: json/armor_equipment.json.ftl
+    writer: json
+    name: "@MODASSETSROOT/equipment/@registryname.json"
+    condition:
+      - isHorseArmor
 
 # Helmet item model
   - template: json/item.json.ftl

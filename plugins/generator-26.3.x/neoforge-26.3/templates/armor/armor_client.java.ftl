@@ -89,6 +89,8 @@ import net.minecraft.client.model.Model;
 		event.registerItem(new IClientItemExtensions() {
 			<#if data.bodyModelTexture?has_content && data.bodyModelTexture != "From armor">
 			private final Identifier armorTexture = Identifier.parse("${modid}:textures/entities/${data.bodyModelTexture}");
+			<#elseif data.isHorseArmor>
+			private final Identifier armorTexture = Identifier.parse("${modid}:textures/models/armor/${registryname}.png");
 			<#else>
 			private final Identifier armorTexture = Identifier.parse("${modid}:textures/models/armor/${data.armorTextureFile}_layer_1.png");
 			</#if>
