@@ -1,0 +1,1 @@
+If this option is checked, the armor will be a horse armor.

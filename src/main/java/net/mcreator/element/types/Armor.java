@@ -63,6 +63,7 @@ import java.util.stream.Collectors;
 
 	@ModElementReference public List<TabEntry> creativeTabs;
 	@TextureReference(value = TextureType.ARMOR, files = { "%s_layer_1", "%s_layer_2" }) public String armorTextureFile;
+	@TextureReference(value = TextureType.OTHER) public String horseArmorTextureFile;
 
 	public String helmetName;
 	public String bodyName;
@@ -113,6 +114,8 @@ import java.util.stream.Collectors;
 	public boolean bodyImmuneToFire;
 	public boolean leggingsImmuneToFire;
 	public boolean bootsImmuneToFire;
+
+	public boolean isHorseArmor;
 
 	public LogicProcedure helmetGlowCondition;
 	public LogicProcedure bodyGlowCondition;
