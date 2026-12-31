@@ -603,7 +603,7 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		pane2.setOpaque(false);
 		pane2.add("Center", PanelUtils.totalCenterInPanel(sbbp22));
 
-		JPanel enderpanel = new JPanel(new GridLayout(12, 2, 20, 2));
+		JPanel enderpanel = new JPanel(new GridLayout(11, 2, 20, 2));
 
 		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/armor_layer_texture"),
 				L10N.label("elementgui.armor.layer_texture")));
@@ -1147,7 +1147,7 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		clo1.setVisible(enable);
 		clo2.setVisible(enable);
 
-		CardLayout cardLayout = (CardLayout)(armorTexturePanel.getLayout());
+		CardLayout cardLayout = (CardLayout)armorTexturePanel.getLayout();
 		if (enable)
 			cardLayout.show(armorTexturePanel, "armorTexture");
 		else
