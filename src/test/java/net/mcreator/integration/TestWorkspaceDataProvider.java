@@ -1848,10 +1848,10 @@ public class TestWorkspaceDataProvider {
 			beblock.pottedRenderType = new int[] { 10, 11, 12, 12 }[valueIndex];
 			beblock.pottedModelName = new String[] { "Same as original", "Cross model", "Normal", "Normal" }[valueIndex];
 			beblock.pottedTexture = new TextureHolder(modElement.getWorkspace(), _true ? "test" : "");
-			beblock.destructionParticleCount = new TextureHolder(modElement.getWorkspace(), _true ? "test2" : "");
+			beblock.destructionParticleTexture = new TextureHolder(modElement.getWorkspace(), _true ? "test2" : "");
 			beblock.destructionParticleTintMethod = getRandomString(random,
 					AnnotationUtils.getLimitedOptionsList(BEBlock.class, "destructionParticleTintMethod"));
-			beblock.particleCount = getRandomInt(random, BEBlock.class, "particleCount");
+			beblock.destructionParticleCount = getRandomInt(random, BEBlock.class, "destructionParticleCount");
 			beblock.enableCreativeTab = !_true;
 			beblock.creativeTab = new TabEntry(modElement.getWorkspace(),
 					getRandomItem(random, ElementUtil.loadAllTabs(modElement.getWorkspace())));

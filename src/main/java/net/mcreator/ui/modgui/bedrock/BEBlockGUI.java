@@ -77,11 +77,11 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 	public static final Model[] builtinitemmodels = new Model[] { normal, cross, singleTexture };
 	private final SearchableComboBox<Model> renderType = new SearchableComboBox<>(builtinitemmodels);
 
-	private final TextureSelectionButton destructionParticleCount = new TextureSelectionButton(
+	private final TextureSelectionButton destructionParticleTexture = new TextureSelectionButton(
 			new TypedTextureSelectorDialog(mcreator, TextureType.BLOCK), 32);
 	private final JComboBox<String> destructionParticleTintMethod = ComponentFromAnnotation.options(BEBlock.class,
 			"destructionParticleTintMethod");
-	private final JSpinner particleCount = ComponentFromAnnotation.spinner(BEBlock.class, "particleCount");
+	private final JSpinner destructionParticleCount = ComponentFromAnnotation.spinner(BEBlock.class, "destructionParticleCount");
 	private final JCheckBox flowerPottable = L10N.checkbox("elementgui.common.enable");
 	private final TextureSelectionButton pottedTexture = new TextureSelectionButton(
 			new TypedTextureSelectorDialog(mcreator, TextureType.BLOCK), 32);
@@ -197,17 +197,17 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 
 		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("block/particle_texture"),
 				L10N.label("elementgui.block.particle_texture")));
-		destructionParticleCount.addTextureSelectedListener(_ -> updateParticleOptions());
-		destructionParticleCount.setOpaque(true);
-		renderSettings.add(PanelUtils.centerInPanel(destructionParticleCount));
+		destructionParticleTexture.addTextureSelectedListener(_ -> updateParticleOptions());
+		destructionParticleTexture.setOpaque(true);
+		renderSettings.add(PanelUtils.centerInPanel(destructionParticleTexture));
 
 		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/tint_method"),
-				L10N.label("elementgui.beblock.particle_tint_method")));
+				L10N.label("elementgui.beblock.destruction_particle_tint_method")));
 		renderSettings.add(destructionParticleTintMethod);
 
-		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/particle_count"),
-				L10N.label("elementgui.beblock.particle_count")));
-		renderSettings.add(particleCount);
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/destruction_particle_count"),
+				L10N.label("elementgui.beblock.destruction_particle_count")));
+		renderSettings.add(destructionParticleCount);
 
 		visualPanel.add("Center", PanelUtils.totalCenterInPanel(
 				PanelUtils.westAndCenterElement(PanelUtils.totalCenterInPanel(textures),
@@ -365,12 +365,12 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 	}
 
 	private void updateParticleOptions() {
-		if (destructionParticleCount.hasTexture()) {
+		if (destructionParticleTexture.hasTexture()) {
 			destructionParticleTintMethod.setEnabled(true);
-			particleCount.setEnabled(true);
+			destructionParticleCount.setEnabled(true);
 		} else {
 			destructionParticleTintMethod.setEnabled(false);
-			particleCount.setEnabled(false);
+			destructionParticleCount.setEnabled(false);
 		}
 	}
 
@@ -417,9 +417,9 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		if (model != null)
 			renderType.setSelectedItem(model);
 
-		destructionParticleCount.setTexture(block.destructionParticleCount);
+		destructionParticleTexture.setTexture(block.destructionParticleTexture);
 		destructionParticleTintMethod.setSelectedItem(block.destructionParticleTintMethod);
-		particleCount.setValue(block.particleCount);
+		destructionParticleCount.setValue(block.destructionParticleCount);
 		flowerPottable.setSelected(block.flowerPottable);
 		pottedTexture.setTexture(block.pottedTexture);
 
@@ -486,9 +486,9 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		block.customModelName = model.getReadableName();
 		block.pottedTexture = pottedTexture.getTextureHolder();
 
-		block.destructionParticleCount = destructionParticleCount.getTextureHolder();
+		block.destructionParticleTexture = destructionParticleTexture.getTextureHolder();
 		block.destructionParticleTintMethod = (String) destructionParticleTintMethod.getSelectedItem();
-		block.particleCount = (int) particleCount.getValue();
+		block.destructionParticleCount = (int) destructionParticleCount.getValue();
 		block.flowerPottable = flowerPottable.isSelected();
 
 		Model embeddedModel = Objects.requireNonNull(pottedModel.getSelectedItem());

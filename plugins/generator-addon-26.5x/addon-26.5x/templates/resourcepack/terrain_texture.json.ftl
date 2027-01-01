@@ -20,7 +20,7 @@
     "${modid}_${registryname}_potted": { "textures": [ "textures/blocks/${block.pottedTexture()}" ] }
     </#if>
     <#if block.hasParticleTexture()>,
-    "${modid}_${registryname}_destruction_particles": { "textures": [ "textures/blocks/${block.destructionParticleCount}" ] }
+    "${modid}_${registryname}_destruction_particles": { "textures": [ "textures/blocks/${block.destructionParticleTexture}" ] }
     </#if>
     <#sep>,
     </#list>

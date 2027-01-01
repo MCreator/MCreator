@@ -45,8 +45,8 @@
         <#if data.destructionParticleTintMethod != "(none)">,
         "tint_method": "${data.destructionParticleTintMethod}"
         </#if>
-        <#if data.particleCount != 100>,
-        "particle_count": ${data.particleCount}
+        <#if data.destructionParticleCount != 100>,
+        "particle_count": ${data.destructionParticleCount}
         </#if>
       },
       </#if>

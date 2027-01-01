@@ -50,10 +50,10 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public int renderType;
 	@Nonnull public String customModelName;
-	@TextureReference(TextureType.BLOCK) public TextureHolder destructionParticleCount;
+	@TextureReference(TextureType.BLOCK) public TextureHolder destructionParticleTexture;
 	@LimitedOptions({ "(none)", "birch_foliage", "default_foliage", "dry_foliage", "evergreen_foliage", "grass",
 			"water" }) public String destructionParticleTintMethod;
-	@Numeric(init = 100, min = 0, max = 255, step = 1) public int particleCount;
+	@Numeric(init = 100, min = 0, max = 255, step = 1) public int destructionParticleCount;
 	public boolean flowerPottable;
 	@Nullable @TextureReference(TextureType.BLOCK) public TextureHolder pottedTexture;
 	public int pottedRenderType;
@@ -113,7 +113,7 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 		pottedModelName = "Same as original";
 		pottedRenderType = 10;
 		destructionParticleTintMethod = "(none)";
-		particleCount = 100;
+		destructionParticleCount = 100;
 
 		boundingBoxes = new ArrayList<>(List.of(new BoxEntry()));
 
@@ -245,7 +245,7 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 	}
 
 	public boolean hasParticleTexture() {
-		return destructionParticleCount != null && !destructionParticleCount.isEmpty();
+		return destructionParticleTexture != null && !destructionParticleTexture.isEmpty();
 	}
 
 	public boolean hasPottedVisuals() {
