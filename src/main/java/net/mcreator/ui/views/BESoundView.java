@@ -39,8 +39,8 @@ import net.mcreator.ui.validation.component.VTextField;
 import net.mcreator.ui.validation.validators.ResourceNameValidator;
 import net.mcreator.ui.validation.validators.UniqueNameValidator;
 import net.mcreator.util.FilenameUtilsPatched;
-import net.mcreator.workspace.elements.BedrockSoundElement;
-import net.mcreator.workspace.elements.SoundElement;
+import net.mcreator.workspace.elements.BESoundElement;
+import net.mcreator.workspace.elements.MCSoundElement;
 
 import javax.annotation.Nullable;
 import javax.swing.*;
@@ -52,14 +52,14 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 public class BESoundView extends ViewBase {
-	private BedrockSoundElement sound;
+	private BESoundElement sound;
 	private final VTextField soundName = new VTextField(26);
 
 	private final JLabel ar1 = new JLabel();
 	private final JLabel ar2 = new JLabel();
 
-	public BESoundView(MCreator mcreator, Consumer<BedrockSoundElement> soundElementConsumer,
-			@Nullable BedrockSoundElement element, @Nullable File[] files) {
+	public BESoundView(MCreator mcreator, Consumer<BESoundElement> soundElementConsumer,
+			@Nullable BESoundElement element, @Nullable File[] files) {
 		super(mcreator);
 
 		sound = element;
@@ -69,7 +69,7 @@ public class BESoundView extends ViewBase {
 
 		soundName.setValidator(
 				new UniqueNameValidator(L10N.t("dialog.sounds.name"), () -> RegistryNameFixer.fix(soundName.getText()),
-						() -> mcreator.getWorkspace().getSoundElements().stream().map(SoundElement::getName),
+						() -> mcreator.getWorkspace().getSoundElements().stream().map(MCSoundElement::getName),
 						new ResourceNameValidator(soundName, L10N.t("dialog.sounds.name"))).setIsPresentOnList(
 						element != null));
 		soundName.enableRealtimeValidation();
@@ -79,7 +79,7 @@ public class BESoundView extends ViewBase {
 
 		JTextField subtitle = new JTextField();
 
-		JSoundList soundsEntries = new JSoundList(mcreator, IHelpContext.NONE);
+		JSoundList<BESoundElement.BESound> soundsEntries = new JSoundList<>(mcreator, IHelpContext.NONE);
 		soundsEntries.setPreferredSize(new Dimension((int) (soundsEntries.getPreferredSize().width * 4.1),
 				soundsEntries.getPreferredSize().height * 9));
 
@@ -115,7 +115,7 @@ public class BESoundView extends ViewBase {
 			soundName.setText(element.getName());
 			soundName.setEnabled(false);
 			subtitle.setText(element.getSubtitle());
-			soundsEntries.setEntries(element.getFiles());
+			soundsEntries.setEntries((List<BESoundElement.BESound>) element.getFiles());
 			soundCategory.setSelectedItem(element.getBECategory());
 			attenuationDistance.setMinValue(element.getMinAttenuationDistance());
 			attenuationDistance.setMaxValue(element.getMaxAttenuationDistance());
@@ -154,7 +154,7 @@ public class BESoundView extends ViewBase {
 					JOptionPane.showMessageDialog(mcreator, L10N.t("dialog.sounds.error_select_valid_file"),
 							L10N.t("dialog.sounds.error_select_valid_file_title"), JOptionPane.ERROR_MESSAGE);
 				} else {
-					List<SoundElement.Sound> sounds = soundsEntries.getEntries();
+					List<BESoundElement.BESound> sounds = soundsEntries.getEntries();
 
 					List<File> listElements = soundsEntries.getNewFiles().stream().map(JSingleEntrySelector::getEntry)
 							.toList();
@@ -194,8 +194,8 @@ public class BESoundView extends ViewBase {
 					}
 
 					soundElementConsumer.accept(
-							sound = new BedrockSoundElement(registryname, (String) soundCategory.getSelectedItem(),
-									sounds, (float) attenuationDistance.getMinValue(),
+							sound = new BESoundElement(registryname, (String) soundCategory.getSelectedItem(), sounds,
+									(float) attenuationDistance.getMinValue(),
 									(float) attenuationDistance.getMaxValue(), subtitle.getText()));
 					soundName.setEnabled(false);
 					soundsEntries.blockNewFiles();
@@ -206,7 +206,7 @@ public class BESoundView extends ViewBase {
 
 	public BESoundView setSoundName(String sound) {
 		soundName.setText(sound);
-		this.sound = new BedrockSoundElement(sound, null, null);
+		this.sound = new BESoundElement(sound, null, null);
 		return this;
 	}
 

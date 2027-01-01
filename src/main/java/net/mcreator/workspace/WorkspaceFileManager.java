@@ -26,10 +26,7 @@ import net.mcreator.io.FileIO;
 import net.mcreator.plugin.MCREvent;
 import net.mcreator.plugin.events.workspace.WorkspaceSavedEvent;
 import net.mcreator.preferences.PreferencesManager;
-import net.mcreator.workspace.elements.ModElement;
-import net.mcreator.workspace.elements.ModElementManager;
-import net.mcreator.workspace.elements.SoundElement;
-import net.mcreator.workspace.elements.TagElement;
+import net.mcreator.workspace.elements.*;
 import net.mcreator.workspace.resources.ModelManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -56,7 +53,7 @@ public final class WorkspaceFileManager implements Closeable {
 
 	static GsonBuilder createGsonBuilder(@Nullable GeneratorFlavor generatorFlavor) {
 		return new GsonBuilder().setStrictness(Strictness.LENIENT).setPrettyPrinting()
-				.registerTypeAdapter(SoundElement.class, new SoundElement.SoundElementDeserializer(generatorFlavor))
+				.registerTypeAdapter(MCSoundElement.class, new MCSoundElement.MCSoundElementDeserializer(generatorFlavor))
 				.registerTypeAdapter(TagElement.class, new TagElement.TagElementDeserializer())
 				.registerTypeAdapter(ModElement.class, new ModElement.ModElementDeserializer());
 	}

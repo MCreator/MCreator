@@ -30,12 +30,12 @@ import net.mcreator.ui.validation.Validator;
 import net.mcreator.ui.validation.component.VTextField;
 import net.mcreator.ui.validation.optionpane.OptionPaneValidator;
 import net.mcreator.ui.validation.optionpane.VOptionPane;
-import net.mcreator.ui.validation.validators.ModElementNameValidator;
 import net.mcreator.ui.validation.validators.ResourceNameValidator;
 import net.mcreator.ui.validation.validators.UniqueNameValidator;
 import net.mcreator.ui.views.BESoundView;
 import net.mcreator.ui.views.SoundView;
-import net.mcreator.workspace.elements.BedrockSoundElement;
+import net.mcreator.workspace.elements.BESoundElement;
+import net.mcreator.workspace.elements.MCSoundElement;
 import net.mcreator.workspace.elements.SoundElement;
 
 import javax.annotation.Nullable;
@@ -46,8 +46,8 @@ import java.util.function.Consumer;
 public class SoundElementDialog {
 
 	@SuppressWarnings("unchecked")
-	public static void soundDialog(MCreator mcreator, Consumer<? extends SoundElement> afterFinish,
-			@Nullable SoundElement element, @Nullable File[] files) {
+	public static void soundDialog(MCreator mcreator, Consumer<? extends MCSoundElement<?>> afterFinish,
+			@Nullable MCSoundElement<?> element, @Nullable File[] files) {
 		if (element == null) {
 			JLabel regName = L10N.label("dialog.new_modelement.registry_name",
 					L10N.t("dialog.new_modelement.registry_name.empty"));
@@ -68,10 +68,12 @@ public class SoundElementDialog {
 						}
 
 						@Override public Validator createValidator(JComponent component) {
-							return new UniqueNameValidator(L10N.t("dialog.sounds.name"), () -> RegistryNameFixer.fix(((VTextField) component).getText()),
-									() -> mcreator.getWorkspace().getSoundElements().stream().map(SoundElement::getName),
-									new ResourceNameValidator((VTextField) component, L10N.t("dialog.sounds.name"))).setIsPresentOnList(
-									false);
+							return new UniqueNameValidator(L10N.t("dialog.sounds.name"),
+									() -> RegistryNameFixer.fix(((VTextField) component).getText()),
+									() -> mcreator.getWorkspace().getSoundElements().stream()
+											.map(MCSoundElement::getName),
+									new ResourceNameValidator((VTextField) component,
+											L10N.t("dialog.sounds.name"))).setIsPresentOnList(false);
 						}
 					}, L10N.t("dialog.new_modelement.create_new", L10N.t("elementgui.living_entity.page_sound")),
 					UIManager.getString("OptionPane.cancelButtonText"), null, null, regName);
@@ -81,10 +83,10 @@ public class SoundElementDialog {
 
 				if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
 						== GeneratorFlavor.ADDON)
-					new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish,
-							(BedrockSoundElement) element, files).setSoundName(modName).showView();
+					new BESoundView(mcreator, (Consumer<BESoundElement>) afterFinish, null, files).setSoundName(modName)
+							.showView();
 				else
-					new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, element, files).setSoundName(modName)
+					new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, null, files).setSoundName(modName)
 							.showView();
 			}
 			return;
@@ -92,10 +94,10 @@ public class SoundElementDialog {
 
 		if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
 				== GeneratorFlavor.ADDON)
-			new BESoundView(mcreator, (Consumer<BedrockSoundElement>) afterFinish, (BedrockSoundElement) element,
+			new BESoundView(mcreator, (Consumer<BESoundElement>) afterFinish, (BESoundElement) element,
 					files).showView();
 		else
-			new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, element, files).showView();
+			new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, (SoundElement) element, files).showView();
 	}
 
 	public static void importSound(MCreator mcreator, File... musics) {

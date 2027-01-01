@@ -30,8 +30,8 @@ import net.mcreator.generator.mapping.NameMapper;
 import net.mcreator.ui.workspace.resources.TextureType;
 import net.mcreator.util.FilenameUtilsPatched;
 import net.mcreator.workspace.Workspace;
+import net.mcreator.workspace.elements.MCSoundElement;
 import net.mcreator.workspace.elements.ModElement;
-import net.mcreator.workspace.elements.SoundElement;
 import net.mcreator.workspace.resources.Animation;
 import net.mcreator.workspace.resources.Model;
 
@@ -240,11 +240,11 @@ public class ReferencesFinder {
 				.map(GeneratableElement::getModElement).collect(Collectors.toSet());
 	}
 
-	public static Set<ModElement> searchSoundUsages(Workspace workspace, Collection<SoundElement> sounds) {
+	public static Set<ModElement> searchSoundUsages(Workspace workspace, Collection<MCSoundElement<?>> sounds) {
 		if (sounds.isEmpty())
 			return Set.of();
 
-		final Set<String> soundNames = sounds.stream().map(SoundElement::getName).collect(Collectors.toSet());
+		final Set<String> soundNames = sounds.stream().map(MCSoundElement::getName).collect(Collectors.toSet());
 		final Pattern soundXmlPattern = Pattern.compile(">CUSTOM:(" + joinQuoted(soundNames) + ")</field>");
 		return getGeneratableElements(workspace).parallelStream()
 			.filter(ge ->

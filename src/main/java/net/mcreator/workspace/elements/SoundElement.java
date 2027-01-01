@@ -18,99 +18,29 @@
 
 package net.mcreator.workspace.elements;
 
-import com.google.common.reflect.TypeToken;
-import com.google.gson.*;
-import net.mcreator.generator.GeneratorFlavor;
-
 import javax.annotation.Nullable;
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
-public class SoundElement implements IElement {
-	private final String name;
-	private List<Sound> files;
-	@Nullable private String subtitle;
+public class SoundElement extends MCSoundElement<SoundElement.JavaSound> {
 
-	public SoundElement(String name, List<Sound> files, @Nullable String subtitle) {
-		this.name = name;
-		this.files = files;
-		this.subtitle = subtitle;
+	public SoundElement(String name, List<JavaSound> files, @Nullable String subtitle) {
+		super(name, files, subtitle);
 	}
 
-	@Override public String toString() {
-		return getName();
-	}
+	public static class JavaSound extends MCSound {
+		private String category = "neutral";
+		private int attenuationDistance = 16;
 
-	@Override public boolean equals(Object element) {
-		return element instanceof SoundElement && name.equals(((SoundElement) element).getName());
-	}
-
-	@Override public int hashCode() {
-		return name.hashCode();
-	}
-
-	@Override public String getName() {
-		return name;
-	}
-
-	public String getJavaName() {
-		return name.toUpperCase(Locale.ENGLISH).replace(".", "_").replace("/", "_").replace(":", "_").replace("-", "_");
-	}
-
-	public List<Sound> getFiles() {
-		return files;
-	}
-
-	public void setFiles(List<Sound> files) {
-		this.files = files;
-	}
-
-	public @Nullable String getSubtitle() {
-		return subtitle;
-	}
-
-	public void setSubtitle(@Nullable String subtitle) {
-		this.subtitle = subtitle;
-	}
-
-	public static class Sound {
-		private String fileName;
-		private double volume;
-		private double pitch;
-		private int weight;
-		// Java-only field (per sound instance, Bedrock has one per SoundElement instance)
-		private String category;
-		private int attenuationDistance;
-
-		// Bedrock-only field
-		private boolean beIs3D;
-		private boolean beInterruptible;
-
-		public Sound(String name) {
-			this(name, 1f, 1f, 1, 16, "neutral", true, true);
+		public JavaSound(String name) {
+			super(name);
 		}
 
-		public Sound(String name, double volume, double pitch, int weight, int attenuationDistance, String category,
-				boolean beIs3D, boolean beInterruptible) {
-			this.fileName = name;
-			this.volume = volume;
-			this.pitch = pitch;
-			this.weight = weight;
-			this.attenuationDistance = attenuationDistance;
+		public JavaSound(String name, double volume, double pitch, int weight, int attenuationDistance,
+				String category) {
+			super(name, volume, pitch, weight);
+
 			this.category = category;
-			this.beIs3D = beIs3D;
-			this.beInterruptible = beInterruptible;
-		}
-
-		public String getName() {
-			return fileName;
-		}
-
-		public void setName(String name) {
-			this.fileName = name;
+			this.attenuationDistance = attenuationDistance;
 		}
 
 		public String getCategory() {
@@ -121,30 +51,6 @@ public class SoundElement implements IElement {
 			this.category = category;
 		}
 
-		public double getVolume() {
-			return (float) volume;
-		}
-
-		public void setVolume(double volume) {
-			this.volume = volume;
-		}
-
-		public double getPitch() {
-			return (float) pitch;
-		}
-
-		public void setPitch(double pitch) {
-			this.pitch = pitch;
-		}
-
-		public int getWeight() {
-			return weight;
-		}
-
-		public void setWeight(int weight) {
-			this.weight = weight;
-		}
-
 		public int getAttenuationDistance() {
 			return attenuationDistance;
 		}
@@ -153,93 +59,8 @@ public class SoundElement implements IElement {
 			this.attenuationDistance = attenuationDistance;
 		}
 
-		public boolean isBEIs3D() {
-			return beIs3D;
-		}
-
-		public void setBEIs3D(boolean beIs3D) {
-			this.beIs3D = beIs3D;
-		}
-
-		public boolean isBEInterruptible() {
-			return beInterruptible;
-		}
-
-		public void setBEInterruptible(boolean beInterruptible) {
-			this.beInterruptible = beInterruptible;
-		}
-
 		public boolean isInline() {
-			return isInline(category.equals("record") || category.equals("music"));
-		}
-
-		public boolean isInline(boolean isStream) {
-			return volume == 1 && pitch == 1 && attenuationDistance == 16 && weight == 1 && !isStream && beIs3D
-					&& beInterruptible;
-		}
-
-		@Override public String toString() {
-			return fileName;
+			return isInline(category.equals("record") || category.equals("music")) && attenuationDistance == 16;
 		}
 	}
-
-	public static class SoundElementDeserializer implements JsonDeserializer<SoundElement> {
-		private final boolean isBedrock;
-
-		public SoundElementDeserializer(@Nullable GeneratorFlavor generatorFlavor) {
-			this.isBedrock = generatorFlavor == GeneratorFlavor.ADDON;
-		}
-
-		@Override public SoundElement deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
-				throws JsonParseException {
-			JsonObject jsonObject = json.getAsJsonObject();
-
-			List<Sound> files;
-			try {
-				files = context.deserialize(jsonObject.get("files").getAsJsonArray(),
-						new TypeToken<List<Sound>>() {}.getType());
-			} catch (Exception e) {
-				files = new ArrayList<>();
-			}
-
-			// MCreator 2026.2 converter
-			String category = "neutral";
-			if (jsonObject.has("category") && jsonObject.get("category").getAsString() instanceof String str) {
-				List<String> oldFiles;
-				if (jsonObject.has("file")) {
-					oldFiles = Collections.singletonList(jsonObject.get("file").getAsString());
-				} else {
-					try {
-						oldFiles = context.deserialize(jsonObject.get("files").getAsJsonArray(),
-								new TypeToken<List<String>>() {}.getType());
-					} catch (Exception e) {
-						oldFiles = new ArrayList<>();
-					}
-				}
-				List<Sound> finalFiles = files;
-				oldFiles.forEach(oldFile -> finalFiles.add(new Sound(oldFile)));
-				files.forEach(file -> file.setCategory(str));
-				category = str;
-			} else if (isBedrock) {
-				category = getObjValue(jsonObject, "beCategory", category);
-			}
-
-			String name = jsonObject.get("name").getAsString();
-			String subtitle = getObjValue(jsonObject, "subtitle", null);
-
-			return isBedrock ?
-					new BedrockSoundElement(name, category, files, getFloatValue(jsonObject, "min"),
-							getFloatValue(jsonObject, "max"), subtitle) :
-					new SoundElement(name, files, subtitle);
-		}
-
-		private static Float getFloatValue(JsonObject jsonObject, String name) {
-			return jsonObject.has(name) ? jsonObject.get(name).getAsFloat() : 0;
-		}
-
-		private static String getObjValue(JsonObject jsonObject, String name, String defaultValue) {
-			return jsonObject.has(name) ? jsonObject.get(name).getAsString() : defaultValue;
-		}
-	}
-
 }

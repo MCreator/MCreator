@@ -36,6 +36,7 @@ import net.mcreator.ui.validation.component.VTextField;
 import net.mcreator.ui.validation.validators.ResourceNameValidator;
 import net.mcreator.ui.validation.validators.UniqueNameValidator;
 import net.mcreator.util.FilenameUtilsPatched;
+import net.mcreator.workspace.elements.MCSoundElement;
 import net.mcreator.workspace.elements.SoundElement;
 
 import javax.annotation.Nullable;
@@ -65,7 +66,7 @@ public class SoundView extends ViewBase {
 
 		soundName.setValidator(
 				new UniqueNameValidator(L10N.t("dialog.sounds.name"), () -> RegistryNameFixer.fix(soundName.getText()),
-						() -> mcreator.getWorkspace().getSoundElements().stream().map(SoundElement::getName),
+						() -> mcreator.getWorkspace().getSoundElements().stream().map(MCSoundElement::getName),
 						new ResourceNameValidator(soundName, L10N.t("dialog.sounds.name"))).setIsPresentOnList(
 						element != null));
 		soundName.enableRealtimeValidation();
@@ -75,7 +76,7 @@ public class SoundView extends ViewBase {
 
 		JTextField subtitle = new JTextField();
 
-		JSoundList soundsEntries = new JSoundList(mcreator, IHelpContext.NONE);
+		JSoundList<SoundElement.JavaSound> soundsEntries = new JSoundList<>(mcreator, IHelpContext.NONE);
 		soundsEntries.setPreferredSize(new Dimension((int) (soundsEntries.getPreferredSize().width * 4.1),
 				soundsEntries.getPreferredSize().height * 9));
 
@@ -134,7 +135,7 @@ public class SoundView extends ViewBase {
 					JOptionPane.showMessageDialog(mcreator, L10N.t("dialog.sounds.error_select_valid_file"),
 							L10N.t("dialog.sounds.error_select_valid_file_title"), JOptionPane.ERROR_MESSAGE);
 				} else {
-					List<SoundElement.Sound> sounds = soundsEntries.getNewEntries();
+					List<SoundElement.JavaSound> sounds = soundsEntries.getNewEntries();
 
 					List<File> listElements = soundsEntries.getNewFiles().stream().map(JSingleEntrySelector::getEntry)
 							.toList();

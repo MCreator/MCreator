@@ -8,39 +8,47 @@ import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.help.IHelpContext;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.util.FilenameUtilsPatched;
+import net.mcreator.workspace.elements.BESoundElement;
+import net.mcreator.workspace.elements.MCSound;
 import net.mcreator.workspace.elements.SoundElement;
 
 import javax.swing.*;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 
-public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement.Sound> {
+public class JSoundList<T extends MCSound> extends JSimpleEntriesList<JSoundListEntry<T>, T> {
+	private final boolean isBedrock;
 
 	public JSoundList(MCreator mcreator, IHelpContext gui) {
 		super(mcreator, gui, false);
+
+		isBedrock = mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
+				== GeneratorFlavor.ADDON;
 
 		add.setText(L10N.t("dialog.sounds.add_entry"));
 
 		ComponentUtils.makeSection(this, L10N.t("dialog.sounds.spawn_entries"));
 	}
 
-	@Override protected JSoundListEntry newEntry(JPanel parent, List<JSoundListEntry> entryList, boolean userAction) {
-		return new JSoundListEntry(mcreator, gui, parent, entryList,
-				mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
-						== GeneratorFlavor.ADDON);
+	@Override
+	protected JSoundListEntry<T> newEntry(JPanel parent, List<JSoundListEntry<T>> entryList, boolean userAction) {
+		return new JSoundListEntry<>(mcreator, gui, parent, entryList, isBedrock);
 	}
 
-	public List<SoundElement.Sound> getNewEntries() {
+	public List<T> getNewEntries() {
 		return entryList.stream().map(e -> e.getSingleFileField().isEnabled() ? e.getEntry() : null)
 				.filter(Objects::nonNull).toList();
 	}
 
-	public void addNewFiles(List<File> files) {
-		List<SoundElement.Sound> sounds = new ArrayList<>();
-		files.forEach(file -> sounds.add(new SoundElement.Sound(FilenameUtilsPatched.removeExtension(file.getName()))));
+	@SuppressWarnings("unchecked") public void addNewFiles(List<File> files) {
+		List<T> sounds = new ArrayList<>();
+		files.forEach(file -> {
+			String name = FilenameUtilsPatched.removeExtension(file.getName());
+			MCSound sound = isBedrock ? new BESoundElement.BESound(name) : new SoundElement.JavaSound(name);
+			sounds.add((T) sound);
+		});
 		setEntries(sounds);
 		for (int i = 0; i < entryList.size(); i++) {
 			SingleFileField singleFileField = entryList.get(i).getSingleFileField();
@@ -51,7 +59,7 @@ public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement
 	}
 
 	public void blockNewFiles() {
-		for (JSoundListEntry jSoundListEntry : entryList)
+		for (JSoundListEntry<T> jSoundListEntry : entryList)
 			jSoundListEntry.getSingleFileField().setEnabled(false);
 	}
 
@@ -59,14 +67,14 @@ public class JSoundList extends JSimpleEntriesList<JSoundListEntry, SoundElement
 		if (entryList.isEmpty())
 			return false;
 
-		for (JSoundListEntry entry : entryList) {
+		for (JSoundListEntry<T> entry : entryList) {
 			if (entry.getSingleFileField().isEnabled() && entry.getSingleFileField().isEmpty())
 				return false;
 		}
 
 		List<String> newSoundNames = entryList.stream().filter(e -> e.getSingleFileField().isEnabled())
-				.map(e -> e.getSingleFileField().getEntry().getName().toLowerCase(Locale.ROOT)).toList();
-		return !newSoundNames.isEmpty() && newSoundNames.stream().distinct().count() == newSoundNames.size();
+				.map(e -> e.getSingleFileField().getEntry().getName().toLowerCase()).toList();
+		return newSoundNames.stream().distinct().count() == newSoundNames.size();
 	}
 
 	public List<SingleFileField> getNewFiles() {

@@ -28,6 +28,8 @@ import net.mcreator.ui.help.HelpUtils;
 import net.mcreator.ui.help.IHelpContext;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.util.FilenameUtilsPatched;
+import net.mcreator.workspace.elements.BESoundElement;
+import net.mcreator.workspace.elements.MCSound;
 import net.mcreator.workspace.elements.SoundElement;
 
 import javax.swing.*;
@@ -37,10 +39,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class JSoundListEntry extends JSimpleListEntry<SoundElement.Sound> {
+public class JSoundListEntry<T extends MCSound> extends JSimpleListEntry<T> {
 
 	private final MCreator mcreator;
-	private final boolean isForBedrock;
+	private final boolean isBedrock;
 
 	private final JComboBox<String> soundCategory = new JComboBox<>(
 			ElementUtil.getDataListAsStringArray("soundcategories"));
@@ -53,12 +55,12 @@ public class JSoundListEntry extends JSimpleListEntry<SoundElement.Sound> {
 	private final JCheckBox is3D = L10N.checkbox("dialog.sounds.is3D");
 	private final JCheckBox interruptible = L10N.checkbox("dialog.sounds.interruptible");
 
-	public JSoundListEntry(MCreator mcreator, IHelpContext gui, JPanel parent, List<JSoundListEntry> entryList,
-			boolean isForBedrock) {
+	public JSoundListEntry(MCreator mcreator, IHelpContext gui, JPanel parent, List<JSoundListEntry<T>> entryList,
+			boolean isBedrock) {
 		super(parent, entryList);
 
 		this.mcreator = mcreator;
-		this.isForBedrock = isForBedrock;
+		this.isBedrock = isBedrock;
 		this.singleFileField = new SingleFileField(mcreator, ".ogg");
 		singleFileField.setPreferredSize(
 				new Dimension((int) (mcreator.getSize().width * 0.07), getPreferredSize().height));
@@ -72,7 +74,21 @@ public class JSoundListEntry extends JSimpleListEntry<SoundElement.Sound> {
 		line.add(L10N.label("dialog.sounds.file"));
 		line.add(singleFileField);
 
-		if (!isForBedrock) {
+		if (isBedrock) {
+			line.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/volume"), L10N.label("dialog.sounds.volume")));
+			line.add(volume);
+
+			line.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/pitch"), L10N.label("dialog.sounds.pitch")));
+			line.add(pitch);
+
+			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/weight"), L10N.label("dialog.sounds.weight")));
+			line2.add(weight);
+
+			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("besound/is3D"), is3D));
+			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("besound/interruptible"), interruptible));
+			is3D.setSelected(true);
+			interruptible.setSelected(true);
+		} else {
 			line.add(L10N.label("dialog.sounds.category"));
 			line.add(soundCategory);
 
@@ -88,20 +104,6 @@ public class JSoundListEntry extends JSimpleListEntry<SoundElement.Sound> {
 			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/attenuation_distance"),
 					L10N.label("dialog.sounds.attenuation_distance")));
 			line2.add(attenuationDistance);
-		} else {
-			line.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/volume"), L10N.label("dialog.sounds.volume")));
-			line.add(volume);
-
-			line.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/pitch"), L10N.label("dialog.sounds.pitch")));
-			line.add(pitch);
-
-			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("sound/weight"), L10N.label("dialog.sounds.weight")));
-			line2.add(weight);
-
-			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("besound/is3D"), is3D));
-			line2.add(HelpUtils.wrapWithHelpButton(gui.withEntry("besound/interruptible"), interruptible));
-			is3D.setSelected(true);
-			interruptible.setSelected(true);
 		}
 
 		add(line);
@@ -122,42 +124,49 @@ public class JSoundListEntry extends JSimpleListEntry<SoundElement.Sound> {
 		volume.setEnabled(enabled);
 		pitch.setEnabled(enabled);
 		weight.setEnabled(enabled);
-		if (!isForBedrock) {
-			attenuationDistance.setEnabled(enabled);
-		} else {
+		if (isBedrock) {
 			is3D.setEnabled(enabled);
 			interruptible.setEnabled(enabled);
+		} else {
+			attenuationDistance.setEnabled(enabled);
 		}
 	}
 
-	@Override public SoundElement.Sound getEntry() {
-		SoundElement.Sound entry = new SoundElement.Sound(
-				FilenameUtilsPatched.removeExtension(singleFileField.getEntry().getName()));
-		entry.setCategory((String) soundCategory.getSelectedItem());
+	@SuppressWarnings("unchecked") @Override public T getEntry() {
+		String soundName = FilenameUtilsPatched.removeExtension(singleFileField.getEntry().getName());
+		T entry;
+
+		if (isBedrock) {
+			BESoundElement.BESound beEntry = new BESoundElement.BESound(soundName);
+			beEntry.setBEIs3D(is3D.isSelected());
+			beEntry.setBEInterruptible(interruptible.isSelected());
+			entry = (T) beEntry;
+		} else {
+			SoundElement.JavaSound javaEntry = new SoundElement.JavaSound(soundName);
+			javaEntry.setCategory((String) soundCategory.getSelectedItem());
+			javaEntry.setAttenuationDistance((int) attenuationDistance.getValue());
+			entry = (T) javaEntry;
+		}
+
 		entry.setVolume((double) volume.getValue());
 		entry.setPitch((double) pitch.getValue());
 		entry.setWeight((int) weight.getValue());
-		if (!isForBedrock) {
-			entry.setAttenuationDistance((int) attenuationDistance.getValue());
-		} else {
-			entry.setBEIs3D(is3D.isSelected());
-			entry.setBEInterruptible(interruptible.isSelected());
-		}
 		return entry;
 	}
 
-	@Override public void setEntry(SoundElement.Sound e) {
+	@Override public void setEntry(T e) {
 		singleFileField.setEntry(new File(mcreator.getFolderManager().getSoundsDir(), e.getName() + ".ogg"));
 		singleFileField.setEnabled(false);
-		soundCategory.setSelectedItem(e.getCategory());
-		volume.setValue((double) e.getVolume());
-		pitch.setValue((double) e.getPitch());
+		volume.setValue(e.getVolume());
+		pitch.setValue(e.getPitch());
 		weight.setValue(e.getWeight());
-		if (!isForBedrock) {
-			attenuationDistance.setValue(e.getAttenuationDistance());
-		} else {
-			is3D.setSelected(e.isBEIs3D());
-			interruptible.setSelected(e.isBEInterruptible());
+
+		if (e instanceof BESoundElement.BESound beEntry) {
+			is3D.setSelected(beEntry.isBEIs3D());
+			interruptible.setSelected(beEntry.isBEInterruptible());
+		} else if (e instanceof SoundElement.JavaSound javaEntry) {
+			soundCategory.setSelectedItem(javaEntry.getCategory());
+			attenuationDistance.setValue(javaEntry.getAttenuationDistance());
 		}
 	}
 

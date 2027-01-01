@@ -25,8 +25,9 @@ import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.init.UIRES;
 import net.mcreator.ui.laf.themes.Theme;
 import net.mcreator.ui.workspace.WorkspacePanel;
+import net.mcreator.workspace.elements.MCSound;
+import net.mcreator.workspace.elements.MCSoundElement;
 import net.mcreator.workspace.elements.ModElement;
-import net.mcreator.workspace.elements.SoundElement;
 import net.mcreator.workspace.references.ReferencesFinder;
 
 import javax.swing.*;
@@ -36,10 +37,10 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.Set;
 
-public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
+public class WorkspacePanelSounds extends AbstractResourcePanel<MCSoundElement<?>> {
 
 	WorkspacePanelSounds(WorkspacePanel workspacePanel) {
-		super(workspacePanel, new ResourceFilterModel<>(workspacePanel, SoundElement::getName), new Render());
+		super(workspacePanel, new ResourceFilterModel<>(workspacePanel, MCSoundElement::getName), new Render());
 
 		addToolBarButton("action.workspace.resources.import_sound", UIRES.get("16px.open"),
 				_ -> workspacePanel.getMCreator().getActionRegistry().importSound.doAction());
@@ -67,7 +68,7 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 		});
 	}
 
-	private void editSelectedSound(SoundElement selectedValue) {
+	private void editSelectedSound(MCSoundElement<?> selectedValue) {
 		if (selectedValue != null) {
 			SoundElementDialog.soundDialog(workspacePanel.getMCreator(), (_) -> {
 				workspacePanel.getMCreator().getWorkspace().markDirty();
@@ -77,7 +78,7 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 	}
 
 	@Override protected void deleteCurrentlySelected() {
-		List<SoundElement> elements = elementList.getSelectedValuesList();
+		List<MCSoundElement<?>> elements = elementList.getSelectedValuesList();
 		if (!elements.isEmpty()) {
 			workspacePanel.getMCreator().setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
@@ -99,7 +100,7 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 		filterModel.addAll(workspacePanel.getMCreator().getWorkspace().getSoundElements());
 	}
 
-	static class Render extends JPanel implements ListCellRenderer<SoundElement> {
+	static class Render extends JPanel implements ListCellRenderer<MCSoundElement<?>> {
 
 		private final JLabel name = new JLabel();
 		private final JLabel name2 = new JLabel();
@@ -128,13 +129,13 @@ public class WorkspacePanelSounds extends AbstractResourcePanel<SoundElement> {
 		}
 
 		@Override
-		public JPanel getListCellRendererComponent(JList<? extends SoundElement> list, SoundElement ma, int index,
-				boolean isSelected, boolean cellHasFocus) {
+		public JPanel getListCellRendererComponent(JList<? extends MCSoundElement<?>> list, MCSoundElement<?> ma,
+				int index, boolean isSelected, boolean cellHasFocus) {
 			setBackground(isSelected ? Theme.current().getAltBackgroundColor() : Theme.current().getBackgroundColor());
 
 			name.setText(ma.getName());
 
-			List<String> sounds = ma.getFiles().stream().map(SoundElement.Sound::getName).toList();
+			List<String> sounds = ma.getFiles().stream().map(MCSound::getName).toList();
 
 			if (ma.getSubtitle() != null && !ma.getSubtitle().isEmpty()) {
 				name2.setText(L10N.t("workspace.sounds.files_and_category_and_subtitle", String.join(", ", sounds),

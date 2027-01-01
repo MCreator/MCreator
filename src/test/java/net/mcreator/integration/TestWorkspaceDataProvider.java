@@ -208,11 +208,11 @@ public class TestWorkspaceDataProvider {
 			boolean isBedrock =
 					workspace.getGenerator().getGeneratorConfiguration().getGeneratorFlavor() == GeneratorFlavor.ADDON;
 			for (int i = 1; i <= 3; i++) {
-				SoundElement sound;
+				MCSoundElement<?> sound;
 				if (isBedrock) {
-					sound = new BedrockSoundElement("test" + i, List.of(new SoundElement.Sound("test" + i)), null);
+					sound = new BESoundElement("test" + i, List.of(new BESoundElement.BESound("test_" + i)), null);
 				} else {
-					sound = new SoundElement("test" + i, List.of(new SoundElement.Sound("test" + i)), null);
+					sound = new SoundElement("test" + i, List.of(new SoundElement.JavaSound("test_" + i)), null);
 				}
 				workspace.addSoundElement(sound);
 			}

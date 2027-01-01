@@ -22,16 +22,16 @@ package net.mcreator.workspace.elements;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class BedrockSoundElement extends SoundElement {
+public class BESoundElement extends MCSoundElement<BESoundElement.BESound> {
 	private String beCategory;
 	private double minAttenuationDistance;
 	private double maxAttenuationDistance;
 
-	public BedrockSoundElement(String name, List<Sound> files, @Nullable String subtitle) {
+	public BESoundElement(String name, List<BESound> files, @Nullable String subtitle) {
 		this(name, "neutral", files, 0, 0, subtitle);
 	}
 
-	public BedrockSoundElement(String name, String beCategory, List<Sound> files, double minAttenuationDistance,
+	public BESoundElement(String name, String beCategory, List<BESound> files, double minAttenuationDistance,
 			double maxAttenuationDistance, @Nullable String subtitle) {
 		super(name, files, subtitle);
 		this.beCategory = beCategory;
@@ -61,5 +61,42 @@ public class BedrockSoundElement extends SoundElement {
 
 	public void setMaxAttenuationDistance(double maxAttenuationDistance) {
 		this.maxAttenuationDistance = maxAttenuationDistance;
+	}
+
+	public static class BESound extends MCSound {
+		private boolean beIs3D = true;
+		private boolean beInterruptible = true;
+
+		public BESound(String name) {
+			super(name);
+		}
+
+		public BESound(String name, double volume, double pitch, int weight, boolean beIs3D, boolean beInterruptible) {
+			super(name, volume, pitch, weight);
+
+			this.beIs3D = beIs3D;
+			this.beInterruptible = beInterruptible;
+		}
+
+		public boolean isBEIs3D() {
+			return beIs3D;
+		}
+
+		public void setBEIs3D(boolean beIs3D) {
+			this.beIs3D = beIs3D;
+		}
+
+		public boolean isBEInterruptible() {
+			return beInterruptible;
+		}
+
+		public void setBEInterruptible(boolean beInterruptible) {
+			this.beInterruptible = beInterruptible;
+		}
+
+		@Override
+		public boolean isInline(boolean isStream) {
+			return super.isInline(isStream) && beIs3D && beInterruptible;
+		}
 	}
 }
