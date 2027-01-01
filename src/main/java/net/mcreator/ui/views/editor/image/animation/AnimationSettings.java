@@ -30,7 +30,7 @@ public class AnimationSettings extends JPanel {
 	private final JCheckBox interpolate = new JCheckBox();
 
 	public AnimationSettings() {
-		setLayout(new GridLayout(2, 2, 15, 20));
+		setLayout(new FlowLayout(FlowLayout.RIGHT, 10, 5));
 		setOpaque(false);
 		add(L10N.label("dialog.animation_maker.frame_duration"));
 		add(frameDuration);
@@ -44,7 +44,15 @@ public class AnimationSettings extends JPanel {
 		return (int) frameDuration.getValue();
 	}
 
+	public void setFrameDuration(int value) {
+		frameDuration.setValue(value);
+	}
+
 	public boolean doesInterpolate() {
 		return interpolate.isSelected();
+	}
+
+	public void setInterpolate(boolean value) {
+		interpolate.setSelected(value);
 	}
 }

@@ -19,6 +19,7 @@
 package net.mcreator.ui.dialogs.imageeditor;
 
 import net.mcreator.io.ResourcePointer;
+import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.component.JColor;
 import net.mcreator.ui.component.util.ComponentUtils;
@@ -28,6 +29,7 @@ import net.mcreator.ui.dialogs.TextureSelectorDialog;
 import net.mcreator.ui.init.ImageMakerTexturesCache;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.laf.themes.Theme;
+import net.mcreator.ui.views.editor.image.animation.AnimationTimeline;
 import net.mcreator.ui.views.editor.image.canvas.Canvas;
 import net.mcreator.ui.views.editor.image.layer.Layer;
 import net.mcreator.ui.views.editor.image.versioning.VersionManager;
@@ -76,6 +78,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 	private final JSpinner ang1 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
 	private final JSpinner ang2 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
 	private final JSpinner ang3 = new JSpinner(new SpinnerNumberModel(0, 0, 360, 1));
+	private final JCheckBox applyToAllFrames = L10N.checkbox("dialog.imageeditor.template_apply_to_all_frames");
 
 	private static final int zoom = 2000;
 
@@ -84,7 +87,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 
 	private boolean disableRefresh = false;
 
-	public FromTemplateDialog(MCreator window, Canvas canvas, VersionManager versionManager) {
+	public FromTemplateDialog(MCreator window, AnimationTimeline timeline, VersionManager versionManager) {
 		super(window, L10N.t("dialog.imageeditor.template_from_title"), true);
 
 		templatesSorted = new ArrayList<>(ImageMakerTexturesCache.CACHE.keySet());
@@ -228,20 +231,33 @@ public class FromTemplateDialog extends MCreatorDialog {
 		cancel.addActionListener(_ -> dispose());
 
 		merge.addActionListener(_ -> {
-			Layer first = new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
-					refreshIcon().getImage());
-			canvas.add(first);
+			if (applyToAllFrames.isSelected()) {
+				timeline.getTimeline().getSelectedValuesList().forEach(canvas -> {
+					canvas.add(new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
+							refreshIcon().getImage()));
+				});
+			} else {
+				timeline.getTimeline().getSelectedValue().add(new Layer(16, 16, 0, 0, L10N.t("dialog.imageeditor.template_merged_layer"),
+						refreshIcon().getImage()));
+			}
 			dispose();
 		});
 
 		ok.addActionListener(e -> {
 			try {
+				List<Canvas> affectedFrames = new ArrayList<>();
+				if (applyToAllFrames.isSelected()) {
+					affectedFrames.addAll(timeline.getTimeline().getSelectedValuesList());
+				} else {
+					affectedFrames.add(timeline.getTimeline().getSelectedValue());
+				}
+
 				UUID changeGroup = UUID.randomUUID();
 				if (cbs.getSelectedItem() != null && !cbs.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer1 = new ImageIcon(ImageIO.read(
 							((ResourcePointer) Objects.requireNonNull(cbs.getSelectedItem())).getStream()));
 					Layer first = new Layer(16, 16, 0, 0, cbs.getSelectedItem().toString(), layer1.getImage());
-					canvas.add(first, 0, changeGroup);
+					affectedFrames.forEach(canvas -> canvas.add(first, 0, changeGroup));
 				}
 				if (cbs2.getSelectedItem() != null && !cbs2.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer2 = ImageUtils.rotate(new ImageIcon(ImageIO.read(
@@ -249,7 +265,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 							(Integer) ang1.getValue());
 					Layer second = new Layer(16, 16, 0, 0, cbs2.getSelectedItem().toString(),
 							ImageUtils.colorize(layer2, col1.getColor(), !type1.isSelected()).getImage());
-					canvas.add(second, 0, changeGroup);
+					affectedFrames.forEach(canvas -> canvas.add(second, changeGroup));
 				}
 				if (cbs3.getSelectedItem() != null && !cbs3.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer3 = ImageUtils.rotate(new ImageIcon(ImageIO.read(
@@ -257,7 +273,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 							(Integer) ang2.getValue());
 					Layer third = new Layer(16, 16, 0, 0, cbs3.getSelectedItem().toString(),
 							ImageUtils.colorize(layer3, col2.getColor(), !type2.isSelected()).getImage());
-					canvas.add(third, 0, changeGroup);
+					affectedFrames.forEach(canvas -> canvas.add(third, changeGroup));
 				}
 				if (cbs4.getSelectedItem() != null && !cbs4.getSelectedItem().toString().contains("(no image)")) {
 					ImageIcon layer4 = ImageUtils.rotate(new ImageIcon(ImageIO.read(
@@ -265,7 +281,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 							(Integer) ang3.getValue());
 					Layer fourth = new Layer(16, 16, 0, 0, cbs4.getSelectedItem().toString(),
 							ImageUtils.colorize(layer4, col4.getColor(), !type3.isSelected()).getImage());
-					canvas.add(fourth, 0, changeGroup);
+					affectedFrames.forEach(canvas -> canvas.add(fourth, changeGroup));
 				}
 			} catch (IOException ex) {
 				LOG.error(ex.getMessage(), e);
@@ -274,7 +290,7 @@ public class FromTemplateDialog extends MCreatorDialog {
 		});
 
 		controls.add(cancel, BorderLayout.WEST);
-		controls.add(PanelUtils.join(FlowLayout.CENTER, 5, 0, merge, ok), BorderLayout.EAST);
+		controls.add(PanelUtils.join(FlowLayout.CENTER, 5, 0, applyToAllFrames, merge, ok), BorderLayout.EAST);
 		add(ComponentUtils.applyPadding(settings, 5, true, true, true, true), BorderLayout.CENTER);
 		add(ComponentUtils.applyPadding(controls, 5, true, true, true, true), BorderLayout.SOUTH);
 		setSize(900, 650);
