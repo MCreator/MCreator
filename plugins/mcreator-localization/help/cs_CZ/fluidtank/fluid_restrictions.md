@@ -1,0 +1,1 @@
+Pro omezení vašeho bloku na určité tekutiny je v této možnosti vyberte.
