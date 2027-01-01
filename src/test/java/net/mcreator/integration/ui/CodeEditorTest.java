@@ -29,6 +29,7 @@ import net.mcreator.io.FileIO;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.ide.CodeEditorView;
 import net.mcreator.ui.ide.ProjectFileOpener;
+import org.fife.ui.autocomplete.AutoCompletion;
 import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -39,6 +40,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.*;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -218,6 +222,58 @@ import static org.junit.jupiter.api.Assertions.*;
 			assertFalse(cev.rep.isVisible());
 			assertEquals("size", cev.sed.getSearchField().getText());
 		});
+	}
+
+	@Test public void testAutocomplete() throws Throwable {
+		File file = writeFile("Autocomplete.java", String.join("\r\n", JAVA_CODE));
+
+		CodeEditorView cev = openEditor(file, SyntaxConstants.SYNTAX_STYLE_JAVA);
+
+		SwingUtilities.invokeAndWait(() -> {
+			// Type start of the method name in the method body and parse the code so completions are up to date
+			int caret = cev.te.getText().indexOf("return");
+			cev.te.insert("siz\n\t\t", caret);
+			cev.te.setCaretPosition(caret + 3);
+			assertNotNull(cev.getParser());
+			cev.getParser().parse((RSyntaxDocument) cev.te.getDocument(), cev.te.getSyntaxEditingStyle());
+
+			// When autocomplete popup is open, enter key inserts the selected completion instead of a new line
+			cev.te.setSize(800, 600); // popup is positioned at the caret, which needs text area with size
+			pressKey(cev, AutoCompletion.getDefaultTriggerKey());
+			pressKey(cev, KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0));
+			assertTrue(cev.te.getText().contains("\t\tsize()\n\t\treturn"), cev.te.getText());
+
+			testTokens(cev, true);
+		});
+	}
+
+	@Test public void testPaste() throws Throwable {
+		for (String eol : LINE_SEPARATORS) {
+			String code = String.join("\n", JAVA_CODE) + "\n";
+			File file = writeFile("Paste" + LINE_SEPARATORS.indexOf(eol) + ".java", code);
+
+			CodeEditorView cev = openEditor(file, SyntaxConstants.SYNTAX_STYLE_JAVA);
+
+			SwingUtilities.invokeAndWait(() -> {
+				cev.te.setCaretPosition(0);
+				assertTrue(cev.te.getTransferHandler()
+						.importData(cev.te, new StringSelection("// pasted 1" + eol + "// pasted 2" + eol)));
+				assertTrue(cev.wasChanged());
+
+				// Pasted text should not bring other line separators into the document
+				assertEquals("// pasted 1\n// pasted 2\n" + code, cev.te.getText());
+
+				testTokens(cev, true);
+
+				cev.saveCode();
+				assertEquals("// pasted 1\n// pasted 2\n" + code, FileIO.readFileToString(file));
+			});
+		}
+	}
+
+	private static void pressKey(CodeEditorView cev, KeyStroke keyStroke) {
+		cev.te.getActionMap().get(cev.te.getInputMap().get(keyStroke))
+				.actionPerformed(new ActionEvent(cev.te, ActionEvent.ACTION_PERFORMED, null));
 	}
 
 	private static File writeFile(String name, String code) {
