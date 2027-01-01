@@ -115,7 +115,7 @@ public class BESoundView extends ViewBase {
 			soundName.setText(element.getName());
 			soundName.setEnabled(false);
 			subtitle.setText(element.getSubtitle());
-			soundsEntries.setEntries((List<BESoundElement.BESound>) element.getFiles());
+			soundsEntries.setEntries(element.getFiles());
 			soundCategory.setSelectedItem(element.getBECategory());
 			attenuationDistance.setMinValue(element.getMinAttenuationDistance());
 			attenuationDistance.setMaxValue(element.getMaxAttenuationDistance());
@@ -206,7 +206,7 @@ public class BESoundView extends ViewBase {
 
 	public BESoundView setSoundName(String sound) {
 		soundName.setText(sound);
-		this.sound = new BESoundElement(sound, null, null);
+		this.sound = new BESoundElement(sound, List.of(), null);
 		return this;
 	}
 

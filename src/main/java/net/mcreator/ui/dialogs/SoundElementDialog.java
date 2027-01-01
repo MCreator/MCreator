@@ -79,8 +79,6 @@ public class SoundElementDialog {
 					UIManager.getString("OptionPane.cancelButtonText"), null, null, regName);
 
 			if (modName != null && !modName.isEmpty()) {
-				modName = JavaConventions.convertToValidClassName(modName);
-
 				if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
 						== GeneratorFlavor.ADDON)
 					new BESoundView(mcreator, (Consumer<BESoundElement>) afterFinish, null, files).setSoundName(modName)

@@ -181,7 +181,7 @@ public class SoundView extends ViewBase {
 
 	public SoundView setSoundName(String sound) {
 		soundName.setText(sound);
-		this.sound = new SoundElement(sound, null, null);
+		this.sound = new SoundElement(sound, List.of(), null);
 		return this;
 	}
 
