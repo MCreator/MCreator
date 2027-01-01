@@ -1,0 +1,23 @@
+templates:
+  - template: entityarmor/entityarmor.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/item/@NAMEItem.java"
+
+  - template: json/horse_armor.json.ftl
+    name: "@MODASSETSROOT/equipment/@registryname.json"
+    condition: "entityArmorType %= Horse"
+
+  - template: entityarmor/entityarmor_client.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/client/renderer/item/@NAMEEntityArmor.java"
+
+  - template: json/entityarmor_item_model.json.ftl
+    name: "@MODASSETSROOT/items/@registryname.json"
+
+  - template: json/entityarmor_item.json.ftl
+    name: "@MODASSETSROOT/models/item/@registryname.json"
+
+base_types:
+  - item
+
+localizationkeys:
+  - key: item.@modid.@registryname
+    mapto: entityArmorName

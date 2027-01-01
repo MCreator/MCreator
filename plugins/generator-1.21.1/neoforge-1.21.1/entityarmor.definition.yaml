@@ -1,0 +1,13 @@
+templates:
+  - template: entityarmor/entityarmor.java.ftl
+    name: "@SRCROOT/@BASEPACKAGEPATH/item/@NAMEItem.java"
+
+  - template: json/entityarmor_item_model.json.ftl
+    name: "@MODASSETSROOT/models/item/@registryname.json"
+
+base_types:
+  - item
+
+localizationkeys:
+  - key: item.@modid.@registryname
+    mapto: entityArmorName

@@ -35,8 +35,6 @@ import net.mcreator.workspace.references.ModElementReference;
 import net.mcreator.workspace.references.TextureReference;
 import net.mcreator.workspace.resources.Model;
 import net.mcreator.workspace.resources.TexturedModel;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import javax.annotation.Nullable;
 import javax.swing.*;
@@ -50,8 +48,6 @@ import java.util.stream.Collectors;
 
 @SuppressWarnings("unused") public class Armor extends GeneratableElement
 		implements IMCItemProvider, ITabContainedElement {
-
-	private static final Logger LOG = LogManager.getLogger(Armor.class);
 
 	public boolean enableHelmet;
 	@TextureReference(TextureType.ITEM) @NonNullIf("enableHelmet") public TextureHolder textureHelmet;
@@ -69,7 +65,6 @@ import java.util.stream.Collectors;
 
 	@ModElementReference public List<TabEntry> creativeTabs;
 	@TextureReference(value = TextureType.ARMOR, files = { "%s_layer_1", "%s_layer_2" }) public String armorTextureFile;
-	@TextureReference(value = TextureType.OTHER) public String horseArmorTextureFile;
 
 	public String helmetName;
 	public String bodyName;
@@ -120,8 +115,6 @@ import java.util.stream.Collectors;
 	public boolean bodyImmuneToFire;
 	public boolean leggingsImmuneToFire;
 	public boolean bootsImmuneToFire;
-
-	public boolean isHorseArmor;
 
 	public LogicProcedure helmetGlowCondition;
 	public LogicProcedure bodyGlowCondition;
@@ -415,34 +408,6 @@ import java.util.stream.Collectors;
 			case "boots" -> textureBoots.getImageIcon(TextureType.ITEM);
 			default -> null;
 		};
-	}
-
-	@Override public void finalizeModElementGeneration() {
-		if (isHorseArmor) {
-			try {
-				File newLocation;
-
-				if (getModElement().getGenerator().getGeneratorMinecraftVersion().equals("1.21.1")) {
-					// 1.21.1 location
-					newLocation = new File(getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER),
-							"entity/horse/armor/" + "horse_armor_" + getModElement().getRegistryName() + ".png");
-				} else {
-					// 26.3 location
-					newLocation = new File(getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER),
-							"models/armor/" + getModElement().getRegistryName() + ".png");
-				}
-
-				File baseTexturePath = getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER);
-				if (baseTexturePath == null) {
-					LOG.info("Failed to copy horse armor texture because baseTexturePath is null.");
-					return;
-				}
-				File texturePath = Paths.get(baseTexturePath.getAbsolutePath(), horseArmorTextureFile + ".png").toFile();
-				FileIO.copyFile(texturePath, newLocation);
-			} catch (Exception e) {
-				LOG.error("Failed to copy horse armor texture", e);
-			}
-		}
 	}
 
 	@Override public List<TabEntry> getCreativeTabs() {

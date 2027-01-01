@@ -1,0 +1,1 @@
+This parameter controls the knockback resistance of the entity armor.

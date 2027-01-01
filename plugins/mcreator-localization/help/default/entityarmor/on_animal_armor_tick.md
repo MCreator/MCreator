@@ -1,0 +1,1 @@
+Called every tick when this item is equipped as an armor item by an animal.

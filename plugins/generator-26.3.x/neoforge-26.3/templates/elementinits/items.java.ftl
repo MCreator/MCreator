@@ -62,6 +62,8 @@ public class ${JavaModName}Items {
 			<#if item.enableBody>public static <#if !has_chunks>final</#if> DeferredItem<Item> ${item.getModElement().getRegistryNameUpper()}_CHESTPLATE;</#if>
 			<#if item.enableLeggings>public static <#if !has_chunks>final</#if> DeferredItem<Item> ${item.getModElement().getRegistryNameUpper()}_LEGGINGS;</#if>
 			<#if item.enableBoots>public static <#if !has_chunks>final</#if> DeferredItem<Item> ${item.getModElement().getRegistryNameUpper()}_BOOTS;</#if>
+		<#elseif item.getModElement().getTypeString() == "entityarmor">
+			public static final DeferredItem<Item> ${item.getModElement().getRegistryNameUpper()};
 		<#elseif item.getModElement().getTypeString() == "livingentity">
 			public static <#if !has_chunks>final</#if> DeferredItem<Item> ${item.getModElement().getRegistryNameUpper()}_SPAWN_EGG;
 		<#elseif item.getModElement().getTypeString() == "fluid" && item.generateBucket>
@@ -92,6 +94,9 @@ public class ${JavaModName}Items {
 				${item.getModElement().getRegistryNameUpper()}_BOOTS =
 					register("${item.getModElement().getRegistryName()}_boots", ${item.getModElement().getName()}Item.Boots::new);
 				</#if>
+			<#elseif item.getModElement().getTypeString() == "entityarmor">
+				${item.getModElement().getRegistryNameUpper()} =
+					register("${item.getModElement().getRegistryName()}", ${item.getModElement().getName()}Item.Body::new);
 			<#elseif item.getModElement().getTypeString() == "livingentity">
 				${item.getModElement().getRegistryNameUpper()}_SPAWN_EGG =
 					register("${item.getModElement().getRegistryName()}_spawn_egg",

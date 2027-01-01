@@ -127,7 +127,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 	private final VComboBox<String> bootsModelPartR = new SearchableComboBox<>();
 
 	private TextureComboBox armorTextureFile;
-	private TextureComboBox horseArmorTextureFile;
 
 	private final JCheckBox enableHelmet = L10N.checkbox("elementgui.armor.armor_helmet");
 	private final JCheckBox enableBody = L10N.checkbox("elementgui.armor.armor_chestplate");
@@ -158,10 +157,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 	private final JCheckBox bodyImmuneToFire = L10N.checkbox("elementgui.common.enable");
 	private final JCheckBox leggingsImmuneToFire = L10N.checkbox("elementgui.common.enable");
 	private final JCheckBox bootsImmuneToFire = L10N.checkbox("elementgui.common.enable");
-
-	private final JCheckBox isHorseArmor = L10N.checkbox("elementgui.common.enable");
-
-	private JPanel armorTexturePanel;
 
 	private LogicProcedureSelector helmetGlowCondition;
 	private LogicProcedureSelector bodyGlowCondition;
@@ -281,10 +276,7 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		repairItems = new MCItemListField(mcreator, ElementUtil::loadBlocksAndItemsAndTags, false, true);
 
 		armorTextureFile = new TextureComboBox(mcreator, TextureType.ARMOR, true).setAddPNGExtension(false)
-				.requireValue("elementgui.armor.armor_needs_texture", () -> !isHorseArmor.isSelected());
-
-		horseArmorTextureFile = new TextureComboBox(mcreator, TextureType.OTHER, true).setAddPNGExtension(false)
-				.requireValue("elementgui.armor.horse_armor_needs_texture", isHorseArmor::isSelected);
+				.requireValue("elementgui.armor.armor_needs_texture");
 
 		helmetModelTexture = new TextureComboBox(mcreator, TextureType.ENTITY, true, "From armor");
 		bodyModelTexture = new TextureComboBox(mcreator, TextureType.ENTITY, true, "From armor");
@@ -349,7 +341,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		ComponentUtils.deriveFont(bootsName, 16);
 
 		ComponentUtils.deriveFont(armorTextureFile, 16);
-		ComponentUtils.deriveFont(horseArmorTextureFile, 16);
 
 		JPanel destal = new JPanel();
 		destal.setLayout(new BoxLayout(destal, BoxLayout.Y_AXIS));
@@ -603,20 +594,11 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		pane2.setOpaque(false);
 		pane2.add("Center", PanelUtils.totalCenterInPanel(sbbp22));
 
-		JPanel enderpanel = new JPanel(new GridLayout(11, 2, 20, 2));
+		JPanel enderpanel = new JPanel(new GridLayout(10, 2, 20, 2));
 
 		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/armor_layer_texture"),
 				L10N.label("elementgui.armor.layer_texture")));
-
-		armorTexturePanel = new JPanel(new CardLayout());
-		armorTexturePanel.add(armorTextureFile, "armorTexture");
-		armorTexturePanel.add(horseArmorTextureFile, "horseArmorTexture");
-		armorTexturePanel.setOpaque(false);
-		enderpanel.add(armorTexturePanel);
-
-		enderpanel.add(HelpUtils.wrapWithHelpButton(this.withEntry("armor/is_horse_armor"),
-				L10N.label("elementgui.armor.is_horse_armor")));
-		enderpanel.add(isHorseArmor);
+		enderpanel.add(armorTextureFile);
 
 		enderpanel.add(
 				HelpUtils.wrapWithHelpButton(this.withEntry("item/rarity"), L10N.label("elementgui.common.rarity")));
@@ -762,8 +744,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 			bootsModelPartR.addItem("Boots R");
 		};
 
-		isHorseArmor.addActionListener(_ -> updateHorseArmorState());
-
 		helmetModelListener.actionPerformed(new ActionEvent("", 0, ""));
 		bodyModelListener.actionPerformed(new ActionEvent("", 0, ""));
 		leggingsModelListener.actionPerformed(new ActionEvent("", 0, ""));
@@ -788,7 +768,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		group1page.addValidationElement(helmetName);
 
 		group2page.addValidationElement(armorTextureFile);
-		group2page.addValidationElement(horseArmorTextureFile);
 
 		addPage(L10N.t("elementgui.common.page_visual"), pane2).validate(group1page);
 		addPage(L10N.t("elementgui.common.page_properties"), pane5).validate(group2page);
@@ -863,7 +842,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		ComboBoxUtil.updateComboBoxContents(bootsItemRenderType, itemModels);
 
 		armorTextureFile.reload();
-		horseArmorTextureFile.reload();
 
 		helmetModel.addActionListener(helmetModelListener);
 		bodyModel.addActionListener(bodyModelListener);
@@ -899,7 +877,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		textureLeggings.setTexture(armor.textureLeggings);
 		textureBoots.setTexture(armor.textureBoots);
 		armorTextureFile.setTextureFromTextureName(armor.armorTextureFile);
-		horseArmorTextureFile.setTextureFromTextureName(armor.horseArmorTextureFile);
 		maxDamage.setValue(armor.maxDamage);
 		damageValueBoots.setValue(armor.damageValueBoots);
 		damageValueLeggings.setValue(armor.damageValueLeggings);
@@ -920,7 +897,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		enableBody.setSelected(armor.enableBody);
 		enableLeggings.setSelected(armor.enableLeggings);
 		enableBoots.setSelected(armor.enableBoots);
-		isHorseArmor.setSelected(armor.isHorseArmor);
 		rarity.setSelectedItem(armor.rarity);
 		creativeTabs.setListElements(armor.creativeTabs);
 		textureHelmet.setEnabled(enableHelmet.isSelected());
@@ -1014,7 +990,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		if (bootsItemModel != null)
 			bootsItemRenderType.setSelectedItem(bootsItemModel);
 
-		updateHorseArmorState();
 		updateArmorTexturePreview();
 	}
 
@@ -1028,8 +1003,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 		armor.textureLeggings = textureLeggings.getTextureHolder();
 		armor.enableBoots = enableBoots.isSelected();
 		armor.textureBoots = textureBoots.getTextureHolder();
-		armor.isHorseArmor = isHorseArmor.isSelected();
-		armor.horseArmorTextureFile = horseArmorTextureFile.getTextureName();
 		armor.onHelmetTick = onHelmetTick.getSelectedProcedure();
 		armor.onBodyTick = onBodyTick.getSelectedProcedure();
 		armor.onLeggingsTick = onLeggingsTick.getSelectedProcedure();
@@ -1125,33 +1098,6 @@ public class ArmorGUI extends ModElementGUI<Armor> {
 				.getReadableName();
 
 		return armor;
-	}
-
-	public void updateHorseArmorState() {
-		boolean enable = !isHorseArmor.isSelected();
-		if (!enable) {
-			enableHelmet.setSelected(false);
-			enableBody.setSelected(true);
-			enableLeggings.setSelected(false);
-			enableBoots.setSelected(false);
-		}
-		enableHelmet.setEnabled(enable);
-		enableBody.setEnabled(enable);
-		enableLeggings.setEnabled(enable);
-		enableBoots.setEnabled(enable);
-		textureHelmet.setEnabled(enable && enableHelmet.isSelected());
-		textureBody.setEnabled(!(enable) || enableBody.isSelected());
-		textureLeggings.setEnabled(enable && enableLeggings.isSelected());
-		textureBoots.setEnabled(enable && enableBoots.isSelected());
-
-		clo1.setVisible(enable);
-		clo2.setVisible(enable);
-
-		CardLayout cardLayout = (CardLayout)armorTexturePanel.getLayout();
-		if (enable)
-			cardLayout.show(armorTexturePanel, "armorTexture");
-		else
-			cardLayout.show(armorTexturePanel, "horseArmorTexture");
 	}
 
 	@Override public @Nullable URI contextURL() throws URISyntaxException {

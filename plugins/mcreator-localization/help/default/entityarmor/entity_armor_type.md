@@ -1,0 +1,1 @@
+This parameter defines the type of the entity armor.

@@ -991,8 +991,7 @@ public class TestWorkspaceDataProvider {
 			return structure;
 		} else if (ModElementType.ARMOR.equals(modElement.getType())) {
 			Armor armor = new Armor(modElement);
-			armor.isHorseArmor = random.nextBoolean();
-			armor.enableHelmet = !armor.isHorseArmor && random.nextBoolean();
+			armor.enableHelmet = random.nextBoolean();
 			armor.textureHelmet = new TextureHolder(modElement.getWorkspace(), "test");
 			armor.helmetModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1002,7 +1001,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.helmetModelName = "Default";
 			}
-			armor.enableBody = armor.isHorseArmor || random.nextBoolean();
+			armor.enableBody = random.nextBoolean();
 			armor.textureBody = new TextureHolder(modElement.getWorkspace(), "test2");
 			armor.bodyModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1014,7 +1013,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.bodyModelName = "Default";
 			}
-			armor.enableLeggings = !armor.isHorseArmor && random.nextBoolean();
+			armor.enableLeggings = random.nextBoolean();
 			armor.textureLeggings = new TextureHolder(modElement.getWorkspace(), "test2");
 			armor.leggingsModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1025,7 +1024,7 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.leggingsModelName = "Default";
 			}
-			armor.enableBoots = !armor.isHorseArmor && random.nextBoolean();
+			armor.enableBoots = random.nextBoolean();
 			armor.textureBoots = new TextureHolder(modElement.getWorkspace(), "test4");
 			armor.bootsModelTexture = emptyLists ? "From armor" : "entity_texture_0.png";
 			if (random.nextBoolean()) {
@@ -1036,7 +1035,6 @@ public class TestWorkspaceDataProvider {
 			} else {
 				armor.bootsModelName = "Default";
 			}
-			armor.horseArmorTextureFile = "other0";
 			armor.helmetItemRenderType = 0;
 			armor.helmetItemCustomModelName = "Normal";
 			armor.bodyItemRenderType = 0;
@@ -1110,6 +1108,21 @@ public class TestWorkspaceDataProvider {
 				}
 			}
 			return armor;
+		} else if (ModElementType.ENTITYARMOR.equals(modElement.getType())) {
+			EntityArmor entityArmor = new EntityArmor(modElement);
+			entityArmor.entityArmorName = modElement.getName();
+			entityArmor.entityArmorType = "Horse";
+			entityArmor.itemTexture = new TextureHolder(modElement.getWorkspace(), "itest");
+			entityArmor.entityArmorTexture = new TextureHolder(modElement.getWorkspace(), "entity_texture_0");
+			entityArmor.damageValueBody = getRandomInt(random, EntityArmor.class, "damageValueBody");
+			entityArmor.enchantability = getRandomInt(random, EntityArmor.class, "enchantability");
+			entityArmor.toughness = getRandomInt(random, EntityArmor.class, "toughness");
+			entityArmor.knockbackResistance = getRandomInt(random, EntityArmor.class, "knockbackResistance");
+			entityArmor.creativeTabs = emptyLists ? List.of() : tabs;
+			entityArmor.equipSound = new Sound(modElement.getWorkspace(),
+					getRandomDataListEntry(random, ElementUtil.loadAllSounds(modElement.getWorkspace())));
+			entityArmor.onAnimalArmorTick = new Procedure("procedure1");
+			return entityArmor;
 		} else if (ModElementType.ARMORTRIM.equals(modElement.getType())) {
 			ArmorTrim armortrim = new ArmorTrim(modElement);
 			armortrim.name = modElement.getName();

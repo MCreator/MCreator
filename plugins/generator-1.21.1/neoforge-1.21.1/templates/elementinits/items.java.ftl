@@ -91,6 +91,8 @@ public class ${JavaModName}Items {
 				${item.getModElement().getRegistryNameUpper()}_BOOTS =
 					REGISTRY.register("${item.getModElement().getRegistryName()}_boots", ${item.getModElement().getName()}Item.Boots::new);
 				</#if>
+			<#elseif item.getModElement().getTypeString() == "entityarmor">
+                ${item.getModElement().getRegistryNameUpper()} = REGISTRY.register("${item.getModElement().getRegistryName()}", ${item.getModElement().getName()}Item.Body::new);
 			<#elseif item.getModElement().getTypeString() == "livingentity">
 				${item.getModElement().getRegistryNameUpper()}_SPAWN_EGG =
 					REGISTRY.register("${item.getModElement().getRegistryName()}_spawn_egg",

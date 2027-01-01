@@ -1,14 +1,14 @@
 {
   "layers": {
-    "<#if data.isHorseArmor>horse_body<#else>humanoid</#if>": [
+    "humanoid": [
       {
         "texture": "${modid}:${registryname}"
       }
-    ]<#if !data.isHorseArmor>,
+    ],
     "humanoid_leggings": [
       {
         "texture": "${modid}:${registryname}"
       }
-    ]</#if>
+    ]
   }
 }

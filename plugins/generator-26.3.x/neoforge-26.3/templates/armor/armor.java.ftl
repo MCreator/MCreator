@@ -154,7 +154,7 @@ public abstract class ${name}Item extends Item {
 <#-- @formatter:on -->
 
 <#macro itemProperties armorPart immuneToFire>
-properties.<#if data.isHorseArmor>horse<#else>humanoid</#if>Armor(ARMOR_MATERIAL<#if !data.isHorseArmor>, ArmorType.${armorPart}</#if>)
+properties.humanoidArmor(ARMOR_MATERIAL, ArmorType.${armorPart})
 <#if immuneToFire>
 .fireResistant()
 </#if>
