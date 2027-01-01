@@ -68,6 +68,7 @@ import java.util.Map;
     	public Body() {
 			super(ARMOR_MATERIAL, BodyType.EQUESTRIAN, false, new Item.Properties().stacksTo(1));
 		}
+		<@onEntityArmorTick data.onAnimalArmorTick/>
 	}
 }
 </@javacompress>
