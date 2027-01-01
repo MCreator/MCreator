@@ -28,17 +28,17 @@ scopes:
     init: public String ${var.getName()} = "${JavaConventions.escapeStringForJava(var.getValue())}";
     read: ${var.getName()} = input.getStringOr("${var.getName()}", "");
     write: output.putString("${var.getName()}", ${var.getName()});
-    get: ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : "")'
     set: |
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${opt.removeParentheses(value)};
       <@tail>_vars.markSyncDirty();}</@tail>
   player_persistent:
     init: public String ${var.getName()} = "${JavaConventions.escapeStringForJava(var.getValue())}";
     read: ${var.getName()} = input.getStringOr("${var.getName()}", "");
     write: output.putString("${var.getName()}", ${var.getName()});
-    get: ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name}
+    get: '(${entity} instanceof Player _plrVar ? _plrVar.getData(${JavaModName}Variables.PLAYER_VARIABLES).${name} : "")'
     set: |
-      <@head>{${JavaModName}Variables.PlayerVariables _vars = ${entity}.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
+      <@head>if (${entity} instanceof Player _plrVarSet) { ${JavaModName}Variables.PlayerVariables _vars = _plrVarSet.getData(${JavaModName}Variables.PLAYER_VARIABLES);</@head>
       _vars.${name} = ${opt.removeParentheses(value)};
       <@tail>_vars.markSyncDirty();}</@tail>

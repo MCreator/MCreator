@@ -48,12 +48,7 @@ import javax.swing.Timer;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.*;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
 import java.io.File;
 import java.util.*;
 import java.util.List;
@@ -272,6 +267,7 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 	private List<ToolboxBlock> allBlocks = null;
 
 	private static final Pattern searchSanitizer = Pattern.compile("[^ \\p{L}\\p{Nd}/._-]+");
+	private static final Pattern blockNameSanitizer = Pattern.compile("(?:%\\d+|\\s)+");
 
 	private void updateSearch(BlocklyEditorType blocklyEditorType) {
 		if (allBlocks == null) {
@@ -283,22 +279,47 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 			String lowerCaseSearch = search.getText().toLowerCase(Locale.ROOT);
 			String[] keyWords = searchSanitizer.matcher(lowerCaseSearch).replaceAll("").split(" ");
 
-			Set<ToolboxBlock> filtered = new LinkedHashSet<>();
+			String trimmedSearch = lowerCaseSearch.trim();
+
+			Map<ToolboxBlock, Integer> scores = new LinkedHashMap<>();
 			for (ToolboxBlock block : allBlocks) {
-				String lcBlockName = block.getName().toLowerCase(Locale.ROOT);
+				String lcBlockName = blockNameSanitizer.matcher(block.getName().toLowerCase(Locale.ROOT))
+						.replaceAll(" ").trim();
 
-				if (lcBlockName.contains(lowerCaseSearch) || block.getMachineName().contains(lowerCaseSearch)) {
-					filtered.add(block);
-					continue;
-				}
+				int score = 0;
 
+				if (lcBlockName.equals(trimmedSearch))
+					score += 100;
+				else if (lcBlockName.startsWith(trimmedSearch))
+					score += 50;
+				else if (lcBlockName.contains(trimmedSearch))
+					score += 30;
+
+				if (block.getMachineName().contains(trimmedSearch))
+					score += 20;
+
+				int keyWordCount = 0;
+				int matchedKeyWords = 0;
 				for (String keyWord : keyWords) {
+					if (keyWord.isEmpty())
+						continue;
+
+					keyWordCount++;
 					if (lcBlockName.contains(keyWord)) {
-						filtered.add(block);
-						break;
+						matchedKeyWords++;
+						score += 1;
 					}
 				}
+
+				if (keyWordCount > 0 && keyWordCount == matchedKeyWords)
+					score += 10;
+
+				if (score > 0)
+					scores.put(block, score);
 			}
+
+			List<ToolboxBlock> filtered = new ArrayList<>(scores.keySet());
+			filtered.sort((a, b) -> Integer.compare(scores.get(b), scores.get(a)));
 
 			if (!filtered.isEmpty()) {
 				results.removeAll();
@@ -309,14 +330,14 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 						menuItem.addActionListener(_ -> {
 							search.setText(null);
 							results.setVisible(false);
-							blocklyPanel.requestFocus();
+							blocklyPanel.focusBlockly();
 
 							new Thread(() -> {
 								if (block.getToolboxXML() != null) {
-									blocklyPanel.addBlocksFromXML("<xml>" + block.getToolboxXML() + "</xml>");
+									blocklyPanel.addBlocksFromXML("<xml>" + block.getToolboxXML() + "</xml>", true);
 								} else {
 									blocklyPanel.addBlocksFromXML(
-											"<xml><block type=\"" + block.getMachineName() + "\"></block></xml>");
+											"<xml><block type=\"" + block.getMachineName() + "\"></block></xml>", true);
 								}
 							}, "Blockly-Blocks-Adder").start();
 						});
@@ -326,6 +347,7 @@ public class BlocklyEditorToolbar extends TransparentToolBar {
 
 				results.setFocusable(false);
 				results.show(search, 0, 24);
+				results.pack(); // show is a no-op if already visible, so make sure the new items get laid out
 				MenuSelectionManager.defaultManager().setSelectedPath(new MenuElement[] { results });
 			} else {
 				results.setVisible(false);

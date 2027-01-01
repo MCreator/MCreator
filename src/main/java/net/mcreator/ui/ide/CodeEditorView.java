@@ -55,6 +55,7 @@ import org.fife.rsta.ac.java.JavaParser;
 import org.fife.rsta.ac.java.tree.JavaOutlineTree;
 import org.fife.ui.autocomplete.AutoCompletion;
 import org.fife.ui.autocomplete.DefaultCompletionProvider;
+import org.fife.ui.autocomplete.DescWindowVisibility;
 import org.fife.ui.rsyntaxtextarea.*;
 import org.fife.ui.rsyntaxtextarea.focusabletip.FocusableTip;
 import org.fife.ui.rtextarea.RTextScrollPane;
@@ -69,6 +70,7 @@ import javax.swing.event.ChangeListener;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.DefaultEditorKit;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.Rectangle2D;
@@ -105,6 +107,12 @@ public class CodeEditorView extends ViewBase implements ISearchable {
 				return;
 			if (c != null && !c.equals(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR)))
 				super.setCursor(c);
+		}
+
+		@Override public void setText(String t) {
+			// The document only uses \n so edits don't result in mixed line separators (RSTA 4.1.0 lexers also fail
+			// on \r, see RSyntaxTextArea#842), saveCode restores the line separator of the loaded file
+			super.setText(t == null ? null : t.replace("\r\n", "\n").replace('\r', '\n'));
 		}
 	};
 
@@ -160,7 +168,7 @@ public class CodeEditorView extends ViewBase implements ISearchable {
 
 		sed = new SearchBar(te);
 		rep = new ReplaceBar(te);
-		te.setText(code);
+		loadCode(code);
 
 		if (readOnly) {
 			te.setEditable(false);
@@ -350,7 +358,9 @@ public class CodeEditorView extends ViewBase implements ISearchable {
 			jls.setAutoCompleteEnabled(PreferencesManager.PREFERENCES.ide.autocomplete.get());
 			jls.setAutoActivationEnabled(!PreferencesManager.PREFERENCES.ide.autocompleteMode.get().equals("Manual"));
 			jls.setParameterAssistanceEnabled(true);
-			jls.setShowDescWindow(PreferencesManager.PREFERENCES.ide.autocompleteDocWindow.get());
+			jls.setDescWindowVisibility(PreferencesManager.PREFERENCES.ide.autocompleteDocWindow.get() ?
+					DescWindowVisibility.ALWAYS :
+					DescWindowVisibility.NEVER);
 
 			try {
 				Field field = jls.getClass().getDeclaredField("jarManager");
@@ -603,9 +613,23 @@ public class CodeEditorView extends ViewBase implements ISearchable {
 		}
 	}
 
+	/**
+	 * Sets the editor contents and remembers the line separator of the given code, so it can be restored on save.
+	 */
+	private void loadCode(@Nullable String code) {
+		if (code != null)
+			te.getDocument().putProperty(DefaultEditorKit.EndOfLineStringProperty,
+					code.contains("\r\n") ? "\r\n" : code.contains("\r") && !code.contains("\n") ? "\r" : "\n");
+		te.setText(code);
+	}
+
 	public void saveCode() {
 		savingMCreatorModElementWarning();
-		GradleTrackingFileIO.writeFile(mcreator.getWorkspace(), te.getText(), fileWorkingOn);
+		String code = te.getText();
+		if (te.getDocument().getProperty(DefaultEditorKit.EndOfLineStringProperty) instanceof String eol
+				&& !eol.equals("\n"))
+			code = code.replace("\n", eol);
+		GradleTrackingFileIO.writeFile(mcreator.getWorkspace(), code, fileWorkingOn);
 		changed = false;
 		if (changeListener != null)
 			changeListener.stateChanged(new ChangeEvent(this));
@@ -624,7 +648,7 @@ public class CodeEditorView extends ViewBase implements ISearchable {
 			return;
 
 		int line = te.getCaretLineNumber();
-		te.setText(FileIO.readFileToString(fileWorkingOn));
+		loadCode(FileIO.readFileToString(fileWorkingOn));
 		try {
 			line = Math.min(line, te.getLineCount() - 1);
 			if (line >= 0) {

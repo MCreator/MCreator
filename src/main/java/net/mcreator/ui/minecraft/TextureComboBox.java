@@ -27,7 +27,9 @@ import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.dialogs.TextureImportDialogs;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.init.UIRES;
-import net.mcreator.ui.validation.*;
+import net.mcreator.ui.validation.IValidable;
+import net.mcreator.ui.validation.ValidationResult;
+import net.mcreator.ui.validation.Validator;
 import net.mcreator.ui.validation.validators.ConditionalValidator;
 import net.mcreator.ui.validation.validators.NonEmptyValidator;
 import net.mcreator.ui.workspace.resources.TextureType;
@@ -170,8 +172,9 @@ public class TextureComboBox extends JPanel implements IValidable, ITextureConta
 		return comboBox;
 	}
 
-	public void setAddPNGExtension(boolean addPNGExtension) {
+	public TextureComboBox setAddPNGExtension(boolean addPNGExtension) {
 		this.addPNGExtension = addPNGExtension;
+		return this;
 	}
 
 	private class Renderer extends JLabel implements ListCellRenderer<Texture> {

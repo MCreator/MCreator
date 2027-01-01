@@ -5,7 +5,7 @@
 
 {
   <#if generator.getGeneratorFlavor() == "DATAPACK">
-  "description": "${data.name}",
+  "description": "${data.name?json_string}",
   <#else>
   "description": {
     "translate": "enchantment.${modid}.${registryname}"
@@ -30,7 +30,7 @@
   },
   "anvil_cost": ${data.anvilCost},
   "slots": [
-    ${data.supportedSlots.getMappedValue(1)}
+    "${data.supportedSlots.getMappedValue(1)}"
   ],
   <#if incompatibleEnchantments?size == 1>
   "exclusive_set": "${generator.map(incompatibleEnchantments?first.getUnmappedValue(), "enchantments", 1)}"

@@ -54,7 +54,9 @@ class AutocompleteStyle {
 				list.setBackground(Theme.current().getBackgroundColor());
 
 				JWindow autoCompletePopupWindow = (JWindow) field.get(ac);
-				autoCompletePopupWindow.setOpacity(0.93f);
+				if (autoCompletePopupWindow.getGraphicsConfiguration().getDevice()
+						.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.TRANSLUCENT))
+					autoCompletePopupWindow.setOpacity(0.93f);
 				((JPanel) autoCompletePopupWindow.getContentPane()).setBorder(null);
 				Component[] components = autoCompletePopupWindow.getContentPane().getComponents();
 				for (Component com : components) {
@@ -78,7 +80,9 @@ class AutocompleteStyle {
 						descWindow.getContentPane().remove(component);
 				});
 
-				descWindow.setOpacity(0.85f);
+				if (descWindow.getGraphicsConfiguration().getDevice()
+						.isWindowTranslucencySupported(GraphicsDevice.WindowTranslucency.TRANSLUCENT))
+					descWindow.setOpacity(0.85f);
 				descWindow.setSize(390, 220);
 				((JPanel) descWindow.getContentPane()).setBorder(
 						BorderFactory.createLineBorder(Theme.current().getSecondAltBackgroundColor()));

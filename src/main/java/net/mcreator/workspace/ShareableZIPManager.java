@@ -19,6 +19,7 @@
 package net.mcreator.workspace;
 
 import net.mcreator.element.GeneratableElement;
+import net.mcreator.io.FileIO;
 import net.mcreator.io.zip.ZipIO;
 import net.mcreator.ui.MCreator;
 import net.mcreator.ui.dialogs.ProgressDialog;
@@ -80,6 +81,13 @@ public class ShareableZIPManager {
 			dial.addProgressUnit(p1);
 
 			ZipIO.unzip(file.getAbsolutePath(), workspaceDir.getAbsolutePath());
+
+			// make sure the generator setup always runs for imported workspaces, so Gradle build files
+			// from the ZIP are replaced by the generator ones before Gradle is used for the first time
+			new File(workspaceDir, ".mcreator/setupInfo").delete();
+			new File(workspaceDir, ".mcreator/generatorGradleCache").delete();
+			new File(workspaceDir, "gradle.properties").delete();
+			FileIO.deleteDir(new File(workspaceDir, "buildSrc"));
 
 			retval.set(WorkspaceUtils.getWorkspaceFileForWorkspaceFolder(workspaceDir));
 
@@ -165,6 +173,9 @@ public class ShareableZIPManager {
 				Set<String> excludes = new HashSet<>(EXCLUDES);
 				if (excludeRunDir)
 					excludes.addAll(Set.of("run/", "runs/"));
+
+				// make sure the workspace file on the FS is in sync with the mod element files before zipping
+				mcreator.getWorkspace().getFileManager().saveWorkspaceDirectlyAndWait();
 
 				ZipIO.zipDir(mcreator.getWorkspaceFolder().getAbsolutePath(), file.getAbsolutePath(),
 						excludes.toArray(new String[0]));

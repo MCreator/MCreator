@@ -29,6 +29,7 @@ import net.mcreator.ui.dialogs.TextureImportDialogs;
 import net.mcreator.ui.dialogs.imageeditor.NewImageDialog;
 import net.mcreator.ui.dialogs.preferences.PreferencesDialog;
 import net.mcreator.ui.dialogs.tools.*;
+import net.mcreator.ui.dialogs.tools.quickrecipestool.QuickRecipesTool;
 import net.mcreator.ui.ide.action.*;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.init.UIRES;
@@ -94,6 +95,7 @@ public class ActionRegistry {
 	public final BasicAction exportWorkspaceToZIPWithRunDir;
 	public final BasicAction openWorkspaceFolder;
 	public final BasicAction setCreativeTabItemOrder;
+	public final BasicAction findBrokenReferences;
 
 	// IDE actions
 	public final BasicAction openFile;
@@ -145,6 +147,7 @@ public class ActionRegistry {
 	public final BasicAction openToolPackMaker;
 	public final BasicAction openArmorPackMaker;
 	public final BasicAction openWoodPackMaker;
+	public final BasicAction openQuickRecipeTool;
 	public final BasicAction showEntityIDList;
 	public final BasicAction showItemBlockList;
 	public final BasicAction showParticleIDList;
@@ -291,6 +294,7 @@ public class ActionRegistry {
 		this.openToolPackMaker = ToolPackMakerTool.getAction(this);
 		this.openArmorPackMaker = ArmorPackMakerTool.getAction(this);
 		this.openWoodPackMaker = WoodPackMakerTool.getAction(this);
+		this.openQuickRecipeTool = QuickRecipesTool.getAction(this);
 		this.showShortcuts = new BasicAction(this, L10N.t("action.keyboard_shortcuts"),
 				e -> AcceleratorDialog.showAcceleratorMapDialog(mcreator, this.acceleratorMap));
 		this.showEntityIDList = new ShowDataListAction.EntityIDs(this);
@@ -302,6 +306,7 @@ public class ActionRegistry {
 		this.knowledgeBase = new VisitURIAction(this, L10N.t("action.knowledge_base"),
 				MCreatorApplication.SERVER_DOMAIN + "/support/knowledgebase");
 		this.setCreativeTabItemOrder = new EditTabOrderAction(this);
+		this.findBrokenReferences = new FindBrokenReferencesAction(this);
 		this.donate = new VisitURIAction(this, L10N.t("action.donate"),
 				MCreatorApplication.SERVER_DOMAIN + "/donate").setIcon(UIRES.get("donate"));
 		this.openJavaEditionFolder = new MinecraftFolderActions.OpenJavaEditionFolder(this);

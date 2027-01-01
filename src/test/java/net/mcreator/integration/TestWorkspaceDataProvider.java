@@ -1076,7 +1076,7 @@ public class TestWorkspaceDataProvider {
 			armor.rarity = getRandomString(random, AnnotationUtils.getLimitedOptionsList(Armor.class, "rarity"));
 			armor.creativeTabs = emptyLists ? List.of() : tabs;
 			armor.armorTextureFile = "armor_texture";
-			armor.maxDamage = getRandomInt(random, Armor.class, "maxDamage");
+			armor.maxDamage = _true ? getRandomInt(random, Armor.class, "maxDamage") : 0;
 			armor.damageValueHelmet = getRandomInt(random, Armor.class, "damageValueHelmet");
 			armor.damageValueBody = getRandomInt(random, Armor.class, "damageValueBody");
 			armor.damageValueLeggings = getRandomInt(random, Armor.class, "damageValueLeggings");
@@ -2888,7 +2888,7 @@ public class TestWorkspaceDataProvider {
 		return list.get(randomIndex);
 	}
 
-	private static List<MCItem> filterAir(List<MCItem> source) {
+	public static List<MCItem> filterAir(List<MCItem> source) {
 		return source.stream()
 				.filter(e -> !(e.getName().equals("Blocks.AIR") || e.getName().equals("Blocks.VOID_AIR") || e.getName()
 						.equals("Blocks.CAVE_AIR"))).toList();

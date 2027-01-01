@@ -22,6 +22,7 @@ package net.mcreator.preferences;
 import com.google.gson.JsonElement;
 import net.mcreator.ui.dialogs.preferences.PreferencesDialog;
 
+import javax.annotation.Nullable;
 import javax.swing.*;
 import java.awt.*;
 import java.util.EventObject;
@@ -42,6 +43,8 @@ public abstract class PreferencesEntry<T> {
 	private transient final T defaultValue;
 
 	private transient PreferencesSection section;
+
+	@Nullable private transient String linkURL;
 
 	public PreferencesEntry(String id, T value) {
 		this.id = id;
@@ -90,6 +93,17 @@ public abstract class PreferencesEntry<T> {
 
 	public PreferencesSection getSection() {
 		return section;
+	}
+
+	void setLinkURL(String linkURL) {
+		this.linkURL = linkURL;
+	}
+
+	/**
+	 * @return <p>The URL of the link shown below the description of this entry in the {@link PreferencesDialog}, or null if the entry has no link.</p>
+	 */
+	@Nullable public String getLinkURL() {
+		return linkURL;
 	}
 
 	@Override public String toString() {

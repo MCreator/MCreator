@@ -27,6 +27,7 @@ import net.mcreator.ui.component.util.PanelUtils;
 import net.mcreator.ui.dialogs.MCreatorDialog;
 import net.mcreator.ui.init.ImageMakerTexturesCache;
 import net.mcreator.ui.init.L10N;
+import net.mcreator.ui.validation.AggregatedValidationResult;
 import net.mcreator.ui.validation.ValidationGroup;
 import net.mcreator.util.ListUtils;
 import net.mcreator.workspace.Workspace;
@@ -39,10 +40,13 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 public abstract class AbstractPackMakerTool extends MCreatorDialog {
 
 	protected ValidationGroup validableElements = new ValidationGroup();
+
+	protected List<Supplier<AggregatedValidationResult>> lazyValidators = new ArrayList<>();
 
 	protected final List<GeneratableElement> toGenerate = new ArrayList<>();
 
@@ -54,7 +58,8 @@ public abstract class AbstractPackMakerTool extends MCreatorDialog {
 
 		JButton ok = L10N.button("dialog.tools." + localizationKey + "_create");
 		ok.addActionListener(_ -> {
-			if (validableElements.validateIsErrorFree()) {
+			if (validableElements.validateIsErrorFree() && lazyValidators.stream()
+					.allMatch(validator -> validator.get().validateIsErrorFree())) {
 				this.setCursor(new Cursor(Cursor.WAIT_CURSOR));
 
 				generatePack(mcreator);
@@ -98,15 +103,14 @@ public abstract class AbstractPackMakerTool extends MCreatorDialog {
 			workspace.getModElementManager().storeModElementPicture(generatableElement);
 			workspace.getWorkspace().addModElement(generatableElement.getModElement());
 			if (generationQueue != null) {
-				generationQueue.add(
-						generatableElement); // caller will generate queued elements after base regeneration
+				generationQueue.add(generatableElement); // caller will generate queued elements after base regeneration
 			} else {
 				workspace.getGenerator().generateElement(generatableElement);
 			}
 			workspace.getModElementManager().storeModElement(generatableElement);
-			workspace.getHistoryManager().checkpoint("mod_element_added",
-					generatableElement.getModElement().getType().getReadableName(),
-					generatableElement.getModElement().getName());
+			workspace.getHistoryManager()
+					.checkpoint("mod_element_added", generatableElement.getModElement().getType().getReadableName(),
+							generatableElement.getModElement().getName());
 		}
 	}
 

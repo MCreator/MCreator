@@ -1,0 +1,1 @@
+Specifikujte hodnoty, které budou přijmuty vlastnostmi vašeho elementu pro tento stav. Pokud odškrtnete box nalevo od vlastnosti, nebude to mít na tento stav žádný vliv.

@@ -1,1 +1,1 @@
-${input$entity}.setInvulnerableTime(${opt.toInt(input$invulnerableTime)});
+if (${input$entity} instanceof LivingEntity _entity) _entity.damageCooldownTime = ${opt.toInt(input$invulnerableTime)};

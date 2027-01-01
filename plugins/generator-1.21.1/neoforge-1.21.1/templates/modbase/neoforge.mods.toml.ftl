@@ -16,25 +16,25 @@ displayURL="${JavaConventions.escapeStringForJava(settings.getWebsiteURL())}"
 logoFile="logo.png"
 </#if>
 <#if settings.getCredits()?has_content>
-credits="${JavaConventions.escapeStringForJava(settings.getCredits())}"
+credits="${StringUtils.escapeStringWithNewlines(settings.getCredits())}"
 </#if>
 <#if settings.getAuthor()?has_content>
 authors="${JavaConventions.escapeStringForJava(settings.getAuthor())}"
 </#if>
 <#if settings.getDescription()?has_content>
-description="${JavaConventions.escapeStringForJava(settings.getDescription())}"
+description="${StringUtils.escapeStringWithNewlines(settings.getDescription())}"
 </#if>
 <#if settings.isServerSideOnly()>
 displayTest="IGNORE_SERVER_VERSION"
 </#if>
-<#if types["base:enumextensions"]??>
+<#if types.base_enumextensions?has_content>
 enumExtensions="META-INF/enumextensions.json"
 </#if>
 
 # Start of user code block mod configuration
 # End of user code block mod configuration
 
-<#if w.getGElementsOfType('biome')?filter(e -> e.spawnBiome || e.spawnInCaves || e.spawnBiomeNether)?size != 0>
+<#if fragments.mixin?size != 0>
 [[mixins]]
     config = "${settings.getModID()}.mixins.json"
 </#if>

@@ -32,6 +32,7 @@ import net.mcreator.plugin.MCREvent;
 import net.mcreator.plugin.events.workspace.WorkspaceTaskFinishedEvent;
 import net.mcreator.preferences.PreferencesManager;
 import net.mcreator.ui.MCreator;
+import net.mcreator.ui.MCreatorApplication;
 import net.mcreator.ui.action.impl.gradle.ClearAllGradleCachesAction;
 import net.mcreator.ui.component.ConsolePane;
 import net.mcreator.ui.component.SimpleLineChart;
@@ -45,8 +46,10 @@ import net.mcreator.ui.ide.ProjectFileOpener;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.init.UIRES;
 import net.mcreator.ui.laf.themes.Theme;
+import net.mcreator.ui.notifications.NotificationsRenderer;
 import net.mcreator.ui.search.ISearchable;
 import net.mcreator.ui.variants.modmaker.ModMaker;
+import net.mcreator.util.DesktopUtils;
 import net.mcreator.util.HtmlUtils;
 import net.mcreator.util.math.TimeUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -136,6 +139,9 @@ public class GradleConsole extends JPanel implements ISearchable {
 	@Nullable private JVMDebugClient debugClient = null;
 
 	@Nullable private JMXMonitorClient jmxMonitorClient = null;
+
+	// crash help notification is shown at most once per session
+	private static boolean crashHelpShown = false;
 
 	public GradleConsole(MCreator ref) {
 		this.ref = ref;
@@ -718,6 +724,19 @@ public class GradleConsole extends JPanel implements ISearchable {
 
 					if (resultcode == GradleResultCode.STATUS_OK)
 						resultcode = GradleResultCode.GRADLE_BUILD_FAILED;
+
+					if (resultcode == GradleResultCode.JAVA_RUN_CRASHED && !crashHelpShown
+							&& !PreferencesManager.PREFERENCES.hidden.crashHelpHidden.get()) {
+						crashHelpShown = true;
+						ref.addNotification(UIRES.get("18px.info"), L10N.t("notification.crash_help.msg"),
+								new NotificationsRenderer.ActionButton(L10N.t("notification.crash_help.open_guide"),
+										_ -> {
+									PreferencesManager.PREFERENCES.hidden.crashHelpHidden.set(true);
+									DesktopUtils.browseSafe(MCreatorApplication.SERVER_DOMAIN
+											+ "/wiki/minecraft-crashed-while-testing-my-mod");
+								}), new NotificationsRenderer.ActionButton(L10N.t("notification.crash_help.hide"),
+										_ -> PreferencesManager.PREFERENCES.hidden.crashHelpHidden.set(true)));
+					}
 
 					MCREvent.event(new WorkspaceTaskFinishedEvent.TaskError(ref, resultcode, taskOut.toString(),
 							taskErr.toString()));

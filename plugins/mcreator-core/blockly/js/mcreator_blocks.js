@@ -212,4 +212,10 @@ delete Blockly.Blocks['text_replace'];
 delete Blockly.Blocks['text_trim'];
 
 // Register multiline input for JSON use
-Blockly.fieldRegistry.register('field_multilinetext', FieldMultilineInput);
+class FieldMultilineCode extends FieldMultilineInput {
+    constructor(value, validator, config) {
+        super(value, validator, config);
+        this.maxDisplayLength = 100;
+    }
+}
+Blockly.fieldRegistry.register('field_multilinetext', FieldMultilineCode);

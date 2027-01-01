@@ -77,7 +77,8 @@ class GitHistoryBackend implements AutoCloseable {
 				FileIO.deleteDir(historyDatabaseDir);
 			}
 
-			try (Repository initRepo = new FileRepositoryBuilder().setGitDir(historyDatabaseDir).setBare().build()) {
+			try (Repository initRepo = new FileRepositoryBuilder().setGitDir(historyDatabaseDir).setBare()
+					.setRefStorageFormat(RefStorageFormat.FILES).build()) {
 				initRepo.create(true);
 
 				StoredConfig initConfig = initRepo.getConfig();
@@ -88,7 +89,7 @@ class GitHistoryBackend implements AutoCloseable {
 		}
 
 		Repository repository = new FileRepositoryBuilder().setGitDir(historyDatabaseDir).setWorkTree(workspaceRoot)
-				.build();
+				.setRefStorageFormat(RefStorageFormat.FILES).build();
 
 		this.git = new Git(repository);
 
