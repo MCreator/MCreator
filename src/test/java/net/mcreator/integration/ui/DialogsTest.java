@@ -238,7 +238,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 	}
 
 	@Test public void testSoundElementDialog() throws Throwable {
-		UITestUtil.waitUntilWindowIsOpen(mcreator, () -> SoundElementDialog.soundDialog(mcreator, null, null));
+		UITestUtil.waitUntilWindowIsOpen(mcreator, () -> SoundElementDialog.soundDialog(mcreator, (_) -> {}, null, null));
 	}
 
 	@Test public void testNewModElementDialog() throws Throwable {

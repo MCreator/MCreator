@@ -29,10 +29,7 @@ import net.mcreator.generator.mapping.NameMapper;
 import net.mcreator.ui.minecraft.states.PropertyData;
 import net.mcreator.util.ListUtils;
 import net.mcreator.workspace.Workspace;
-import net.mcreator.workspace.elements.ModElement;
-import net.mcreator.workspace.elements.SoundElement;
-import net.mcreator.workspace.elements.VariableType;
-import net.mcreator.workspace.elements.VariableTypeLoader;
+import net.mcreator.workspace.elements.*;
 import net.mcreator.workspace.resources.Animation;
 
 import javax.annotation.Nonnull;
@@ -321,7 +318,7 @@ public class ElementUtil {
 		});
 		put("sounds", workspace -> {
 			List<DataListEntry> retval = new ArrayList<>();
-			for (SoundElement soundElement : workspace.getSoundElements()) {
+			for (MCSoundElement<?> soundElement : workspace.getSoundElements()) {
 				retval.add(new DataListEntry.Dummy(NameMapper.MCREATOR_PREFIX + soundElement.getName()));
 			}
 			return retval;

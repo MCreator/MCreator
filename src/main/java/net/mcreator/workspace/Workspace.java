@@ -62,7 +62,7 @@ public class Workspace implements Closeable, IGeneratorProvider {
 
 	private ModElementList mod_elements = new ModElementList();
 	private LinkedHashSet<VariableElement> variable_elements = new LinkedHashSet<>(0);
-	private LinkedHashSet<SoundElement> sound_elements = new LinkedHashSet<>(0);
+	private LinkedHashSet<MCSoundElement<?>> sound_elements = new LinkedHashSet<>(0);
 	private LinkedHashMap<TagElement, ArrayList<TagElement.Entry>> tag_elements = new LinkedHashMap<>();
 	private CreativeTabsOrder tab_element_order = new CreativeTabsOrder();
 	private LinkedHashMap<String, LinkedHashMap<String, String>> language_map = new LinkedHashMap<>() {{
@@ -122,7 +122,7 @@ public class Workspace implements Closeable, IGeneratorProvider {
 	/**
 	 * @return UNMODIFIABLE! collection of sound elements
 	 */
-	public Collection<SoundElement> getSoundElements() {
+	public Collection<MCSoundElement<?>> getSoundElements() {
 		return Collections.unmodifiableSet(sound_elements);
 	}
 
@@ -241,7 +241,7 @@ public class Workspace implements Closeable, IGeneratorProvider {
 		}
 	}
 
-	public void addSoundElement(SoundElement element) {
+	public void addSoundElement(MCSoundElement<?> element) {
 		if (!sound_elements.contains(element)) {
 			sound_elements.add(element);
 			markDirty();
@@ -281,7 +281,7 @@ public class Workspace implements Closeable, IGeneratorProvider {
 		markDirty();
 	}
 
-	public void removeSoundElement(SoundElement element) {
+	public void removeSoundElement(MCSoundElement<?> element) {
 		element.getFiles().forEach(file -> GradleTrackingFileIO.deleteFile(this,
 				new File(fileManager.getFolderManager().getSoundsDir(), file + ".ogg")));
 		sound_elements.remove(element);

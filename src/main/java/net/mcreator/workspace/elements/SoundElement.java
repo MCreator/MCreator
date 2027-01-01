@@ -18,99 +18,49 @@
 
 package net.mcreator.workspace.elements;
 
-import com.google.gson.*;
-import com.google.gson.reflect.TypeToken;
-
 import javax.annotation.Nullable;
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
-public class SoundElement implements IElement {
+public class SoundElement extends MCSoundElement<SoundElement.JavaSound> {
 
-	private final String name;
-
-	private List<String> files;
-	private String category;
-
-	@Nullable private String subtitle;
-
-	public SoundElement(String name, List<String> files, String category, @Nullable String subtitle) {
-		this.name = name;
-		this.files = files;
-		this.category = category;
-		this.subtitle = subtitle;
+	public SoundElement(String name, List<JavaSound> files, @Nullable String subtitle) {
+		super(name, files, subtitle);
 	}
 
-	@Override public String toString() {
-		return getName();
-	}
+	public static class JavaSound extends MCSound {
+		private String category = "neutral";
+		private int attenuationDistance = 16;
 
-	@Override public boolean equals(Object element) {
-		return element instanceof SoundElement && name.equals(((SoundElement) element).getName());
-	}
+		public JavaSound(String name) {
+			super(name);
+		}
 
-	@Override public int hashCode() {
-		return name.hashCode();
-	}
+		public JavaSound(String name, double volume, double pitch, int weight, int attenuationDistance,
+				String category) {
+			super(name, volume, pitch, weight);
 
-	@Override public String getName() {
-		return name;
-	}
+			this.category = category;
+			this.attenuationDistance = attenuationDistance;
+		}
 
-	public String getJavaName() {
-		return name.toUpperCase(Locale.ENGLISH).replace(".", "_").replace("/", "_").replace(":", "_").replace("-", "_");
-	}
+		public String getCategory() {
+			return category;
+		}
 
-	public List<String> getFiles() {
-		return files;
-	}
+		public void setCategory(String category) {
+			this.category = category;
+		}
 
-	public void setFiles(List<String> files) {
-		this.files = files;
-	}
+		public int getAttenuationDistance() {
+			return attenuationDistance;
+		}
 
-	public String getCategory() {
-		return category;
-	}
+		public void setAttenuationDistance(int attenuationDistance) {
+			this.attenuationDistance = attenuationDistance;
+		}
 
-	public void setCategory(String category) {
-		this.category = category;
-	}
-
-	public @Nullable String getSubtitle() {
-		return subtitle;
-	}
-
-	public void setSubtitle(@Nullable String subtitle) {
-		this.subtitle = subtitle;
-	}
-
-	public static class SoundElementDeserializer implements JsonDeserializer<SoundElement> {
-		@Override public SoundElement deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
-				throws JsonParseException {
-			JsonObject jsonObject = json.getAsJsonObject();
-
-			List<String> files;
-			if (jsonObject.get("file") != null) {
-				files = Collections.singletonList(jsonObject.get("file").getAsString());
-			} else {
-				try {
-					files = context.deserialize(jsonObject.get("files").getAsJsonArray(),
-							new TypeToken<List<String>>() {}.getType());
-				} catch (Exception e) {
-					files = new ArrayList<>();
-				}
-			}
-
-			return new SoundElement(jsonObject.getAsJsonPrimitive("name").getAsString(), files,
-					jsonObject.getAsJsonPrimitive("category").getAsString(),
-					jsonObject.getAsJsonPrimitive("subtitle") != null ?
-							jsonObject.getAsJsonPrimitive("subtitle").getAsString() :
-							null);
+		public boolean isInline() {
+			return isInline(category.equals("record") || category.equals("music")) && attenuationDistance == 16;
 		}
 	}
-
 }

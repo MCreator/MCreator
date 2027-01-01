@@ -18,157 +18,91 @@
 
 package net.mcreator.ui.dialogs;
 
-import net.mcreator.io.FileIO;
-import net.mcreator.minecraft.ElementUtil;
+import net.mcreator.generator.GeneratorFlavor;
+import net.mcreator.java.JavaConventions;
 import net.mcreator.minecraft.RegistryNameFixer;
 import net.mcreator.ui.MCreator;
-import net.mcreator.ui.component.FileListField;
 import net.mcreator.ui.init.L10N;
+import net.mcreator.ui.init.UIRES;
+import net.mcreator.ui.laf.themes.Theme;
 import net.mcreator.ui.validation.ValidationResult;
+import net.mcreator.ui.validation.Validator;
 import net.mcreator.ui.validation.component.VTextField;
+import net.mcreator.ui.validation.optionpane.OptionPaneValidator;
+import net.mcreator.ui.validation.optionpane.VOptionPane;
 import net.mcreator.ui.validation.validators.ResourceNameValidator;
-import net.mcreator.util.FilenameUtilsPatched;
+import net.mcreator.ui.validation.validators.UniqueNameValidator;
+import net.mcreator.ui.views.BESoundView;
+import net.mcreator.ui.views.SoundView;
+import net.mcreator.workspace.elements.BESoundElement;
+import net.mcreator.workspace.elements.MCSoundElement;
 import net.mcreator.workspace.elements.SoundElement;
 
 import javax.annotation.Nullable;
 import javax.swing.*;
-import java.awt.*;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import java.util.function.Consumer;
 
 public class SoundElementDialog {
 
-	@Nullable
-	public static SoundElement soundDialog(MCreator mcreator, @Nullable SoundElement element, @Nullable File[] files) {
-		JPanel ui = new JPanel(new GridLayout(4, 2, 10, 2));
+	@SuppressWarnings("unchecked")
+	public static void soundDialog(MCreator mcreator, Consumer<? extends MCSoundElement<?>> afterFinish,
+			@Nullable MCSoundElement<?> element, @Nullable File[] files) {
+		if (element == null) {
+			JLabel regName = L10N.label("dialog.new_modelement.registry_name",
+					L10N.t("dialog.new_modelement.registry_name.empty"));
+			regName.setForeground(Theme.current().getAltForegroundColor());
+			regName.setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
 
-		VTextField soundName = new VTextField(26);
-
-		soundName.setValidator(
-				new net.mcreator.ui.validation.validators.UniqueNameValidator(L10N.t("dialog.sounds.name"),
-						() -> RegistryNameFixer.fix(soundName.getText()),
-						() -> mcreator.getWorkspace().getSoundElements().stream().map(SoundElement::getName),
-						new ResourceNameValidator(soundName, L10N.t("dialog.sounds.name"))).setIsPresentOnList(
-						element != null));
-		soundName.enableRealtimeValidation();
-
-		JTextField subtitle = new JTextField();
-
-		FileListField fileListField = new FileListField(mcreator);
-
-		if (element == null && files != null) {
-			fileListField.setListElements(
-					Arrays.stream(files).filter(Objects::nonNull).filter(e -> e.getName().endsWith(".ogg"))
-							.collect(Collectors.toList()));
-		}
-
-		JComboBox<String> soundCategory = new JComboBox<>(ElementUtil.getDataListAsStringArray("soundcategories"));
-
-		ui.add(L10N.label("dialog.sounds.registry_name"));
-		ui.add(soundName);
-
-		ui.add(L10N.label("dialog.sounds.files"));
-		ui.add(fileListField);
-
-		ui.add(L10N.label("dialog.sounds.category"));
-		ui.add(soundCategory);
-
-		ui.add(L10N.label("dialog.sounds.subtitle"));
-		ui.add(subtitle);
-
-		if (element != null) {
-			soundCategory.setSelectedItem(element.getCategory());
-			soundName.setText(element.getName());
-			subtitle.setText(element.getSubtitle());
-			fileListField.setListElements(element.getFiles().stream()
-					.map(e -> new File(mcreator.getFolderManager().getSoundsDir(), e + ".ogg"))
-					.collect(Collectors.toList()));
-
-			fileListField.setEnabled(false);
-			soundName.setEnabled(false);
-		}
-
-		int option = JOptionPane.showOptionDialog(mcreator, ui, L10N.t("dialog.sounds.edit"),
-				JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null,
-				element != null ? new String[] { "Save changes" } : new String[] { "Add sound", "Cancel" },
-				element != null ? "Save changes" : "Add sound");
-
-		if (option == 0) {
-			if (soundName.getValidationStatus().type() == ValidationResult.Type.ERROR) {
-				JOptionPane.showMessageDialog(mcreator,
-						L10N.t("dialog.sounds.error_validation", soundName.getValidationStatus().message()),
-						L10N.t("dialog.sounds.error_validation_title"), JOptionPane.ERROR_MESSAGE);
-				return element;
-			} else {
-				if (element == null) { // new sound element
-					if (fileListField.getListElements().isEmpty()) {
-						JOptionPane.showMessageDialog(mcreator, L10N.t("dialog.sounds.error_select_valid_file"),
-								L10N.t("dialog.sounds.error_select_valid_file_title"), JOptionPane.ERROR_MESSAGE);
-						return null;
-					} else {
-						List<String> fileNames = new ArrayList<>();
-
-						List<File> listElements = fileListField.getListElements();
-						List<File> targetFiles = fileListField.getListElements().stream()
-								.map(file -> new File(mcreator.getFolderManager().getSoundsDir(),
-										RegistryNameFixer.fix(file.getName()))).toList();
-
-						List<String> existingTargetFiles = targetFiles.stream().filter(File::exists)
-								.map(f -> FilenameUtilsPatched.removeExtension(f.getName())).toList();
-						if (!existingTargetFiles.isEmpty()) {
-							JOptionPane.showMessageDialog(mcreator, L10N.t("dialog.sounds.error_file_already_exists",
-											String.join(", ", existingTargetFiles)),
-									L10N.t("dialog.sounds.error_file_already_exists_title"), JOptionPane.ERROR_MESSAGE);
-							return null;
+			String modName = VOptionPane.showInputDialog(mcreator,
+					L10N.t("dialog.new_modelement.desc", L10N.t("elementgui.living_entity.page_sound")),
+					L10N.t("dialog.new_modelement.title_window", L10N.t("elementgui.living_entity.page_sound")),
+					UIRES.get("note"), new OptionPaneValidator.Cached() {
+						@Override public ValidationResult validate(JComponent component) {
+							String regNameString = RegistryNameFixer.fromCamelCase(((VTextField) component).getText());
+							regName.setText(L10N.t("dialog.new_modelement.registry_name",
+									regNameString == null || regNameString.isEmpty() ?
+											L10N.t("dialog.new_modelement.registry_name.empty") :
+											regNameString));
+							return super.validate(component);
 						}
 
-						for (int i = 0; i < listElements.size(); i++) {
-							File sourceFile = listElements.get(i);
-							File targetFile = targetFiles.get(i);
-							FileIO.copyFile(sourceFile, targetFile);
-							fileNames.add(FilenameUtilsPatched.removeExtension(targetFile.getName()));
+						@Override public Validator createValidator(JComponent component) {
+							return new UniqueNameValidator(L10N.t("dialog.sounds.name"),
+									() -> RegistryNameFixer.fix(((VTextField) component).getText()),
+									() -> mcreator.getWorkspace().getSoundElements().stream()
+											.map(MCSoundElement::getName),
+									new ResourceNameValidator((VTextField) component,
+											L10N.t("dialog.sounds.name"))).setIsPresentOnList(false);
 						}
+					}, L10N.t("dialog.new_modelement.create_new", L10N.t("elementgui.living_entity.page_sound")),
+					UIManager.getString("OptionPane.cancelButtonText"), null, null, regName);
 
-						String registryname = RegistryNameFixer.fix(soundName.getText());
-
-						mcreator.getWorkspace().setLocalization("subtitles." + registryname, subtitle.getText());
-
-						return new SoundElement(registryname, fileNames, (String) soundCategory.getSelectedItem(),
-								subtitle.getText());
-					}
-				} else { // existing sound element
-					String registryname = RegistryNameFixer.fix(soundName.getText());
-
-					mcreator.getWorkspace().setLocalization("subtitles." + registryname, subtitle.getText());
-
-					element.setCategory((String) soundCategory.getSelectedItem());
-					element.setSubtitle(subtitle.getText());
-					return element;
-				}
+			if (modName != null && !modName.isEmpty()) {
+				if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
+						== GeneratorFlavor.ADDON)
+					new BESoundView(mcreator, (Consumer<BESoundElement>) afterFinish, null, files).setSoundName(modName)
+							.showView();
+				else
+					new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, null, files).setSoundName(modName)
+							.showView();
 			}
-		} else {
-			return element;
+			return;
 		}
+
+		if (mcreator.getWorkspace().getGenerator().getGeneratorConfiguration().getGeneratorFlavor()
+				== GeneratorFlavor.ADDON)
+			new BESoundView(mcreator, (Consumer<BESoundElement>) afterFinish, (BESoundElement) element,
+					files).showView();
+		else
+			new SoundView(mcreator, (Consumer<SoundElement>) afterFinish, (SoundElement) element, files).showView();
 	}
 
-	public static void importSound(MCreator mcreator) {
-		SoundElement soundElement = soundDialog(mcreator, null, null);
-		if (soundElement != null) {
-			mcreator.getWorkspace().addSoundElement(soundElement);
+	public static void importSound(MCreator mcreator, File... musics) {
+		soundDialog(mcreator, (sound) -> {
+			mcreator.getWorkspace().addSoundElement(sound);
 			mcreator.reloadWorkspaceTabContents();
-		}
-	}
-
-	public static void importSound(MCreator mcreator, File[] musics) {
-		SoundElement soundElement = soundDialog(mcreator, null, musics);
-		if (soundElement != null) {
-			mcreator.getWorkspace().addSoundElement(soundElement);
-			mcreator.reloadWorkspaceTabContents();
-		}
+		}, null, musics);
 	}
 
 }
