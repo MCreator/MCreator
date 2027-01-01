@@ -66,7 +66,7 @@ public class BlocklyTemplateDropdown extends JScrollablePopupMenu {
 
 				modTypeButton.addActionListener(_ -> new Thread(() -> {
 					if (blocklyPanelVariablesHolder != null) {
-						Set<VariableElement> localVariables = BlocklyVariables.tryToExtractVariables(procedureXml);
+						Set<VariableElement> localVariables = BlocklyVariables.tryToExtractVariables(blocklyPanel.getType(), procedureXml);
 						List<VariableElement> existingLocalVariables = blocklyPanel.getLocalVariablesList();
 
 						for (VariableElement localVariable : localVariables) {

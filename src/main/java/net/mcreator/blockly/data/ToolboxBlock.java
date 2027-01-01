@@ -179,6 +179,10 @@ import java.util.regex.Pattern;
 		return blocklyJSON.get("message0").getAsString();
 	}
 
+	public List<JsonElement> getExtensions() {
+		return blocklyJSON.get("extensions").getAsJsonArray().asList();
+	}
+
 	/**
 	 * @return Output type String in Blockly format. Null if the block is not an output block.
 	 */

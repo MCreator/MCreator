@@ -19,6 +19,10 @@
 
 package net.mcreator.blockly;
 
+import com.google.gson.JsonElement;
+import net.mcreator.blockly.data.BlocklyLoader;
+import net.mcreator.blockly.data.ToolboxBlock;
+import net.mcreator.ui.blockly.BlocklyEditorType;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.util.XMLUtil;
 import net.mcreator.workspace.Workspace;
@@ -28,10 +32,7 @@ import net.mcreator.workspace.elements.VariableTypeLoader;
 import org.w3c.dom.Element;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -87,7 +88,58 @@ public record BlocklyVariables(BlocklyToCode generator) {
 				.equals(variableType.getBlocklyVariableType());
 	}
 
-	public static Set<VariableElement> tryToExtractVariables(String xml) {
+	public static Set<VariableElement> tryToExtractVariables(BlocklyEditorType editorType, String xml) {
+		Set<VariableElement> retval = new HashSet<>();
+
+		Map<String, ToolboxBlock> definedBlocks = BlocklyLoader.INSTANCE.getBlockLoader(editorType).getDefinedBlocks();
+
+		Matcher m = Pattern.compile(
+						"<block\\s+type=\"([^\"]+)\"[^>]*>\\s*(?:<mutation\\b[^>]*/>|<mutation\\b[^>]*>.*?</mutation>)?\\s*<field\\s+name=\"([^\"]+)\"[^>]*>\\s*local:([^<]+?)\\s*</field>")
+				.matcher(xml);
+
+		try {
+			while (m.find()) {
+				if (definedBlocks.containsKey(m.group(1))) {
+					ToolboxBlock block = definedBlocks.get(m.group(1));
+					for (JsonElement extensionElement : block.getExtensions()) {
+						String extension = extensionElement.getAsString();
+						if (Pattern.matches("^([^$].*)_variables$", extension)) {
+							String type = extension.replace("_variables", "");
+							VariableType variableType = null;
+							if (VariableTypeLoader.INSTANCE.getAllVariableTypes().stream().map(VariableType::getName)
+									.toList().contains(type)) {
+								variableType = VariableTypeLoader.INSTANCE.fromName(
+										extension.replace("_variables", ""));
+							} else { //The plugin may use a custom extension with a different name pattern
+								for (VariableType varType : VariableTypeLoader.INSTANCE.getAllVariableTypes()) {
+									if (extension.contains(varType.getName())) {
+										variableType = varType;
+										break; //We found the type of
+									}
+								}
+							}
+
+							if (variableType != null) {
+								VariableElement element = new VariableElement(m.group(3));
+								element.setType(variableType);
+								retval.add(element);
+
+								break; //We found the extension, so we can stop here
+							}
+						}
+					}
+				}
+			}
+		} catch (Exception _) {
+		}
+
+		//Some procedure blocks are still not found at this point, so we use the old way to get them all
+		retval.addAll(extractVariablesFromBlockNames(xml));
+
+		return retval;
+	}
+
+	private static Set<VariableElement> extractVariablesFromBlockNames(String xml) {
 		Set<VariableElement> retval = new HashSet<>();
 		for (VariableType elementType : VariableTypeLoader.INSTANCE.getAllVariableTypes()) {
 			Matcher m = Pattern.compile("<block type=\"(?:variables_set_" + elementType.getName() + "|variables_get_"
