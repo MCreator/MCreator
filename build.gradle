@@ -135,7 +135,7 @@ dependencies {
     implementation "org.commonmark:commonmark:0.33.0"
     implementation "org.commonmark:commonmark-ext-autolink:0.33.0"
     implementation "org.commonmark:commonmark-ext-gfm-tables:0.33.0"
-    implementation "com.fifesoft:rsyntaxtextarea:4.0.2" // keep this version until RSyntaxTextArea#842 is fixed
+    implementation "com.fifesoft:rsyntaxtextarea:4.2.1"
     implementation "com.fifesoft:autocomplete:4.0.0"
     implementation("com.fifesoft:languagesupport:4.0.0") {
         dep -> dep.exclude group: 'org.mozilla', module: 'rhino-all'
@@ -148,9 +148,9 @@ dependencies {
     implementation 'tools.jackson.core:jackson-core:3.3.1'
     implementation 'com.github.victools:jsonschema-generator:5.0.0'
 
-    implementation "com.github.weisj:jsvg:2.2.0"
+    implementation "com.github.weisj:jsvg:2.2.1"
 
-    def flatlafVersion = "3.8"
+    def flatlafVersion = "3.8.1"
     implementation platform("com.formdev:flatlaf-bom:$flatlafVersion")
     implementation "com.formdev:flatlaf::no-natives"
     implementation("com.formdev:flatlaf-extras") {

@@ -164,7 +164,7 @@ public class ${name}Item extends <#if data.toolType == "Shears" || data.toolType
 		}
 
 		@Override public boolean canPerformAction(ItemInstance stack, ItemAbility toolAction) {
-			return toolAction == ItemAbilities.SHOVEL_DOUSE || toolAction == ItemAbilities.SWORD_SWEEP;
+			return toolAction == ItemAbilities.SHOVEL_DOUSE || toolAction == ItemAbilities.SWORD_SWEEP || super.canPerformAction(stack, toolAction);
 		}
 
 		@Override public float getDestroySpeed(ItemStack itemstack, BlockState blockstate) {

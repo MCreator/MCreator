@@ -1,0 +1,1 @@
+Maximální milikbelíky (1 kbelík = 1 000 milikbelíků), které dokáže blok pojmout.
