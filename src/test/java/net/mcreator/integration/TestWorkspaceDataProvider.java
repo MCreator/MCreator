@@ -1846,7 +1846,7 @@ public class TestWorkspaceDataProvider {
 			beblock.customModelName = new String[] { "Normal", "Cross model", "Single texture", "Normal" }[valueIndex];
 			beblock.flowerPottable = _true;
 			beblock.pottedRenderType = new int[] { 10, 11, 12, 12 }[valueIndex];
-			beblock.pottedModelName = new String[] { "Same as original", "Cross model", "Normal", "Normal" }[valueIndex];
+			beblock.pottedModelName = new String[] { "Same as original", "Cross model", "Single texture", "Single texture" }[valueIndex];
 			beblock.pottedTexture = new TextureHolder(modElement.getWorkspace(), _true ? "test" : "");
 			beblock.destructionParticleTexture = new TextureHolder(modElement.getWorkspace(), _true ? "test2" : "");
 			beblock.destructionParticleTintMethod = getRandomString(random,
