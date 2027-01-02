@@ -87,6 +87,9 @@ import java.util.stream.Collectors;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
+	@LimitedOptions({ "normal", "glow", "translucent", "translucent_cull", "translucent_glow" })
+	public String modelRenderType;
+	public NumberProcedure modelOpacity;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;
@@ -326,7 +329,9 @@ import java.util.stream.Collectors;
 		public String model;
 		@TextureReference(TextureType.ENTITY) public String texture;
 		public boolean disableHurtOverlay;
-		public boolean glow;
+		@LimitedOptions({ "normal", "glow", "translucent", "translucent_cull", "translucent_glow" })
+		public String renderType;
+		public NumberProcedure opacity;
 		public Procedure condition;
 		@Nullable public String syncedDataCondition;
 

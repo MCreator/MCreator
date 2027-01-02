@@ -20,8 +20,10 @@
 package net.mcreator.ui.minecraft.modellayers;
 
 import net.mcreator.blockly.data.Dependency;
+import net.mcreator.element.parts.procedure.NumberProcedure;
 import net.mcreator.element.types.LivingEntity;
 import net.mcreator.ui.MCreator;
+import net.mcreator.ui.component.TranslatedComboBox;
 import net.mcreator.ui.component.entries.JSimpleListEntry;
 import net.mcreator.ui.component.util.ComboBoxFullWidthPopup;
 import net.mcreator.ui.component.util.ComboBoxUtil;
@@ -32,6 +34,8 @@ import net.mcreator.ui.laf.renderer.ModelComboBoxRenderer;
 import net.mcreator.ui.minecraft.TextureComboBox;
 import net.mcreator.ui.minecraft.states.PropertyData;
 import net.mcreator.ui.minecraft.states.PropertyDataWithValue;
+import net.mcreator.ui.procedure.AbstractProcedureSelector;
+import net.mcreator.ui.procedure.NumberProcedureSelector;
 import net.mcreator.ui.procedure.ProcedureSelector;
 import net.mcreator.ui.validation.IValidable;
 import net.mcreator.ui.validation.ValidationResult;
@@ -46,6 +50,7 @@ import javax.swing.event.PopupMenuEvent;
 import java.awt.*;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -58,7 +63,16 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	private final Model default_model = new Model.BuiltInModel("Default");
 	private final JComboBox<Model> model = new JComboBox<>(new Model[] { default_model });
 	private final JCheckBox disableHurtOverlay = L10N.checkbox("elementgui.living_entity.layer_disable_hurt_overlay");
-	private final JCheckBox glow = L10N.checkbox("elementgui.living_entity.layer_should_glow");
+	private final TranslatedComboBox renderType = new TranslatedComboBox(
+			//@formatter:off
+			Map.entry("normal", "elementgui.living_entity.layer_render_type.normal"),
+			Map.entry("glow", "elementgui.living_entity.layer_render_type.glow"),
+			Map.entry("translucent", "elementgui.living_entity.layer_render_type.translucent"),
+			Map.entry("translucent_cull", "elementgui.living_entity.layer_render_type.translucent_cull"),
+			Map.entry("translucent_glow", "elementgui.living_entity.layer_render_type.translucent_glow")
+			//@formatter:on
+	);
+	private final NumberProcedureSelector opacity;
 	private final JComboBox<String> conditionSource = new JComboBox<>();
 	private final ProcedureSelector condition;
 	private final TextureComboBox texture;
@@ -74,6 +88,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 
 		this.texture.setPreferredSize(new Dimension(240, 36));
 
+		this.renderType.setPreferredSize(new Dimension(240, 36));
+
 		line.setLayout(new BorderLayout(2, 2));
 		line.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
 
@@ -81,6 +97,13 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				L10N.t("elementgui.living_entity.layer_display_condition"), ProcedureSelector.Side.CLIENT, true,
 				VariableTypeLoader.BuiltInTypes.LOGIC,
 				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity")).makeInline();
+
+		opacity = new NumberProcedureSelector(gui.withEntry("entity/layer_opacity"), mcreator,
+				L10N.t("elementgui.living_entity.layer_opacity"), AbstractProcedureSelector.Side.CLIENT,
+				new JSpinner(new SpinnerNumberModel(1, 0, 1, 0.05)), 0,
+				Dependency.fromString("x:number/y:number/z:number/world:world/entity:entity"));
+
+		renderType.addActionListener(_ -> updateOpacityEnabled());
 
 		conditionSource.addPopupMenuListener(new ComboBoxFullWidthPopup() {
 			@Override public void popupMenuWillBecomeVisible(PopupMenuEvent e) {
@@ -90,16 +113,16 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		});
 		conditionSource.addActionListener(
 				_ -> condition.setEnabled(isEnabled() && conditionSource.getSelectedIndex() <= 0));
-		conditionSource.setPrototypeDisplayValue("XXXXXXXXXXXXXXXXXXXXX");
+		conditionSource.setPrototypeDisplayValue("XXXXXXXXXXXXXXX");
 
-		model.setPrototypeDisplayValue(new Model.BuiltInModel("XXXXXXXXXXXXXXXXXXXXXXXX"));
+		model.setPrototypeDisplayValue(new Model.BuiltInModel("XXXXXXXXXXXXXXXX"));
 		model.setRenderer(new ModelComboBoxRenderer());
 
 		JPanel topLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-		JPanel bottomLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+		JPanel renderLine = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
 
 		topLine.setOpaque(false);
-		bottomLine.setOpaque(false);
+		renderLine.setOpaque(false);
 
 		topLine.add(L10N.label("elementgui.living_entity.layer_model"));
 		topLine.add(model);
@@ -107,24 +130,32 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		topLine.add(L10N.label("elementgui.living_entity.layer_texture"));
 		topLine.add(texture);
 
-		topLine.add(
-				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/model_layer_hurt_animation"), disableHurtOverlay));
-		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/glow_texture"), glow));
-
-		bottomLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
+		topLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_condition_source"),
 				L10N.label("elementgui.living_entity.layer_condition_source")));
-		bottomLine.add(conditionSource);
+		topLine.add(conditionSource);
 
-		bottomLine.add(condition);
+		topLine.add(condition);
+
+		renderLine.add(HelpUtils.wrapWithHelpButton(gui.withEntry("entity/layer_render_type"),
+				L10N.label("elementgui.living_entity.layer_render_type")));
+		renderLine.add(renderType);
+
+		renderLine.add(opacity);
+
+		renderLine.add(
+				HelpUtils.wrapWithHelpButton(gui.withEntry("entity/model_layer_hurt_animation"), disableHurtOverlay));
+
+		updateOpacityEnabled();
 
 		line.add(topLine, BorderLayout.NORTH);
-		line.add(bottomLine, BorderLayout.SOUTH);
+		line.add(renderLine, BorderLayout.CENTER);
 
 		conditionSource.setPreferredSize(new Dimension(220, 36));
 	}
 
 	@Override public void reloadDataLists() {
 		condition.refreshListKeepSelected(null);
+		opacity.refreshListKeepSelected(null);
 		reloadConditionSources();
 
 		ComboBoxUtil.updateComboBoxContents(model, ListUtils.merge(Collections.singletonList(default_model),
@@ -146,6 +177,11 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 				.map(e -> e.property().getName()).toList();
 	}
 
+	private void updateOpacityEnabled() {
+		String type = (String) renderType.getSelectedItem();
+		opacity.setEnabled(isEnabled() && type != null && type.startsWith("translucent"));
+	}
+
 	void entityDataListChanged() {
 		reloadConditionSources();
 		if (conditionSource.getSelectedIndex() == -1) // selected entity data entry was removed
@@ -155,7 +191,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 	@Override protected void setEntryEnabled(boolean enabled) {
 		model.setEnabled(enabled);
 		texture.setEnabled(enabled);
-		glow.setEnabled(enabled);
+		renderType.setEnabled(enabled);
+		updateOpacityEnabled();
 		conditionSource.setEnabled(enabled);
 		condition.setEnabled(enabled && conditionSource.getSelectedIndex() <= 0);
 	}
@@ -166,7 +203,8 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		entry.model = ((Model) Objects.requireNonNull(model.getSelectedItem())).getReadableName();
 		entry.texture = texture.getTextureName();
 		entry.disableHurtOverlay = disableHurtOverlay.isSelected();
-		entry.glow = glow.isSelected();
+		entry.renderType = (String) renderType.getSelectedItem();
+		entry.opacity = opacity.getSelectedProcedure();
 		entry.condition = condition.getSelectedProcedure();
 		entry.syncedDataCondition =
 				conditionSource.getSelectedIndex() > 0 ? (String) conditionSource.getSelectedItem() : null;
@@ -180,7 +218,9 @@ public class JModelLayerListEntry extends JSimpleListEntry<LivingEntity.ModelLay
 		}
 		texture.setTextureFromTextureName(e.texture);
 		disableHurtOverlay.setSelected(e.disableHurtOverlay);
-		glow.setSelected(e.glow);
+		renderType.setSelectedItem(e.renderType);
+		opacity.setSelectedProcedure(e.opacity);
+		updateOpacityEnabled();
 		condition.setSelectedProcedure(e.condition);
 		if (e.syncedDataCondition != null)
 			conditionSource.setSelectedItem(e.syncedDataCondition);
