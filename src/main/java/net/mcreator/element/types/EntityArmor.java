@@ -37,6 +37,7 @@ import org.apache.logging.log4j.Logger;
 import net.mcreator.element.parts.procedure.Procedure;
 
 import java.io.File;
+import java.lang.module.ModuleDescriptor;
 import java.util.List;
 
 public class EntityArmor extends GeneratableElement implements ITabContainedElement {
@@ -74,12 +75,16 @@ public class EntityArmor extends GeneratableElement implements ITabContainedElem
 
 			File newDestination;
 
-			if (getModElement().getGenerator().getGeneratorMinecraftVersion().equals("26.3")) {
-				newDestination = new File(getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER),
-						"models/armor/" + getModElement().getRegistryName() + ".png");
-			} else {
+			if (ModuleDescriptor.Version.parse(
+					getModElement().getGenerator().getGeneratorConfiguration().getGeneratorMinecraftVersion())
+					.compareTo(ModuleDescriptor.Version.parse("1.21.2")) <= 0) {
+				// 1.21.1 destination
 				newDestination = new File(getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER),
 						"entity/" + entityArmorType.toLowerCase() + "/armor/horse_armor_" + getModElement().getRegistryName() + ".png");
+			} else {
+				// 1.21.2+ destination
+				newDestination = new File(getModElement().getFolderManager().getTexturesFolder(TextureType.OTHER),
+						"models/armor/" + getModElement().getRegistryName() + ".png");
 			}
 
 			FileIO.copyFile(baseTextureFile, newDestination);
