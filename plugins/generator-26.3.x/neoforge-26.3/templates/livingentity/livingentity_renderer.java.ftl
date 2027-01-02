@@ -182,19 +182,22 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		return entityTexture;
 	}
 
-	<#if data.mobModelName == "Villager" || data.breedable || (data.visualScale?? && (data.visualScale.getFixedValue() != 1 || hasProcedure(data.visualScale)))>
+	<#assign hasVisualScaleProcedure = hasProcedure(data.visualScale) || hasProcedure(data.visualScaleHeight)>
+	<#assign hasVisualScale = hasVisualScaleProcedure || data.visualScale.getFixedValue() != 1 || data.visualScaleHeight.getFixedValue() != 1>
+	<#if data.mobModelName == "Villager" || data.breedable || hasVisualScale>
 	@Override protected void scale(${renderState} state, PoseStack poseStack) {
-		<#if hasProcedure(data.visualScale)>
+		<#if hasVisualScaleProcedure>
 			<#assign needsEntityInState = true>
 			Entity entity = state.getRenderData(ENTITY_KEY);
 			Level world = entity.level();
 			double x = entity.getX();
 			double y = entity.getY();
 			double z = entity.getZ();
-			float scale = (float) <@procedureOBJToNumberCode data.visualScale/>;
-			poseStack.scale(scale, scale, scale);
-		<#elseif data.visualScale?? && data.visualScale.getFixedValue() != 1>
-			poseStack.scale(${data.visualScale.getFixedValue()}f, ${data.visualScale.getFixedValue()}f, ${data.visualScale.getFixedValue()}f);
+		</#if>
+		<#if hasVisualScale>
+			float widthScale = <@scaleCode data.visualScale/>;
+			float heightScale = <@scaleCode data.visualScaleHeight/>;
+			poseStack.scale(widthScale, heightScale, widthScale);
 		</#if>
 		<#if data.mobModelName == "Villager">
 			poseStack.scale(0.9375f, 0.9375f, 0.9375f);
@@ -327,3 +330,5 @@ public class ${name}Renderer extends <#if humanoid>Humanoid</#if>MobRenderer<${n
 		</#if>
 	</#list>
 </#macro>
+
+<#macro scaleCode scale><#if hasProcedure(scale)>(float) <@procedureOBJToNumberCode scale/><#else>${scale.getFixedValue()}f</#if></#macro>

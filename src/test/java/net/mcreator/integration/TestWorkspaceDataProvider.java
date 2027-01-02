@@ -2015,7 +2015,9 @@ public class TestWorkspaceDataProvider {
 		livingEntity.isShakingCondition = new LogicProcedure(emptyLists ? "condition2" : null, !_true);
 		livingEntity.solidBoundingBox = new LogicProcedure(emptyLists ? "condition3" : null, _true);
 		livingEntity.visualScale = new NumberProcedure(emptyLists ? null : "number1", 8.123);
+		livingEntity.visualScaleHeight = new NumberProcedure(_true ? null : "number2", 6.45);
 		livingEntity.boundingBoxScale = new NumberProcedure(emptyLists ? null : "number2", 4.223);
+		livingEntity.boundingBoxScaleHeight = new NumberProcedure(_true ? null : "number1", 2.31);
 		livingEntity.mobModelName = emptyLists ?
 				getRandomItem(random, LivingEntityGUI.builtinmobmodels).getReadableName() :
 				"ModelCustomJavaModel";

@@ -32,6 +32,9 @@
 <#include "../mcitems.ftl">
 <#include "../procedures.java.ftl">
 
+<#assign hasBoundingBoxScaleProcedure = hasProcedure(data.boundingBoxScale) || hasProcedure(data.boundingBoxScaleHeight)>
+<#assign hasBoundingBoxScale = hasBoundingBoxScaleProcedure || data.boundingBoxScale.getFixedValue() != 1 || data.boundingBoxScaleHeight.getFixedValue() != 1>
+
 package ${package}.entity;
 
 import net.minecraft.nbt.Tag;
@@ -170,7 +173,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		};
 		</#if>
 
-		<#if data.boundingBoxScale?? && data.boundingBoxScale.getFixedValue() != 1 && !hasProcedure(data.boundingBoxScale)>
+		<#if hasBoundingBoxScale && !hasBoundingBoxScaleProcedure>
 		refreshDimensions();
 		</#if>
 	}
@@ -673,7 +676,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 	}
 	</#if>
 
-	<#if hasProcedure(data.onMobTickUpdate) || hasProcedure(data.boundingBoxScale)>
+	<#if hasProcedure(data.onMobTickUpdate) || hasBoundingBoxScaleProcedure>
 	@Override public void baseTick() {
 		super.baseTick();
 		<#if hasProcedure(data.onMobTickUpdate)>
@@ -685,7 +688,7 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 				"world": "this.level()"
 			}/>
 		</#if>
-		<#if hasProcedure(data.boundingBoxScale)>
+		<#if hasBoundingBoxScaleProcedure>
 			this.refreshDimensions();
 		</#if>
 	}
@@ -875,18 +878,16 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 		}
 	</#if>
 
-	<#if hasProcedure(data.boundingBoxScale) || (data.boundingBoxScale?? && data.boundingBoxScale.getFixedValue() != 1)>
+	<#if hasBoundingBoxScale>
 	@Override public EntityDimensions getDefaultDimensions(Pose pose) {
-		<#if hasProcedure(data.boundingBoxScale)>
+		<#if hasBoundingBoxScaleProcedure>
 			Entity entity = this;
 			Level world = this.level();
 			double x = this.getX();
 			double y = this.getY();
 			double z = this.getZ();
-			return super.getDefaultDimensions(pose).scale((float) <@procedureOBJToNumberCode data.boundingBoxScale/>);
-		<#else>
-			return super.getDefaultDimensions(pose).scale(${data.boundingBoxScale.getFixedValue()}f);
 		</#if>
+		return super.getDefaultDimensions(pose).scale(<@scaleCode data.boundingBoxScale/>, <@scaleCode data.boundingBoxScaleHeight/>);
 	}
 	</#if>
 
@@ -1114,3 +1115,5 @@ public class ${name}Entity extends ${extendsClass} <#if interfaces?size gt 0>imp
 
 }
 <#-- @formatter:off -->
+
+<#macro scaleCode scale><#if hasProcedure(scale)>(float) <@procedureOBJToNumberCode scale/><#else>${scale.getFixedValue()}f</#if></#macro>
