@@ -52,6 +52,7 @@ public class ModElementTypeLoader {
 		ModElementType.DIMENSION = register(new ModElementType<>("dimension", 'd', DimensionGUI::new, Dimension.class)).coveredOn(GeneratorFlavor.gamePlatform(JAVAEDITION));
 		ModElementType.CODE = register(new ModElementType<>("code", null, CustomElementGUI::new, CustomElement.class)).coveredOn(GeneratorFlavor.baseLanguage(JAVA));
 		ModElementType.ENCHANTMENT = register(new ModElementType<>("enchantment", 'm', EnchantmentGUI::new, Enchantment.class)).coveredOn(GeneratorFlavor.gamePlatform(JAVAEDITION));
+		ModElementType.ENTITYARMOR = register(new ModElementType<>("entityarmor", null, EntityArmorGUI::new, EntityArmor.class)).coveredOn(GeneratorFlavor.gamePlatform(JAVAEDITION));
 		ModElementType.FEATURE = register(new ModElementType<>("feature", 'f', FeatureGUI::new, Feature.class)).coveredOn(GeneratorFlavor.gamePlatform(JAVAEDITION));
 		ModElementType.FLUID = register(new ModElementType<>("fluid", null, FluidGUI::new, Fluid.class)).coveredOn(GeneratorFlavor.baseLanguage(JAVA));
 		ModElementType.FUNCTION = register(new ModElementType<>("function", 'u', FunctionGUI::new, Function.class));

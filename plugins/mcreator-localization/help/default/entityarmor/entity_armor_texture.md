@@ -1,0 +1,1 @@
+Texture of your entity armor.

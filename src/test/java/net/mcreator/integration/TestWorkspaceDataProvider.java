@@ -1108,6 +1108,21 @@ public class TestWorkspaceDataProvider {
 				}
 			}
 			return armor;
+		} else if (ModElementType.ENTITYARMOR.equals(modElement.getType())) {
+			EntityArmor entityArmor = new EntityArmor(modElement);
+			entityArmor.entityArmorName = modElement.getName();
+			entityArmor.entityArmorType = "Horse";
+			entityArmor.itemTexture = new TextureHolder(modElement.getWorkspace(), "itest");
+			entityArmor.entityArmorTexture = new TextureHolder(modElement.getWorkspace(), "entity_texture_0");
+			entityArmor.damageValueBody = getRandomInt(random, EntityArmor.class, "damageValueBody");
+			entityArmor.enchantability = getRandomInt(random, EntityArmor.class, "enchantability");
+			entityArmor.toughness = getRandomInt(random, EntityArmor.class, "toughness");
+			entityArmor.knockbackResistance = getRandomInt(random, EntityArmor.class, "knockbackResistance");
+			entityArmor.creativeTabs = emptyLists ? List.of() : tabs;
+			entityArmor.equipSound = new Sound(modElement.getWorkspace(),
+					getRandomDataListEntry(random, ElementUtil.loadAllSounds(modElement.getWorkspace())));
+			entityArmor.onAnimalArmorTick = new Procedure("procedure1");
+			return entityArmor;
 		} else if (ModElementType.ARMORTRIM.equals(modElement.getType())) {
 			ArmorTrim armortrim = new ArmorTrim(modElement);
 			armortrim.name = modElement.getName();

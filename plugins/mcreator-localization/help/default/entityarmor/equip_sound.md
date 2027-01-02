@@ -1,0 +1,1 @@
+The sound played when the armor is equipped.

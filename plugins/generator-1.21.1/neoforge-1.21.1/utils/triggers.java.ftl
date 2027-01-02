@@ -239,6 +239,22 @@
 </#if>
 </#macro>
 
+<#macro onEntityArmorTick procedure="">
+<#if hasProcedure(procedure)>
+@Override public void onAnimalArmorTick(ItemStack itemstack, Level world, Mob entity) {
+	super.onAnimalArmorTick(itemstack, world, entity);
+    <@procedureCode procedure, {
+    	"x": "entity.getX()",
+    	"y": "entity.getY()",
+    	"z": "entity.getZ()",
+    	"world": "world",
+    	"entity": "entity",
+    	"itemstack": "itemstack"
+    }/>
+}
+</#if>
+</#macro>
+
 <#macro piglinNeutral procedure="">
 <#if procedure?has_content && (hasProcedure(procedure) || procedure.getFixedValue())>
 @Override public boolean makesPiglinsNeutral(ItemStack itemstack, LivingEntity entity) {

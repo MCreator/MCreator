@@ -158,6 +158,7 @@ public class ModElementType<GE extends GeneratableElement> {
 	public static ModElementType<?> DIMENSION;
 	public static ModElementType<?> CODE;
 	public static ModElementType<?> ENCHANTMENT;
+	public static ModElementType<?> ENTITYARMOR;
 	public static ModElementType<?> FEATURE;
 	public static ModElementType<?> FLUID;
 	public static ModElementType<?> FUNCTION;

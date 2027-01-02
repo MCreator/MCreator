@@ -1,0 +1,1 @@
+Toughness is a value that will increase the protection of the entity armor.
