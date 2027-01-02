@@ -234,7 +234,7 @@
       </#if>
     <#else>
       <#if data.pottedRenderType() == 10>
-        <#if data.hasOneTexture()>
+        <#if data.hasOneTexture() || data.hasPottedTexture()>
         "*": <@material_face (data.hasPottedTexture()?then("potted", "")), data.renderType() == 11, data.renderType() == 11/>
         <#else>
         "up": <@material_face "up"/>,
