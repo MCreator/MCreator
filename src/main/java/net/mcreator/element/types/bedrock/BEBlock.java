@@ -41,6 +41,11 @@ import java.util.stream.Collectors;
 
 public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBoundingBox {
 
+	public static final int BASE_MODEL = 10;
+	public static final int BEDROCK_MODEL = 2;
+	public static final int CROSS_MODEL = 11;
+	public static final int SINGLE_TEXTURE = 12;
+
 	@TextureReference(TextureType.BLOCK) public TextureHolder texture;
 	@TextureReference(TextureType.BLOCK) public TextureHolder textureTop;
 	@TextureReference(TextureType.BLOCK) public TextureHolder textureLeft;
@@ -50,6 +55,14 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public int renderType;
 	@Nonnull public String customModelName;
+	@TextureReference(TextureType.BLOCK) public TextureHolder destructionParticleTexture;
+	@LimitedOptions({ "(none)", "birch_foliage", "default_foliage", "dry_foliage", "evergreen_foliage", "grass",
+			"water" }) public String destructionParticleTintMethod;
+	@Numeric(init = 100, min = 0, max = 255, step = 1) public int destructionParticleCount;
+	public boolean flowerPottable;
+	@Nullable @TextureReference(TextureType.BLOCK) public TextureHolder pottedTexture;
+	public int pottedRenderType;
+	public String pottedModelName;
 
 	public String name;
 	public boolean enableCreativeTab;
@@ -102,6 +115,10 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 		renderMethod = "opaque";
 		tintMethod = "(none)";
+		pottedModelName = "Same as original";
+		pottedRenderType = 10;
+		destructionParticleTintMethod = "(none)";
+		destructionParticleCount = 100;
 
 		boundingBoxes = new ArrayList<>(List.of(new BoxEntry()));
 
@@ -113,6 +130,10 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public int renderType() {
 		return renderType;
+	}
+
+	public int pottedRenderType() {
+		return pottedRenderType;
 	}
 
 	public boolean hasCustomDrop() {
@@ -172,17 +193,28 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public Model getModel() {
 		Model.Type modelType = Model.Type.BUILTIN;
-		if (renderType == 2)
+		if (renderType == BEDROCK_MODEL)
 			modelType = Model.Type.BEDROCK;
 		return Model.getModelByParams(getModElement().getWorkspace(), customModelName, modelType);
 	}
 
+	public Model getPottedModel() {
+		Model.Type modelType = Model.Type.BUILTIN;
+		if (pottedRenderType == BEDROCK_MODEL)
+			modelType = Model.Type.BEDROCK;
+		return Model.getModelByParams(getModElement().getWorkspace(), pottedModelName, modelType);
+	}
+
 	public boolean hasCustomModel() {
-		return renderType == 2;
+		return renderType == BEDROCK_MODEL;
+	}
+
+	public boolean hasCustomPottedModel() {
+		return pottedRenderType == BEDROCK_MODEL;
 	}
 
 	public boolean hasOneTexture() {
-		return hasCustomModel() || renderType == 11 || renderType == 12;
+		return hasCustomModel() || renderType == CROSS_MODEL || renderType == SINGLE_TEXTURE;
 	}
 
 	private Image getMainTexture() {
@@ -207,5 +239,21 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public TextureHolder textureBack() {
 		return textureBack == null || textureBack.isEmpty() ? texture : textureBack;
+	}
+
+	public TextureHolder pottedTexture() {
+		return hasPottedTexture() ? pottedTexture : texture;
+	}
+
+	public boolean hasPottedTexture() {
+		return pottedTexture != null && !pottedTexture.isEmpty();
+	}
+
+	public boolean hasPottedVisuals() {
+		return pottedRenderType() != BASE_MODEL || hasPottedTexture();
+	}
+
+	public boolean hasDestructionParticle() {
+		return destructionParticleTexture != null && !destructionParticleTexture.isEmpty();
 	}
 }

@@ -37,6 +37,7 @@ import net.mcreator.ui.component.TranslatedComboBox;
 import net.mcreator.ui.component.util.ComboBoxUtil;
 import net.mcreator.ui.component.util.ComponentUtils;
 import net.mcreator.ui.component.util.PanelUtils;
+import net.mcreator.ui.dialogs.TypedTextureSelectorDialog;
 import net.mcreator.ui.help.HelpUtils;
 import net.mcreator.ui.init.L10N;
 import net.mcreator.ui.init.UIRES;
@@ -47,6 +48,7 @@ import net.mcreator.ui.modgui.ModElementGUI;
 import net.mcreator.ui.modgui.util.ComponentFromAnnotation;
 import net.mcreator.ui.validation.ValidationGroup;
 import net.mcreator.ui.validation.component.VTextField;
+import net.mcreator.ui.workspace.resources.TextureType;
 import net.mcreator.util.ListUtils;
 import net.mcreator.util.StringUtils;
 import net.mcreator.workspace.elements.ModElement;
@@ -70,9 +72,21 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 
 	public static final Model normal = new Model.BuiltInModel("Normal");
 	public static final Model cross = new Model.BuiltInModel("Cross model");
+	public static final Model original = new Model.BuiltInModel("Same as original");
 	public static final Model singleTexture = new Model.BuiltInModel("Single texture");
 	public static final Model[] builtinitemmodels = new Model[] { normal, cross, singleTexture };
 	private final SearchableComboBox<Model> renderType = new SearchableComboBox<>(builtinitemmodels);
+
+	private final TextureSelectionButton destructionParticleTexture = new TextureSelectionButton(
+			new TypedTextureSelectorDialog(mcreator, TextureType.BLOCK), 32);
+	private final JComboBox<String> destructionParticleTintMethod = ComponentFromAnnotation.options(BEBlock.class,
+			"destructionParticleTintMethod");
+	private final JSpinner destructionParticleCount = ComponentFromAnnotation.spinner(BEBlock.class, "destructionParticleCount");
+	private final JCheckBox flowerPottable = L10N.checkbox("elementgui.common.enable");
+	private final TextureSelectionButton pottedTexture = new TextureSelectionButton(
+			new TypedTextureSelectorDialog(mcreator, TextureType.BLOCK), 32);
+	private final SearchableComboBox<Model> pottedModel = new SearchableComboBox<>(
+			new Model[] { original, singleTexture, cross });
 
 	private final VTextField name = new VTextField(10).requireValue("elementgui.block.error_block_must_have_name")
 			.enableRealtimeValidation();
@@ -150,7 +164,7 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		renderType.setPreferredSize(new Dimension(280, 42));
 		renderType.setRenderer(new ModelComboBoxRenderer());
 
-		JPanel renderSettings = new JPanel(new GridLayout(3, 2, 0, 2));
+		JPanel renderSettings = new JPanel(new GridLayout(9, 2, 0, 2));
 		renderSettings.setOpaque(false);
 
 		renderSettings.add(
@@ -165,7 +179,39 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 				L10N.label("elementgui.beblock.tint_method")));
 		renderSettings.add(tintMethod);
 
-		renderMethod.setPreferredSize(new Dimension(260, 42));
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/flower_pottable"),
+				L10N.label("elementgui.beblock.flower_pottable")));
+		flowerPottable.addActionListener(_ -> updateFlowerPottableOptions());
+		renderSettings.add(flowerPottable);
+
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/potted_model"),
+				L10N.label("elementgui.beblock.potted_model")));
+		ComponentUtils.deriveFont(pottedModel, 16);
+		pottedModel.setRenderer(new ModelComboBoxRenderer());
+		renderSettings.add(pottedModel);
+
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/potted_texture"),
+				L10N.label("elementgui.beblock.potted_texture")));
+		pottedTexture.setOpaque(true);
+		renderSettings.add(PanelUtils.centerInPanel(pottedTexture));
+
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("block/particle_texture"),
+				L10N.label("elementgui.block.particle_texture")));
+		destructionParticleTexture.addTextureSelectedListener(_ -> updateParticleOptions());
+		destructionParticleTexture.setOpaque(true);
+		renderSettings.add(PanelUtils.centerInPanel(destructionParticleTexture));
+
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/tint_method"),
+				L10N.label("elementgui.beblock.destruction_particle_tint_method")));
+		renderSettings.add(destructionParticleTintMethod);
+
+		renderSettings.add(HelpUtils.wrapWithHelpButton(this.withEntry("beblock/destruction_particle_count"),
+				L10N.label("elementgui.beblock.destruction_particle_count")));
+		renderSettings.add(destructionParticleCount);
+
+		visualPanel.add("Center", PanelUtils.totalCenterInPanel(
+				PanelUtils.westAndCenterElement(PanelUtils.totalCenterInPanel(textures),
+						PanelUtils.totalCenterInPanel(renderSettings), 55, 55)));
 
 		JPanel basicProperties = new JPanel(new GridLayout(14, 2, 2, 2));
 		basicProperties.setOpaque(false);
@@ -228,9 +274,6 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		basicProperties.add(HelpUtils.wrapWithHelpButton(this.withEntry("block/fire_spread_speed"),
 				L10N.label("elementgui.common.fire_spread_speed")));
 		basicProperties.add(flammableDestroyChance);
-
-		visualPanel.add("Center", PanelUtils.totalCenterInPanel(
-				PanelUtils.westAndCenterElement(textures, PanelUtils.totalCenterInPanel(renderSettings), 55, 55)));
 
 		propertiesPanel.add("Center", PanelUtils.totalCenterInPanel(basicProperties));
 
@@ -307,6 +350,8 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 			enableCreativeTab.setSelected(true);
 		}
 		updateTextureOptions();
+		updateParticleOptions();
+		updateFlowerPottableOptions();
 		updateCreativeTab();
 		refreshSpawnProperties();
 	}
@@ -316,6 +361,26 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 			textures.setTextureFormat(BlockTexturesSelector.TextureFormat.ALL);
 		} else {
 			textures.setTextureFormat(BlockTexturesSelector.TextureFormat.SINGLE_TEXTURE);
+		}
+	}
+
+	private void updateParticleOptions() {
+		if (destructionParticleTexture.hasTexture()) {
+			destructionParticleTintMethod.setEnabled(true);
+			destructionParticleCount.setEnabled(true);
+		} else {
+			destructionParticleTintMethod.setEnabled(false);
+			destructionParticleCount.setEnabled(false);
+		}
+	}
+
+	private void updateFlowerPottableOptions() {
+		if (flowerPottable.isSelected()) {
+			pottedModel.setEnabled(true);
+			pottedTexture.setEnabled(true);
+		} else {
+			pottedModel.setEnabled(false);
+			pottedTexture.setEnabled(false);
 		}
 	}
 
@@ -338,6 +403,10 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		ComboBoxUtil.updateComboBoxContents(renderType, ListUtils.merge(Arrays.asList(normal, cross, singleTexture),
 				Model.getModelsWithTextureMaps(mcreator.getWorkspace()).stream()
 						.filter(el -> el.getType() == Model.Type.BEDROCK).collect(Collectors.toList())));
+
+		ComboBoxUtil.updateComboBoxContents(pottedModel, ListUtils.merge(Arrays.asList(original, singleTexture, cross),
+				Model.getModelsWithTextureMaps(mcreator.getWorkspace()).stream()
+						.filter(el -> el.getType() == Model.Type.BEDROCK).collect(Collectors.toList())));
 	}
 
 	@Override protected void openInEditingMode(BEBlock block) {
@@ -347,6 +416,17 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		Model model = block.getModel();
 		if (model != null)
 			renderType.setSelectedItem(model);
+
+		destructionParticleTexture.setTexture(block.destructionParticleTexture);
+		destructionParticleTintMethod.setSelectedItem(block.destructionParticleTintMethod);
+		destructionParticleCount.setValue(block.destructionParticleCount);
+		flowerPottable.setSelected(block.flowerPottable);
+		pottedTexture.setTexture(block.pottedTexture);
+
+		Model embeddedModel = block.getPottedModel();
+		if (embeddedModel != null)
+			pottedModel.setSelectedItem(embeddedModel);
+
 		name.setText(block.name);
 		enableCreativeTab.setSelected(block.enableCreativeTab);
 		creativeTab.setSelectedItem(block.creativeTab.getUnmappedValue());
@@ -380,6 +460,8 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		localScripts.setListElements(block.localScripts.stream().map(NonMappableElement::new).toList());
 
 		updateTextureOptions();
+		updateParticleOptions();
+		updateFlowerPottableOptions();
 		updateCreativeTab();
 		refreshSpawnProperties();
 	}
@@ -392,17 +474,32 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		block.textureLeft = textures.getTextureLeft();
 		block.textureFront = textures.getTextureFront();
 		block.textureRight = textures.getTextureRight();
-
 		block.textureBack = textures.getTextureBack();
 		Model model = Objects.requireNonNull(renderType.getSelectedItem());
-		block.renderType = 10;
+		block.renderType = BEBlock.BASE_MODEL;
 		if (model.getType() == Model.Type.BEDROCK)
-			block.renderType = 2;
+			block.renderType = BEBlock.BEDROCK_MODEL;
 		else if (model.equals(cross))
-			block.renderType = 11;
+			block.renderType = BEBlock.CROSS_MODEL;
 		else if (model.equals(singleTexture))
-			block.renderType = 12;
+			block.renderType = BEBlock.SINGLE_TEXTURE;
 		block.customModelName = model.getReadableName();
+		block.pottedTexture = pottedTexture.getTextureHolder();
+
+		block.destructionParticleTexture = destructionParticleTexture.getTextureHolder();
+		block.destructionParticleTintMethod = (String) destructionParticleTintMethod.getSelectedItem();
+		block.destructionParticleCount = (int) destructionParticleCount.getValue();
+		block.flowerPottable = flowerPottable.isSelected();
+
+		Model embeddedModel = Objects.requireNonNull(pottedModel.getSelectedItem());
+		block.pottedRenderType = BEBlock.BASE_MODEL;
+		if (embeddedModel.getType() == Model.Type.BEDROCK)
+			block.pottedRenderType = BEBlock.BEDROCK_MODEL;
+		else if (embeddedModel.equals(cross))
+			block.pottedRenderType = BEBlock.CROSS_MODEL;
+		else if (embeddedModel.equals(singleTexture))
+			block.pottedRenderType = BEBlock.SINGLE_TEXTURE;
+		block.pottedModelName = embeddedModel.getReadableName();
 
 		block.name = name.getText();
 		block.enableCreativeTab = enableCreativeTab.isSelected();
