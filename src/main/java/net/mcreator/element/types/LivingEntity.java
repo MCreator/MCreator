@@ -87,6 +87,8 @@ import java.util.stream.Collectors;
 	public LogicProcedure solidBoundingBox;
 	public NumberProcedure visualScale;
 	public NumberProcedure boundingBoxScale;
+	public NumberProcedure blockLightLevel;
+	public NumberProcedure skyLightLevel;
 
 	@ModElementReference @TextureReference(TextureType.ENTITY) @ResourceReference("model")
 	public List<ModelLayerEntry> modelLayers;
@@ -326,6 +328,8 @@ import java.util.stream.Collectors;
 		public String model;
 		@TextureReference(TextureType.ENTITY) public String texture;
 		public boolean disableHurtOverlay;
+		public NumberProcedure blockLightLevel;
+		public NumberProcedure skyLightLevel;
 		public boolean glow;
 		public Procedure condition;
 		@Nullable public String syncedDataCondition;
