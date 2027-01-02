@@ -39,7 +39,7 @@
       <#if !data.isFullCube()>
       "minecraft:selection_box": <#if data.getSelectionBox()??><@boxEntry data.getSelectionBox()/><#else>false</#if>,
       </#if>
-      <#if data.hasParticleTexture()>
+      <#if data.hasDestructionParticle()>
       "minecraft:destruction_particles": {
         "texture": "${modid}_${registryname}_destruction_particles"
         <#if data.destructionParticleTintMethod != "(none)">,
@@ -53,22 +53,10 @@
       <#if data.flowerPottable>
       "minecraft:flower_pottable": {},
        <#if data.hasPottedVisuals()>
-		  "minecraft:embedded_visual": {
-		    "geometry":
-		      <#if data.hasCustomPottedModel()>
-		      "geometry.${data.getPottedModel().getReadableName()}",
-		      <@material_instances true/>
-		      <#elseif data.pottedRenderType() == 11>
-		      "minecraft:geometry.cross",
-		      <@material_instances true/>
-		      <#elseif data.pottedRenderType() == 12>
-		      "minecraft:geometry.full_block",
-		      <@material_instances true/>
-		      <#else>
-		      <@regular_model/>,
-		      <@material_instances data.hasCustomModel()/>
-		      </#if>
-	      },
+      "minecraft:embedded_visual": {
+        "geometry": <@potted_model/>,
+        <@material_instances true/>
+        },
        </#if>
       </#if>
       <#if (data.colorOnMap!"DEFAULT") != "DEFAULT">
@@ -219,21 +207,48 @@
   </#if>
 </#macro>
 
+<#macro potted_model>
+  <#if data.hasCustomPottedModel()>
+  "geometry.${data.getPottedModel().getReadableName()}"
+  <#elseif data.pottedRenderType() == 11>
+  "minecraft:geometry.cross"
+  <#elseif data.pottedRenderType() == 10>
+  <@regular_model/>
+  <#else>
+  "minecraft:geometry.full_block"
+  </#if>
+</#macro>
+
 <#macro material_instances isPotted=false>
-"minecraft:material_instancess": {
-	<#if data.hasOneTexture()>
-	"*": <@material_face "", data.renderType() == 11, data.renderType() == 11/>
-	<#elseif isPotted>
-	"*": <@material_face "potted", data.pottedRenderType() == 11, data.pottedRenderType() == 11/>
-	<#else>
-	"up": <@material_face "up"/>,
-	"down": <@material_face "down"/>,
-	"north": <@material_face "north"/>,
-	"south": <@material_face "south"/>,
-	"east": <@material_face "east"/>,
-	"west": <@material_face "west"/>
-	</#if>
-}
+  "<#if !isPotted>minecraft:</#if>material_instances": {
+    <#if !isPotted>
+      <#if data.hasOneTexture()>
+      "*": <@material_face "", data.renderType() == 11, data.renderType() == 11/>
+      <#else>
+        "up": <@material_face "up"/>,
+        "down": <@material_face "down"/>,
+        "north": <@material_face "north"/>,
+        "south": <@material_face "south"/>,
+        "east": <@material_face "east"/>,
+        "west": <@material_face "west"/>
+      </#if>
+    <#else>
+      <#if data.pottedRenderType() == 10>
+        <#if data.hasOneTexture()>
+        "*": <@material_face (data.hasPottedTexture()?then("potted", "")), data.renderType() == 11, data.renderType() == 11/>
+        <#else>
+        "up": <@material_face "up"/>,
+        "down": <@material_face "down"/>,
+        "north": <@material_face "north"/>,
+        "south": <@material_face "south"/>,
+        "east": <@material_face "east"/>,
+        "west": <@material_face "west"/>
+        </#if>
+      <#else>
+        "*": <@material_face ((data.hasPottedTexture() || (!data.hasPottedTexture() && !data.hasOneTexture()))?then("potted", "")), data.pottedRenderType() == 11, data.pottedRenderType() == 11/>
+      </#if>
+    </#if>
+  }
 </#macro>
 
 <#macro material_face suffix="" disableAmbientOcclusion=false disableFaceDimming=false>

@@ -16,10 +16,10 @@
   	"${modid}_${registryname}_west": { "textures": [ "textures/blocks/${block.textureLeft()}" ] },
   	"${modid}_${registryname}_east": { "textures": [ "textures/blocks/${block.textureRight()}" ] }
   	</#if>
-  	<#if block.flowerPottable && (block.hasPottedVisuals())>,
+  	<#if block.flowerPottable && (block.hasPottedTexture() || (!block.hasPottedTexture() && !block.hasOneTexture()))>,
     "${modid}_${registryname}_potted": { "textures": [ "textures/blocks/${block.pottedTexture()}" ] }
     </#if>
-    <#if block.hasParticleTexture()>,
+    <#if block.hasDestructionParticle()>,
     "${modid}_${registryname}_destruction_particles": { "textures": [ "textures/blocks/${block.destructionParticleTexture}" ] }
     </#if>
     <#sep>,

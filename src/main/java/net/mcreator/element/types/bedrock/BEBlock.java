@@ -41,6 +41,11 @@ import java.util.stream.Collectors;
 
 public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBoundingBox {
 
+	public static final int BASE_MODEL = 10;
+	public static final int BEDROCK_MODEL = 2;
+	public static final int CROSS_MODEL = 11;
+	public static final int SINGLE_TEXTURE = 12;
+
 	@TextureReference(TextureType.BLOCK) public TextureHolder texture;
 	@TextureReference(TextureType.BLOCK) public TextureHolder textureTop;
 	@TextureReference(TextureType.BLOCK) public TextureHolder textureLeft;
@@ -188,28 +193,28 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 
 	public Model getModel() {
 		Model.Type modelType = Model.Type.BUILTIN;
-		if (renderType == 2)
+		if (renderType == BEDROCK_MODEL)
 			modelType = Model.Type.BEDROCK;
 		return Model.getModelByParams(getModElement().getWorkspace(), customModelName, modelType);
 	}
 
 	public Model getPottedModel() {
 		Model.Type modelType = Model.Type.BUILTIN;
-		if (pottedRenderType == 2)
+		if (pottedRenderType == BEDROCK_MODEL)
 			modelType = Model.Type.BEDROCK;
 		return Model.getModelByParams(getModElement().getWorkspace(), pottedModelName, modelType);
 	}
 
 	public boolean hasCustomModel() {
-		return renderType == 2;
+		return renderType == BEDROCK_MODEL;
 	}
 
 	public boolean hasCustomPottedModel() {
-		return pottedRenderType == 2;
+		return pottedRenderType == BEDROCK_MODEL;
 	}
 
 	public boolean hasOneTexture() {
-		return hasCustomModel() || renderType == 11 || renderType == 12;
+		return hasCustomModel() || renderType == CROSS_MODEL || renderType == SINGLE_TEXTURE;
 	}
 
 	private Image getMainTexture() {
@@ -237,18 +242,18 @@ public class BEBlock extends GeneratableElement implements IBlock, IBlockWithBou
 	}
 
 	public TextureHolder pottedTexture() {
-		return pottedTexture == null || pottedTexture.isEmpty() ? texture : pottedTexture;
+		return hasPottedTexture() ? pottedTexture : texture;
 	}
 
 	public boolean hasPottedTexture() {
 		return pottedTexture != null && !pottedTexture.isEmpty();
 	}
 
-	public boolean hasParticleTexture() {
-		return destructionParticleTexture != null && !destructionParticleTexture.isEmpty();
+	public boolean hasPottedVisuals() {
+		return pottedRenderType() != BASE_MODEL || hasPottedTexture();
 	}
 
-	public boolean hasPottedVisuals() {
-		return hasCustomPottedModel() || pottedRenderType() == 11 || pottedRenderType() == 12 || hasPottedTexture();
+	public boolean hasDestructionParticle() {
+		return destructionParticleTexture != null && !destructionParticleTexture.isEmpty();
 	}
 }

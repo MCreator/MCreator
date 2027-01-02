@@ -86,7 +86,7 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 	private final TextureSelectionButton pottedTexture = new TextureSelectionButton(
 			new TypedTextureSelectorDialog(mcreator, TextureType.BLOCK), 32);
 	private final SearchableComboBox<Model> pottedModel = new SearchableComboBox<>(
-			new Model[] { original, normal, cross });
+			new Model[] { original, singleTexture, cross });
 
 	private final VTextField name = new VTextField(10).requireValue("elementgui.block.error_block_must_have_name")
 			.enableRealtimeValidation();
@@ -404,7 +404,7 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 				Model.getModelsWithTextureMaps(mcreator.getWorkspace()).stream()
 						.filter(el -> el.getType() == Model.Type.BEDROCK).collect(Collectors.toList())));
 
-		ComboBoxUtil.updateComboBoxContents(pottedModel, ListUtils.merge(Arrays.asList(original, normal, cross),
+		ComboBoxUtil.updateComboBoxContents(pottedModel, ListUtils.merge(Arrays.asList(original, singleTexture, cross),
 				Model.getModelsWithTextureMaps(mcreator.getWorkspace()).stream()
 						.filter(el -> el.getType() == Model.Type.BEDROCK).collect(Collectors.toList())));
 	}
@@ -476,13 +476,13 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		block.textureRight = textures.getTextureRight();
 		block.textureBack = textures.getTextureBack();
 		Model model = Objects.requireNonNull(renderType.getSelectedItem());
-		block.renderType = 10;
+		block.renderType = BEBlock.BASE_MODEL;
 		if (model.getType() == Model.Type.BEDROCK)
-			block.renderType = 2;
+			block.renderType = BEBlock.BEDROCK_MODEL;
 		else if (model.equals(cross))
-			block.renderType = 11;
+			block.renderType = BEBlock.CROSS_MODEL;
 		else if (model.equals(singleTexture))
-			block.renderType = 12;
+			block.renderType = BEBlock.SINGLE_TEXTURE;
 		block.customModelName = model.getReadableName();
 		block.pottedTexture = pottedTexture.getTextureHolder();
 
@@ -492,13 +492,13 @@ public class BEBlockGUI extends ModElementGUI<BEBlock> {
 		block.flowerPottable = flowerPottable.isSelected();
 
 		Model embeddedModel = Objects.requireNonNull(pottedModel.getSelectedItem());
-		block.pottedRenderType = 10;
+		block.pottedRenderType = BEBlock.BASE_MODEL;
 		if (embeddedModel.getType() == Model.Type.BEDROCK)
-			block.pottedRenderType = 2;
+			block.pottedRenderType = BEBlock.BEDROCK_MODEL;
 		else if (embeddedModel.equals(cross))
-			block.pottedRenderType = 11;
-		else if (embeddedModel.equals(normal))
-			block.pottedRenderType = 12;
+			block.pottedRenderType = BEBlock.CROSS_MODEL;
+		else if (embeddedModel.equals(singleTexture))
+			block.pottedRenderType = BEBlock.SINGLE_TEXTURE;
 		block.pottedModelName = embeddedModel.getReadableName();
 
 		block.name = name.getText();
